@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 /**
+ * useDebounce waits 400 ms after the last key press before searching.
  * Returns `value` only after it stopped changing for `delay` ms.
  * Used for search boxes so we do not call the API on every key press.
  */

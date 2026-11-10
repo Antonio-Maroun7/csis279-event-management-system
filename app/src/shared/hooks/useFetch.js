@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 /**
+ * useFetch reloads whenever the function passed to it changes;
  * Loads data with a service function and tracks loading / error.
  *
  * Wrap the function in useCallback: whenever it changes (for example when a
