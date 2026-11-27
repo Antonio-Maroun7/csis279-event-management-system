@@ -1,12 +1,9 @@
 import {
-  ArgumentsHost,
   Catch,
   ExceptionFilter,
   HttpException,
   HttpStatus,
 } from '@nestjs/common';
-import { GqlContextType } from '@nestjs/graphql';
-import { Response } from 'express';
 import {
   BaseError,
   DatabaseError,
@@ -64,27 +61,17 @@ const toStatus = (error: BaseError): [number, string] => {
  * Fallback for database errors no service handled itself.
  * Services turn the errors they expect into specific messages ("A category with
  * this name already exists"); this filter makes sure any other database error is
- * a clean 400/409 instead of a crash or a bare 500, for REST and GraphQL alike.
+ * a clean BAD_REQUEST/CONFLICT GraphQL error instead of a crash or a bare 500.
  */
 @Catch(BaseError)
 export class SequelizeExceptionFilter implements ExceptionFilter {
   /**
    * @param error the Sequelize error that was thrown
-   * @param host gives access to the REST response or tells that this is GraphQL
-   * @returns for GraphQL, an HttpException Apollo puts in the `errors` array; for REST, nothing (the response is sent)
+   * @returns an HttpException; Apollo puts it in the `errors` array of the reply
+   *   and formatGraphqlError turns its status into `extensions.code`
    */
-  catch(error: BaseError, host: ArgumentsHost): HttpException | void {
+  catch(error: BaseError): HttpException {
     const [status, message] = toStatus(error);
-
-    // GraphQL has no response object to write to: returning the exception
-    // lets Apollo put it in the "errors" array of the reply
-    if (host.getType<GqlContextType>() === 'graphql') {
-      return new HttpException({ statusCode: status, message }, status);
-    }
-    host
-      .switchToHttp()
-      .getResponse<Response>()
-      .status(status)
-      .json({ message });
+    return new HttpException({ statusCode: status, message }, status);
   }
 }
