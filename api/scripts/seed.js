@@ -171,7 +171,7 @@ const seedUsers = async (client) => {
     await client.query(
       `INSERT INTO users (first_name, last_name, email, password_hash, role)
        VALUES ($1, $2, $3, $4, $5)
-       ON CONFLICT (email) DO UPDATE
+       ON CONFLICT ((LOWER(email))) DO UPDATE
        SET password_hash = EXCLUDED.password_hash,
            role = EXCLUDED.role,
            updated_at = NOW()`,
@@ -191,7 +191,7 @@ const seedCategories = async (client) => {
     await client.query(
       `INSERT INTO categories (name)
        VALUES ($1)
-       ON CONFLICT (name) DO NOTHING`,
+              ON CONFLICT ((LOWER(name))) DO NOTHING`,
       [name],
     );
   }
