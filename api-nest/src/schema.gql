@@ -1,0 +1,28 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+"""Tells whether the API and the database are running"""
+type Health {
+  """"connected" when PostgreSQL answers"""
+  database: String!
+
+  """NOW() as returned by PostgreSQL"""
+  databaseTime: DateTime!
+
+  """"ok" when the API answers"""
+  status: String!
+
+  """Seconds since the API started"""
+  uptimeSeconds: Float!
+}
+
+type Query {
+  """Tells whether the API and the database are running"""
+  health: Health!
+}
