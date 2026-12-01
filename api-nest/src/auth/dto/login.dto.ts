@@ -2,7 +2,6 @@ import { Field, InputType } from '@nestjs/graphql';
 import { Transform } from 'class-transformer';
 import { IsNotEmpty, IsString } from 'class-validator';
 import { trim } from '../../common/transforms.js';
-import { IsEmail } from 'sequelize-typescript';
 
 /**
  * GraphQL input `LoginInput`.

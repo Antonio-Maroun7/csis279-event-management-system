@@ -23,6 +23,6 @@ import { AuthResolver } from './graphql/auth.resolver.js';
     }),
   ],
   providers: [AuthService, AuthGuard, AuthResolver],
-  exports: [AuthGuard],
+  exports: [AuthGuard, AuthService],
 })
 export class AuthModule {}

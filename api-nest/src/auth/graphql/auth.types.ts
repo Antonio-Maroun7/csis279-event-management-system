@@ -1,4 +1,4 @@
-import { Field, ObjectType } from '@nestjs/graphql';
+import { Field, Int, ObjectType } from '@nestjs/graphql';
 import { UserType } from '../../users/graphql/user.type.js';
 
 /** GraphQL type `SessionUser`: the logged-in user, with their permission codes. */
@@ -11,7 +11,7 @@ export class SessionUserType extends UserType {
   permissions: string[];
 }
 
-/** GraphQL type `AuthPayload`: the answer of register and login. */
+/** GraphQL type `AuthPayload`: the answer of register, login and verifyTwoFactorLogin. */
 @ObjectType('AuthPayload')
 export class AuthPayloadType {
   @Field(() => String, {
@@ -25,7 +25,7 @@ export class AuthPayloadType {
 
   @Field({
     description:
-      'True when the account has 2FA: send the code with twoFactorToken (step 4)',
+      'True when the account has 2FA: send the code with verifyTwoFactorLogin',
   })
   requiresTwoFactor: boolean;
 
@@ -34,4 +34,15 @@ export class AuthPayloadType {
     description: 'Short-lived token that only allows sending the 2FA code',
   })
   twoFactorToken: string | null;
+
+  @Field({
+    description: 'True when verifyTwoFactorLogin accepted a backup code',
+  })
+  usedBackupCode: boolean;
+
+  @Field(() => Int, {
+    nullable: true,
+    description: 'After a backup code was used: how many are left',
+  })
+  backupCodesLeft: number | null;
 }

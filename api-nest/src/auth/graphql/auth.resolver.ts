@@ -5,6 +5,12 @@ import { LoginDto } from '../dto/login.dto.js';
 import { RegisterDto } from '../dto/register.dto.js';
 import { Public } from '../public.decorator.js';
 import { AuthPayloadType, SessionUserType } from './auth.types.js';
+import { UseGuards } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import {
+  GqlThrottlerGuard,
+  LOGIN_THROTTLE,
+} from '../../common/gql-throttler.guard.js';
 
 /**
  * GraphQL operations for signing up, logging in and reading the current user.
@@ -18,6 +24,8 @@ export class AuthResolver {
    * @returns a token and the new user (role: attendee)
    */
   @Public()
+  @UseGuards(GqlThrottlerGuard)
+  @Throttle(LOGIN_THROTTLE)
   @Mutation(() => AuthPayloadType, {
     description: 'Create an account and log in',
   })
@@ -30,6 +38,8 @@ export class AuthResolver {
    * @returns a token and the user, or requiresTwoFactor + twoFactorToken
    */
   @Public()
+  @UseGuards(GqlThrottlerGuard)
+  @Throttle(LOGIN_THROTTLE)
   @Mutation(() => AuthPayloadType, {
     description: 'Log in with email and password',
   })

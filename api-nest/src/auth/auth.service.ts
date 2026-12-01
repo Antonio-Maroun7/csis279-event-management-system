@@ -7,19 +7,24 @@ import { UsersService } from '../users/users.service.js';
 import { RegisterDto } from './dto/register.dto.js';
 import { TokenPayload } from './token-payload.js';
 
+/** The 2FA token only bridges the password step and the code step. */
+const TWO_FACTOR_TOKEN_TTL = '5m';
+
 /** The logged-in user with their permission codes. */
 export type SessionUser = UserRecord & { permissions: string[] };
 
-/** What register and login return. */
+/** What register, login and verifyTwoFactorLogin return. */
 export interface AuthPayload {
   token: string | null;
   user: SessionUser | null;
   requiresTwoFactor: boolean;
   twoFactorToken: string | null;
+  usedBackupCode: boolean;
+  backupCodesLeft: number | null;
 }
 
 /**
- * Registration, login and the current user.
+ * Registration, login, the current user, and the JWTs.
  */
 @Injectable()
 export class AuthService {
@@ -38,12 +43,12 @@ export class AuthService {
    */
   async register(input: RegisterDto): Promise<AuthPayload> {
     const user = await this.usersService.create(input);
-    return this.session(user);
+    return this.createSession(user);
   }
 
   /**
    * Checks email and password. Accounts with 2FA get a short-lived 2FA token
-   * instead of a session (the code is checked in step 4).
+   * instead of a session; the code is then sent with verifyTwoFactorLogin.
    *
    * @param email the email typed by the user (any letter case)
    * @param password the password typed by the user
@@ -63,12 +68,14 @@ export class AuthService {
         user: null,
         requiresTwoFactor: true,
         twoFactorToken: await this.jwtService.signAsync(payload, {
-          expiresIn: '1d',
+          expiresIn: TWO_FACTOR_TOKEN_TTL,
         }),
+        usedBackupCode: false,
+        backupCodesLeft: null,
       };
     }
 
-    return this.session((await this.usersRepository.findById(found.id))!);
+    return this.createSession((await this.usersRepository.findById(found.id))!);
   }
 
   /**
@@ -83,17 +90,39 @@ export class AuthService {
   }
 
   /**
+   * Signs a session JWT for a user who proved who they are.
+   * Used by register, login and verifyTwoFactorLogin.
+   *
    * @param user the user who just registered or logged in
    * @returns a signed JWT and the session user
    */
-  private async session(user: UserRecord): Promise<AuthPayload> {
+  async createSession(user: UserRecord): Promise<AuthPayload> {
     const payload: TokenPayload = { sub: user.id, email: user.email };
     return {
       token: await this.jwtService.signAsync(payload),
       user: await this.withPermissions(user),
       requiresTwoFactor: false,
       twoFactorToken: null,
+      usedBackupCode: false,
+      backupCodesLeft: null,
     };
+  }
+
+  /**
+   * @param token the twoFactorToken returned by login
+   * @returns the id of the user who passed the password step
+   * @throws UnauthorizedException when the token is invalid, expired, or not a 2FA token
+   */
+  async verifyTwoFactorToken(token: string): Promise<number> {
+    try {
+      const payload = await this.jwtService.verifyAsync<TokenPayload>(token);
+      if (payload.purpose === '2fa') return payload.sub;
+    } catch {
+      // expired or tampered: same answer as below
+    }
+    throw new UnauthorizedException(
+      'Your sign-in session expired. Please sign in again',
+    );
   }
 
   /**

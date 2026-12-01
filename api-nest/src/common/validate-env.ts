@@ -5,6 +5,7 @@ const REQUIRED = [
   'DB_PASSWORD',
   'DB_NAME',
   'JWT_SECRET',
+  'TWO_FACTOR_ENCRYPTION_KEY',
 ] as const;
 
 /**
