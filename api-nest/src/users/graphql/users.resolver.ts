@@ -1,0 +1,95 @@
+import { Args, Context, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
+import type { AuthenticatedRequest } from '../../common/authenticated-request.js';
+import { ParseIdPipe } from '../../common/parse-id.pipe.js';
+import { RequirePermissions } from '../../permissions/require-permissions.decorator.js';
+import { CreateUserDto } from '../dto/create-user.dto.js';
+import { UserRolesDto } from '../dto/user-roles.dto.js';
+import { UserDto } from '../dto/user.dto.js';
+import { UserRecord } from '../users.repository.js';
+import { UsersService } from '../users.service.js';
+import { UserType } from './user.type.js';
+
+/**
+ * GraphQL operations for managing users.
+ */
+@Resolver(() => UserType)
+export class UsersResolver {
+  constructor(private readonly usersService: UsersService) {}
+
+  /**
+   * @returns every user – needs users:read
+   */
+  @Query(() => [UserType])
+  @RequirePermissions('users:read')
+  users(): Promise<UserRecord[]> {
+    return this.usersService.findAll();
+  }
+
+  /**
+   * @param id the user id
+   * @returns the user – needs users:read
+   */
+  @Query(() => UserType)
+  @RequirePermissions('users:read')
+  user(
+    @Args('id', { type: () => Int }, ParseIdPipe) id: number,
+  ): Promise<UserRecord> {
+    return this.usersService.findOne(id);
+  }
+
+  /**
+   * @param input profile fields and password
+   * @returns the new user (with the default role) – needs users:create
+   */
+  @Mutation(() => UserType)
+  @RequirePermissions('users:create')
+  createUser(@Args('input') input: CreateUserDto): Promise<UserRecord> {
+    return this.usersService.create(input);
+  }
+
+  /**
+   * @param id the user id
+   * @param input profile fields
+   * @returns the updated user – needs users:update
+   */
+  @Mutation(() => UserType)
+  @RequirePermissions('users:update')
+  updateUser(
+    @Args('id', { type: () => Int }, ParseIdPipe) id: number,
+    @Args('input') input: UserDto,
+  ): Promise<UserRecord> {
+    return this.usersService.update(id, input);
+  }
+
+  /**
+   * @param id the user id
+   * @param request the HTTP request (to know who is deleting)
+   * @returns true – needs users:delete
+   */
+  @Mutation(() => Boolean)
+  @RequirePermissions('users:delete')
+  async deleteUser(
+    @Args('id', { type: () => Int }, ParseIdPipe) id: number,
+    @Context('req') request: AuthenticatedRequest,
+  ): Promise<boolean> {
+    await this.usersService.remove(id, request.userId);
+    return true;
+  }
+
+  /**
+   * Replaces all of the user's roles.
+   * @param id the user id
+   * @param input the new role ids
+   * @param request the HTTP request (to know who is changing roles)
+   * @returns the user with the new roles – needs roles:manage
+   */
+  @Mutation(() => UserType)
+  @RequirePermissions('roles:manage')
+  updateUserRoles(
+    @Args('id', { type: () => Int }, ParseIdPipe) id: number,
+    @Args('input') input: UserRolesDto,
+    @Context('req') request: AuthenticatedRequest,
+  ): Promise<UserRecord> {
+    return this.usersService.updateRoles(id, input.roleIds, request.userId);
+  }
+}
