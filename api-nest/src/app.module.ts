@@ -15,6 +15,8 @@ import { PermissionsGuard } from './permissions/permissions.guard.js';
 import { PermissionsModule } from './permissions/permissions.module.js';
 import { RolesModule } from './roles/roles.module.js';
 import { UsersModule } from './users/users.module.js';
+import { ThrottlerModule } from '@nestjs/throttler';
+import { TwoFactorModule } from './two-factor/two-factor.module.js';
 
 /**
  * Root module: wires configuration, the database, GraphQL and every feature module.
@@ -26,6 +28,9 @@ import { UsersModule } from './users/users.module.js';
     // reads api-nest/.env once, checks it, and makes ConfigService available everywhere
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     DatabaseModule,
+    // rate limiting, counted per IP address. Only the operations marked
+    // @UseGuards(GqlThrottlerGuard) are limited (login, register, 2FA code)
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 10 }]),
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
       // code first: the schema is generated from the @ObjectType/@InputType classes
@@ -36,8 +41,9 @@ import { UsersModule } from './users/users.module.js';
       // the GraphiQL page opened in the browser at /api/graphql. Its requests must
       // also go to /api/graphql: by default it sends them to /graphql (no prefix)
       graphiql: { url: '/api/graphql' },
-      // the request goes into the GraphQL context so the guards can read its token
-      context: ({ req }: { req: unknown }) => ({ req }),
+      // the request and response go into the GraphQL context: the guards read
+      // the token from req, the rate limiter also sets headers on res
+      context: ({ req, res }: { req: unknown; res: unknown }) => ({ req, res }),
       // also run the guards on @ResolveField methods
       fieldResolverEnhancers: ['guards'],
       formatError: formatGraphqlError,
@@ -46,7 +52,7 @@ import { UsersModule } from './users/users.module.js';
     AuthModule,
     PermissionsModule,
     RolesModule,
-    UsersModule,
+    TwoFactorModule,
   ],
   providers: [
     // global guards, in this order: who are you (UNAUTHENTICATED), then are you allowed (FORBIDDEN)
