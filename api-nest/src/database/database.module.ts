@@ -2,6 +2,11 @@ import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { ModelCtor } from 'sequelize-typescript';
+import { Permission } from '../permissions/permission.model.js';
+import { RolePermission } from '../roles/role-permission.model.js';
+import { Role } from '../roles/role.model.js';
+import { UserRole } from '../roles/user-role.model.js';
+import { User } from '../users/user.model.js';
 
 /**
  * Every Sequelize model is registered here so associations between modules
@@ -9,7 +14,13 @@ import { ModelCtor } from 'sequelize-typescript';
  * Each feature module still calls SequelizeModule.forFeature() for the models it injects.
  * Models are added step by step as each feature is built.
  */
-export const models: ModelCtor[] = [];
+export const models: ModelCtor[] = [
+  User,
+  Role,
+  UserRole,
+  Permission,
+  RolePermission,
+];
 
 /**
  * Connects to PostgreSQL with the values of api-nest/.env.

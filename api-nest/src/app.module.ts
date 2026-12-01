@@ -1,14 +1,20 @@
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { APP_FILTER } from '@nestjs/core';
+import { APP_FILTER, APP_GUARD } from '@nestjs/core';
 import { GraphQLModule } from '@nestjs/graphql';
 import { join } from 'node:path';
+import { AuthGuard } from './auth/auth.guard.js';
+import { AuthModule } from './auth/auth.module.js';
 import { formatGraphqlError } from './common/format-graphql-error.js';
 import { SequelizeExceptionFilter } from './common/sequelize-exception.filter.js';
 import { validateEnv } from './common/validate-env.js';
 import { DatabaseModule } from './database/database.module.js';
 import { HealthModule } from './health/health.module.js';
+import { PermissionsGuard } from './permissions/permissions.guard.js';
+import { PermissionsModule } from './permissions/permissions.module.js';
+import { RolesModule } from './roles/roles.module.js';
+import { UsersModule } from './users/users.module.js';
 
 /**
  * Root module: wires configuration, the database, GraphQL and every feature module.
@@ -37,8 +43,15 @@ import { HealthModule } from './health/health.module.js';
       formatError: formatGraphqlError,
     }),
     HealthModule,
+    AuthModule,
+    PermissionsModule,
+    RolesModule,
+    UsersModule,
   ],
   providers: [
+    // global guards, in this order: who are you (UNAUTHENTICATED), then are you allowed (FORBIDDEN)
+    { provide: APP_GUARD, useExisting: AuthGuard },
+    { provide: APP_GUARD, useExisting: PermissionsGuard },
     // a database error never reaches the client as a bare 500
     { provide: APP_FILTER, useClass: SequelizeExceptionFilter },
   ],

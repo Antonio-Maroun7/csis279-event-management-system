@@ -1,6 +1,7 @@
 import { Query, Resolver } from '@nestjs/graphql';
 import { HealthService } from '../health.service.js';
 import { HealthType } from './health.type.js';
+import { Public } from '../../auth/public.decorator.js';
 
 /**
  * GraphQL: `query { health { status database databaseTime uptimeSeconds } }`
@@ -18,6 +19,7 @@ export class HealthResolver {
    * @returns the health status
    * @throws SERVICE_UNAVAILABLE when the database does not answer
    */
+  @Public()
   @Query(() => HealthType, {
     description: 'Tells whether the API and the database are running',
   })
