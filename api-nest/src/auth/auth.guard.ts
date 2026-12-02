@@ -9,6 +9,7 @@ import { JwtService } from '@nestjs/jwt';
 import { getRequest } from '../common/get-request.js';
 import { IS_PUBLIC_KEY } from './public.decorator.js';
 import { TokenPayload } from './token-payload.js';
+import { UsersRepository } from '../users/users.repository.js';
 
 /**
  * Global guard: expects the header "Authorization: Bearer <token>" and sets request.userId.
@@ -19,10 +20,12 @@ export class AuthGuard implements CanActivate {
   /**
    * @param reflector reads the @Public() metadata
    * @param jwtService verifies the token with JWT_SECRET
+   * @param usersRepository checks that the account still exists and when its password changed
    */
   constructor(
     private readonly reflector: Reflector,
     private readonly jwtService: JwtService,
+    private readonly usersRepository: UsersRepository,
   ) {}
 
   /**
@@ -57,6 +60,21 @@ export class AuthGuard implements CanActivate {
         'Please finish two-factor authentication',
       );
     }
+    // a token created before the last password change no longer works,
+    // so changing the password logs out every other device
+    const passwordChangedAt = await this.usersRepository.findPasswordChangedAt(
+      payload.sub,
+    );
+    if (!passwordChangedAt) {
+      throw new UnauthorizedException('Your account no longer exists');
+    }
+    const changedAtSeconds = Math.floor(passwordChangedAt.getTime() / 1000);
+    if (payload.iat !== undefined && payload.iat < changedAtSeconds) {
+      throw new UnauthorizedException(
+        'Your password was changed. Please log in again',
+      );
+    }
+
     request.userId = payload.sub;
     return true;
   }

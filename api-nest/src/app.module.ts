@@ -17,6 +17,7 @@ import { RolesModule } from './roles/roles.module.js';
 import { UsersModule } from './users/users.module.js';
 import { ThrottlerModule } from '@nestjs/throttler';
 import { TwoFactorModule } from './two-factor/two-factor.module.js';
+import { ProfileModule } from './profile/profile.module.js';
 
 /**
  * Root module: wires configuration, the database, GraphQL and every feature module.
@@ -54,6 +55,7 @@ import { TwoFactorModule } from './two-factor/two-factor.module.js';
     RolesModule,
     UsersModule,
     TwoFactorModule,
+    ProfileModule,
   ],
   providers: [
     // global guards, in this order: who are you (UNAUTHENTICATED), then are you allowed (FORBIDDEN)

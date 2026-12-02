@@ -5,7 +5,9 @@ import { RequirePermissions } from '../../permissions/require-permissions.decora
 import { CreateUserDto } from '../dto/create-user.dto.js';
 import { UserRolesDto } from '../dto/user-roles.dto.js';
 import { UserDto } from '../dto/user.dto.js';
-import { UserRecord } from '../users.repository.js';
+import { UserFilterDto } from '../dto/user-filter.dto.js';
+import { UserPage, UserRecord } from '../users.repository.js';
+import { UserPageType } from './user-page.type.js';
 import { UsersService } from '../users.service.js';
 import { UserType } from './user.type.js';
 
@@ -15,14 +17,19 @@ import { UserType } from './user.type.js';
 @Resolver(() => UserType)
 export class UsersResolver {
   constructor(private readonly usersService: UsersService) {}
-
   /**
-   * @returns every user – needs users:read
+   * @param filter optional search, roleId, page and limit
+   * @returns one page of users – needs users:read
    */
-  @Query(() => [UserType])
+  @Query(() => UserPageType, {
+    description: 'Admin users list: search, filter by role, pages',
+  })
   @RequirePermissions('users:read')
-  users(): Promise<UserRecord[]> {
-    return this.usersService.findAll();
+  users(
+    @Args('filter', { type: () => UserFilterDto, nullable: true })
+    filter?: UserFilterDto,
+  ): Promise<UserPage> {
+    return this.usersService.findPage(filter);
   }
 
   /**

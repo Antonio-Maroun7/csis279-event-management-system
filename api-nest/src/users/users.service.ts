@@ -7,8 +7,9 @@ import {
 import { ForeignKeyConstraintError, UniqueConstraintError } from 'sequelize';
 import { hashPassword } from '../common/passwords.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
+import { UserFilterDto } from './dto/user-filter.dto.js';
 import { UserDto } from './dto/user.dto.js';
-import { UserRecord, UsersRepository } from './users.repository.js';
+import { UserPage, UserRecord, UsersRepository } from './users.repository.js';
 
 /**
  * @param error what the repository threw
@@ -27,10 +28,17 @@ export class UsersService {
   constructor(private readonly usersRepository: UsersRepository) {}
 
   /**
-   * @returns every user with their roles
+   * Admin users list.
+   * @param filter search, roleId, page (default 1), limit (default 10); may be omitted
+   * @returns one page of users with their roles
    */
-  findAll(): Promise<UserRecord[]> {
-    return this.usersRepository.findAll();
+  findPage(filter?: UserFilterDto | null): Promise<UserPage> {
+    return this.usersRepository.findPage({
+      search: filter?.search ?? null,
+      roleId: filter?.roleId ?? null,
+      page: filter?.page ?? 1,
+      limit: filter?.limit ?? 10,
+    });
   }
 
   /**

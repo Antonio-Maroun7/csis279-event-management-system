@@ -196,6 +196,58 @@ export class UsersRepository {
   }
 
   /**
+   * Profile page: only the names (the email is the login and is changed by an admin).
+   * @param id the user id
+   * @param names first and last name
+   * @returns the updated user, or undefined when it doesn't exist
+   */
+  async updateProfile(
+    id: number,
+    names: { firstName: string; lastName: string },
+  ): Promise<UserRecord | undefined> {
+    const [count] = await this.userModel.update(
+      { firstName: names.firstName, lastName: names.lastName },
+      { where: { id } },
+    );
+    return count ? this.findById(id) : undefined;
+  }
+
+  /**
+   * @param id the user id
+   * @returns the bcrypt hash of the user's password, or undefined
+   */
+  async findPasswordHash(id: number): Promise<string | undefined> {
+    const user = await this.userModel.unscoped().findOne({
+      where: { id },
+      attributes: ['passwordHash'],
+    });
+    return user?.passwordHash;
+  }
+
+  /**
+   * Saves a new password hash. The trigger trg_users_password_changed_at
+   * (migration 006) then sets password_changed_at, which logs out the old tokens.
+   * @param id the user id
+   * @param passwordHash the bcrypt hash of the new password
+   */
+  async updatePassword(id: number, passwordHash: string): Promise<void> {
+    await this.userModel.update({ passwordHash }, { where: { id } });
+  }
+
+  /**
+   * Read by AuthGuard on every request.
+   * @param id the user id from the token
+   * @returns when the password was last changed, or undefined when the account doesn't exist
+   */
+  async findPasswordChangedAt(id: number): Promise<Date | undefined> {
+    const user = await this.userModel.unscoped().findOne({
+      where: { id },
+      attributes: ['passwordChangedAt'],
+    });
+    return user?.passwordChangedAt;
+  }
+
+  /**
    * Replaces all of the user's roles in one transaction. The deferred trigger
    * trg_user_roles_keep_an_admin checks at COMMIT that an admin remains.
    *
