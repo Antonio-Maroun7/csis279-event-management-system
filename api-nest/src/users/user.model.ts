@@ -21,7 +21,11 @@ import { UserRole } from '../roles/user-role.model.js';
   attributes: { exclude: ['passwordHash', 'twoFactorSecret'] },
 }))
 @Scopes(() => ({
-  withSecrets: { attributes: { include: ['passwordHash', 'twoFactorSecret'] } },
+  withSecrets: {
+    attributes: {
+      include: ['passwordHash', 'twoFactorSecret', 'passwordChangedAt'],
+    },
+  },
 }))
 @Table({ tableName: 'users', timestamps: false })
 export class User extends Model {
@@ -58,6 +62,11 @@ export class User extends Model {
   // set by the trigger trg_users_updated_at (migration 003)
   @Column({ type: DataType.DATE, field: 'updated_at' })
   updatedAt: Date;
+
+  // set by the trigger trg_users_password_changed_at (migration 006);
+  // tokens created before it are refused by AuthGuard
+  @Column({ type: DataType.DATE, field: 'password_changed_at' })
+  passwordChangedAt: Date;
 
   @BelongsToMany(() => Role, () => UserRole)
   roles: Role[];

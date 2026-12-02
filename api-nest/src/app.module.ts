@@ -52,6 +52,7 @@ import { TwoFactorModule } from './two-factor/two-factor.module.js';
     AuthModule,
     PermissionsModule,
     RolesModule,
+    UsersModule,
     TwoFactorModule,
   ],
   providers: [

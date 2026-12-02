@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectModel } from '@nestjs/sequelize';
-import { col, fn, where } from 'sequelize';
+import { Op, WhereOptions, col, fn, literal, where } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import { Role } from '../roles/role.model.js';
 import { UserRole } from '../roles/user-role.model.js';
@@ -17,6 +17,23 @@ export interface UserRecord {
   createdAt: Date;
   updatedAt: Date;
   roles: { id: number; name: string }[];
+}
+
+/** What the admin users list can be filtered by (defaults already applied). */
+export interface UserFilter {
+  search: string | null;
+  roleId: number | null;
+  page: number;
+  limit: number;
+}
+
+/** One page of users. */
+export interface UserPage {
+  items: UserRecord[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
 }
 
 /** Only for login and 2FA. Never send it to the client. */
@@ -61,11 +78,60 @@ export class UsersRepository {
   ) {}
 
   /**
-   * @returns every user with their roles
+   * One page of users, in two queries: first the ids of the page and the total
+   * (no join, so LIMIT counts users, not user-role rows), then those users with their roles.
+   *
+   * @param filter search text, role, page and page size
+   * @returns the users of the page, the total and the number of pages
    */
-  async findAll(): Promise<UserRecord[]> {
-    const users = await this.userModel.findAll(withRoles);
-    return users.map((user) => user.get({ plain: true }));
+  async findPage(filter: UserFilter): Promise<UserPage> {
+    const { search, roleId, page, limit } = filter;
+    const conditions: WhereOptions[] = [];
+
+    if (search) {
+      // % and _ typed by the user are searched as text, not as wildcards
+      const pattern = `%${search.replace(/[\\%_]/g, '\\$&')}%`;
+      conditions.push({
+        [Op.or]: [
+          { firstName: { [Op.iLike]: pattern } },
+          { lastName: { [Op.iLike]: pattern } },
+          { email: { [Op.iLike]: pattern } },
+          where(fn('concat', col('first_name'), ' ', col('last_name')), {
+            [Op.iLike]: pattern,
+          }),
+        ],
+      });
+    }
+    if (roleId) {
+      conditions.push({
+        id: {
+          [Op.in]: literal(
+            `(SELECT user_id FROM user_roles WHERE role_id = ${this.sequelize.escape(roleId)})`,
+          ),
+        },
+      });
+    }
+
+    const { rows, count } = await this.userModel.findAndCountAll({
+      attributes: ['id'],
+      where: { [Op.and]: conditions },
+      order: [['id', 'ASC']],
+      limit,
+      offset: (page - 1) * limit,
+    });
+
+    const ids = rows.map((row) => row.id);
+    const users = ids.length
+      ? await this.userModel.findAll({ where: { id: ids }, ...withRoles })
+      : [];
+
+    return {
+      items: users.map((user) => user.get({ plain: true })),
+      total: count,
+      page,
+      limit,
+      totalPages: Math.max(1, Math.ceil(count / limit)),
+    };
   }
 
   /**

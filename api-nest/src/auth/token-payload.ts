@@ -7,4 +7,5 @@ export interface TokenPayload {
   sub: number;
   email?: string;
   purpose?: '2fa';
+  iat?: number;
 }
