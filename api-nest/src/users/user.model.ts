@@ -18,12 +18,14 @@ import { UserRole } from '../roles/user-role.model.js';
  * The old `role` column is not mapped: roles now live in user_roles (migration 004).
  */
 @DefaultScope(() => ({
-  attributes: { exclude: ['passwordHash', 'twoFactorSecret'] },
+  attributes: {
+    exclude: ['passwordHash', 'twoFactorSecret', 'passwordChangedAt'],
+  },
 }))
 @Scopes(() => ({
   withSecrets: {
     attributes: {
-      include: ['passwordHash', 'twoFactorSecret', 'passwordChangedAt'],
+      include: ['passwordHash', 'twoFactorSecret'],
     },
   },
 }))
