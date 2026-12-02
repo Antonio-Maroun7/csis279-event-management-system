@@ -7,6 +7,7 @@ import { RolePermission } from '../roles/role-permission.model.js';
 import { Role } from '../roles/role.model.js';
 import { UserRole } from '../roles/user-role.model.js';
 import { User } from '../users/user.model.js';
+import { Category } from '../categories/category.model.js';
 
 /**
  * Every Sequelize model is registered here so associations between modules
@@ -20,6 +21,7 @@ export const models: ModelCtor[] = [
   UserRole,
   Permission,
   RolePermission,
+  Category,
 ];
 
 /**
