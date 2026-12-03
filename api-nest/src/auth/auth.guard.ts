@@ -13,7 +13,8 @@ import { UsersRepository } from '../users/users.repository.js';
 
 /**
  * Global guard: expects the header "Authorization: Bearer <token>" and sets request.userId.
- * Operations marked @Public() skip it.
+ * Operations marked @Public() also work without a token (request.userId is then
+ * set only when a valid token was sent anyway).
  */
 @Injectable()
 export class AuthGuard implements CanActivate {
@@ -29,19 +30,44 @@ export class AuthGuard implements CanActivate {
   ) {}
 
   /**
-   * @param context the query or mutation being executed
+   * @param context the query, mutation or field being executed
    * @returns true when the operation is public or the token is valid
-   * @throws UnauthorizedException when the token is missing, invalid, expired or only a 2FA token
+   * @throws UnauthorizedException when the token is missing, invalid, expired, only a 2FA token,
+   *   older than the last password change, or the account was deleted
    */
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
       context.getHandler(),
       context.getClass(),
     ]);
-    if (isPublic) return true;
-
     const request = getRequest(context);
-    const [scheme, token] = (request.headers.authorization ?? '').split(' ');
+
+    // The guard also runs for every resolved field (events { category } ...).
+    // The token is checked once per HTTP request and the result is reused.
+    request.authCheck ??= this.authenticate(request.headers.authorization).then(
+      (userId) => ({ userId }),
+      (error: unknown) => ({ error }),
+    );
+    const result = await request.authCheck;
+    if ('userId' in result) request.userId = result.userId;
+
+    // public operations work without a token; when a valid one is sent anyway,
+    // the user is known (e.g. an organizer can open their own draft event)
+    if (isPublic) return true;
+    if ('error' in result) throw result.error;
+    return true;
+  }
+
+  /**
+   * Checks the "Authorization: Bearer <token>" header.
+   *
+   * @param header the Authorization header, if any
+   * @returns the id of the logged-in user
+   * @throws UnauthorizedException when the token is missing, invalid, expired, only a 2FA token,
+   *   older than the last password change, or the account was deleted
+   */
+  private async authenticate(header: string | undefined): Promise<number> {
+    const [scheme, token] = (header ?? '').split(' ');
     if (scheme !== 'Bearer' || !token) {
       throw new UnauthorizedException('Please log in to continue');
     }
@@ -74,8 +100,6 @@ export class AuthGuard implements CanActivate {
         'Your password was changed. Please log in again',
       );
     }
-
-    request.userId = payload.sub;
-    return true;
+    return payload.sub;
   }
 }

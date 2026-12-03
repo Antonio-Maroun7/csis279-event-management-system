@@ -45,6 +45,13 @@ export interface UserWithSecrets {
   twoFactorEnabled: boolean;
 }
 
+/** Just a user's name, e.g. the organizer shown on an event. */
+export interface UserSummary {
+  id: number;
+  firstName: string;
+  lastName: string;
+}
+
 // the user's roles as [{ id, name }], sorted by name
 const withRoles = {
   include: [
@@ -141,6 +148,19 @@ export class UsersRepository {
   async findById(id: number): Promise<UserRecord | undefined> {
     const user = await this.userModel.findOne({ where: { id }, ...withRoles });
     return user?.get({ plain: true });
+  }
+
+  /**
+   * For UsersLoader: the names of many users in one query.
+   * @param ids user ids
+   * @returns id, first name and last name of the users found (in any order)
+   */
+  async findSummariesByIds(ids: number[]): Promise<UserSummary[]> {
+    const users = await this.userModel.findAll({
+      where: { id: ids },
+      attributes: ['id', 'firstName', 'lastName'],
+    });
+    return users.map((user) => user.get({ plain: true }));
   }
 
   /**
