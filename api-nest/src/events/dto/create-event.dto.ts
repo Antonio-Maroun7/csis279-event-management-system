@@ -7,7 +7,7 @@ import { EventDto } from './event.dto.js';
  */
 @InputType('CreateEventInput')
 export class CreateEventDto extends EventDto {
-  @Field({
+  @Field(() => Boolean, {
     nullable: true,
     description:
       'true: published right away; false or missing: saved as a draft',

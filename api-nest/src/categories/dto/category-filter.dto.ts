@@ -18,7 +18,7 @@ export class CategoryFilterDto {
   @MaxLength(100, { message: 'Search must be at most 100 characters' })
   search?: string | null;
 
-  @Field({
+  @Field(() => Boolean, {
     nullable: true,
     description: 'Also list hidden categories (default false)',
   })
