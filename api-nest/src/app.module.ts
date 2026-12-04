@@ -20,6 +20,8 @@ import { TwoFactorModule } from './two-factor/two-factor.module.js';
 import { ProfileModule } from './profile/profile.module.js';
 import { CategoriesModule } from './categories/categories.module.js';
 import { VenuesModule } from './venues/venues.module.js';
+import { EventsModule } from './events/events.module.js';
+import { ScheduleModule } from '@nestjs/schedule';
 
 /**
  * Root module: wires configuration, the database, GraphQL and every feature module.
@@ -31,6 +33,8 @@ import { VenuesModule } from './venues/venues.module.js';
     // reads api-nest/.env once, checks it, and makes ConfigService available everywhere
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     DatabaseModule,
+    // background jobs (@Cron), e.g. marking ended events as completed
+    ScheduleModule.forRoot(),
     // rate limiting, counted per IP address. Only the operations marked
     // @UseGuards(GqlThrottlerGuard) are limited (login, register, 2FA code)
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 10 }]),
@@ -60,6 +64,7 @@ import { VenuesModule } from './venues/venues.module.js';
     ProfileModule,
     CategoriesModule,
     VenuesModule,
+    EventsModule,
   ],
   providers: [
     // global guards, in this order: who are you (UNAUTHENTICATED), then are you allowed (FORBIDDEN)
