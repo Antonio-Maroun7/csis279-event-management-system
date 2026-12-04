@@ -178,10 +178,15 @@ export class EventsService {
   /**
    * @throws NotFoundException (missing, or someone else's draft) / ForbiddenException (someone else's event)
    */
-  private async findManageable(
-    id: number,
-    userId: number,
-  ): Promise<EventRecord> {
+
+  /**
+   * Also used by the registrations module (attendee list, check-in).
+   * @param id the event id
+   * @param userId the logged-in user
+   * @returns the event, when the user is its organizer or has events:manage_any
+   * @throws NotFoundException (missing, or someone else's draft) / ForbiddenException (someone else's event)
+   */
+  async findManageable(id: number, userId: number): Promise<EventRecord> {
     const event = await this.eventsRepository.findById(id);
     const allowed = event ? await this.canManage(event, userId) : false;
     // someone else's draft doesn't even exist for this user

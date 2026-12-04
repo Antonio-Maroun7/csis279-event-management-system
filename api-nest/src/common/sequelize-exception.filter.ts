@@ -37,6 +37,16 @@ const pgCode = (error: BaseError): string | undefined =>
 const RAISED_BY_TRIGGER = 'P0001';
 
 /**
+ * Our own SQLSTATE codes (migration 010), raised with
+ * `RAISE EXCEPTION USING ERRCODE = 'EM409'`, when a rule needs another answer than 400:
+ * "Event not found" is a 404, "This event is sold out" is a 409.
+ */
+const RAISED_WITH_STATUS: Record<string, number> = {
+  EM404: HttpStatus.NOT_FOUND,
+  EM409: HttpStatus.CONFLICT,
+};
+
+/**
  * @param error a Sequelize error
  * @returns the HTTP status and the message to send for it
  */
@@ -52,6 +62,8 @@ const toStatus = (error: BaseError): [number, string] => {
   // a business rule in a trigger said no ("This event is full"): its message is meant for the user
   if (code === RAISED_BY_TRIGGER)
     return [HttpStatus.BAD_REQUEST, (error as DatabaseError).parent.message];
+  if (code && RAISED_WITH_STATUS[code])
+    return [RAISED_WITH_STATUS[code], (error as DatabaseError).parent.message];
   if (code && clientErrors[code]) return clientErrors[code];
   console.error(error);
   return [HttpStatus.INTERNAL_SERVER_ERROR, 'Internal server error'];

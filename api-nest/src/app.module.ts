@@ -22,6 +22,7 @@ import { CategoriesModule } from './categories/categories.module.js';
 import { VenuesModule } from './venues/venues.module.js';
 import { EventsModule } from './events/events.module.js';
 import { ScheduleModule } from '@nestjs/schedule';
+import { RegistrationsModule } from './registrations/registrations.module.js';
 
 /**
  * Root module: wires configuration, the database, GraphQL and every feature module.
@@ -65,6 +66,7 @@ import { ScheduleModule } from '@nestjs/schedule';
     CategoriesModule,
     VenuesModule,
     EventsModule,
+    RegistrationsModule,
   ],
   providers: [
     // global guards, in this order: who are you (UNAUTHENTICATED), then are you allowed (FORBIDDEN)

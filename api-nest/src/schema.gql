@@ -2,10 +2,194 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type AuthPayload {
+  """After a backup code was used: how many are left"""
+  backupCodesLeft: Int
+
+  """True when the account has 2FA: send the code with verifyTwoFactorLogin"""
+  requiresTwoFactor: Boolean!
+
+  """
+  Send it as "Authorization: Bearer <token>"
+  """
+  token: String
+
+  """Short-lived token that only allows sending the 2FA code"""
+  twoFactorToken: String
+
+  """True when verifyTwoFactorLogin accepted a backup code"""
+  usedBackupCode: Boolean!
+  user: SessionUser
+}
+
+"""A kind of event: Music, Tech Talks, Sports..."""
+type Category {
+  createdAt: DateTime!
+  description: String
+
+  """How many events use this category"""
+  eventCount: Int!
+  id: Int!
+
+  """false: hidden, new events cannot use it"""
+  isActive: Boolean!
+  name: String!
+  updatedAt: DateTime!
+}
+
+input CategoryFilterInput {
+  """Also list hidden categories (default false)"""
+  includeInactive: Boolean
+
+  """Part of the name, ignoring case"""
+  search: String
+}
+
+input CategoryInput {
+  description: String
+
+  """false hides it from new events (defaults to true)"""
+  isActive: Boolean
+  name: String!
+}
+
+input ChangePasswordInput {
+  currentPassword: String!
+  newPassword: String!
+}
+
+input CreateEventInput {
+  capacity: Int!
+  categoryId: Int!
+  description: String
+
+  """Must be after startTime"""
+  endTime: DateTime!
+
+  """Ticket price, 0 for free (rounded to cents)"""
+  price: Float!
+
+  """true: published right away; false or missing: saved as a draft"""
+  publish: Boolean
+
+  """
+  ISO date and time, e.g. "2026-12-20T18:00:00+02:00"
+  """
+  startTime: DateTime!
+  title: String!
+  venueId: Int!
+}
+
+input CreateUserInput {
+  email: String!
+  firstName: String!
+  lastName: String!
+  password: String!
+}
+
 """
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
 scalar DateTime
+
+type Event {
+  capacity: Int!
+  category: Category!
+  categoryId: Int!
+  createdAt: DateTime!
+  description: String
+  endTime: DateTime!
+  id: Int!
+
+  """true once the end time has passed"""
+  isPast: Boolean!
+  organizer: UserSummary!
+  organizerId: Int!
+
+  """0 means free"""
+  price: Float!
+
+  """capacity - seatsTaken"""
+  seatsLeft: Int!
+
+  """Confirmed registrations"""
+  seatsTaken: Int!
+  startTime: DateTime!
+  status: EventStatus!
+  title: String!
+  updatedAt: DateTime!
+  venue: Venue!
+  venueId: Int!
+}
+
+type EventCounts {
+  cancelled: Int!
+  completed: Int!
+  draft: Int!
+
+  """Start of the next upcoming event"""
+  nextStartTime: DateTime
+  published: Int!
+  total: Int!
+
+  """Published events that have not started yet"""
+  upcoming: Int!
+}
+
+input EventFilterInput {
+  categoryId: Int
+
+  """The venue's city, ignoring case"""
+  city: String
+
+  """Events per page, 1 to 50 (default 9)"""
+  limit: Int
+
+  """Page number, from 1 (default 1)"""
+  page: Int
+
+  """Part of the title, description or venue name, ignoring case"""
+  search: String
+}
+
+input EventInput {
+  capacity: Int!
+  categoryId: Int!
+  description: String
+
+  """Must be after startTime"""
+  endTime: DateTime!
+
+  """Ticket price, 0 for free (rounded to cents)"""
+  price: Float!
+
+  """
+  ISO date and time, e.g. "2026-12-20T18:00:00+02:00"
+  """
+  startTime: DateTime!
+  title: String!
+  venueId: Int!
+}
+
+type EventPage {
+  items: [Event!]!
+  limit: Int!
+  page: Int!
+
+  """Events matching the filter, on all pages"""
+  total: Int!
+
+  """At least 1, even when nothing matches"""
+  totalPages: Int!
+}
+
+"""DRAFT: only the organizer sees it. PUBLISHED: open to attendees."""
+enum EventStatus {
+  CANCELLED
+  COMPLETED
+  DRAFT
+  PUBLISHED
+}
 
 """Tells whether the API and the database are running"""
 type Health {
@@ -22,7 +206,337 @@ type Health {
   uptimeSeconds: Float!
 }
 
+input LoginInput {
+  email: String!
+  password: String!
+}
+
+input ManagedEventFilterInput {
+  """Events per page, 1 to 50 (default 10)"""
+  limit: Int
+
+  """Page number, from 1 (default 1)"""
+  page: Int
+
+  """Part of the title, ignoring case"""
+  search: String
+  status: EventStatus
+}
+
+type ManagedEventPage {
+  """Counted over every page, ignoring the filter"""
+  counts: EventCounts!
+  items: [Event!]!
+  limit: Int!
+  page: Int!
+
+  """Events matching the filter, on all pages"""
+  total: Int!
+
+  """At least 1, even when nothing matches"""
+  totalPages: Int!
+}
+
+type Mutation {
+  cancelEvent(id: Int!): Event!
+
+  """
+  Change the password. Every other device is logged out: use the new token
+  """
+  changeMyPassword(input: ChangePasswordInput!): AuthPayload!
+  createCategory(input: CategoryInput!): Category!
+  createEvent(input: CreateEventInput!): Event!
+  createRole(input: RoleInput!): Role!
+  createUser(input: CreateUserInput!): User!
+  createVenue(input: VenueInput!): Venue!
+  deleteCategory(id: Int!): Boolean!
+
+  """Only drafts; cancel a published event instead"""
+  deleteEvent(id: Int!): Boolean!
+  deleteRole(id: Int!): Boolean!
+  deleteUser(id: Int!): Boolean!
+  deleteVenue(id: Int!): Boolean!
+
+  """Turn 2FA off (needs a code)"""
+  disableTwoFactor(input: TwoFactorCodeOrBackupInput!): User!
+
+  """Step 2: confirm a code to turn 2FA on"""
+  enableTwoFactor(input: TwoFactorCodeInput!): TwoFactorEnabled!
+
+  """Log in with email and password"""
+  login(input: LoginInput!): AuthPayload!
+  publishEvent(id: Int!): Event!
+
+  """Replace all backup codes"""
+  regenerateBackupCodes(input: TwoFactorCodeInput!): [String!]!
+
+  """Create an account and log in"""
+  register(input: RegisterInput!): AuthPayload!
+
+  """Admin: turn off another user's 2FA"""
+  resetUserTwoFactor(id: Int!): User!
+
+  """Step 1: get a QR code for the authenticator app"""
+  setupTwoFactor: TwoFactorSetup!
+  updateCategory(id: Int!, input: CategoryInput!): Category!
+  updateEvent(id: Int!, input: EventInput!): Event!
+
+  """Change the logged-in user's first and last name"""
+  updateMyProfile(input: ProfileInput!): User!
+  updateRole(id: Int!, input: RoleInput!): Role!
+  updateUser(id: Int!, input: UserInput!): User!
+  updateUserRoles(id: Int!, input: UserRolesInput!): User!
+  updateVenue(id: Int!, input: VenueInput!): Venue!
+
+  """Second step of the login for accounts with 2FA"""
+  verifyTwoFactorLogin(input: VerifyTwoFactorLoginInput!): AuthPayload!
+}
+
+"""
+Something a role allows, e.g. "users:delete"
+"""
+type Permission {
+  """
+  "<resource>:<action>", e.g. "users:delete"
+  """
+  code: String!
+  description: String
+  id: Int!
+}
+
+input ProfileInput {
+  firstName: String!
+  lastName: String!
+}
+
 type Query {
+  """Categories sorted by name; hidden ones only on request"""
+  categories(filter: CategoryFilterInput): [Category!]!
+  category(id: Int!): Category!
+  event(id: Int!): Event!
+
+  """Public events page: published, not ended, soonest first"""
+  events(filter: EventFilterInput): EventPage!
+
   """Tells whether the API and the database are running"""
   health: Health!
+
+  """The logged-in user"""
+  me: SessionUser!
+
+  """Organizer / admin events page"""
+  myEvents(filter: ManagedEventFilterInput): ManagedEventPage!
+
+  """Every permission a role can be given"""
+  permissions: [Permission!]!
+  role(id: Int!): Role!
+
+  """Every role, with its permissions"""
+  roles: [Role!]!
+
+  """The logged-in user's 2FA status"""
+  twoFactorStatus: TwoFactorStatus!
+  user(id: Int!): User!
+
+  """Admin users list: search, filter by role, pages"""
+  users(filter: UserFilterInput): UserPage!
+  venue(id: Int!): Venue!
+
+  """Every city that has a venue, sorted"""
+  venueCities: [String!]!
+
+  """Venues sorted by city, then name"""
+  venues(filter: VenueFilterInput): [Venue!]!
+}
+
+input RegisterInput {
+  email: String!
+  firstName: String!
+  lastName: String!
+  password: String!
+}
+
+"""A set of permissions given to users"""
+type Role {
+  description: String
+  id: Int!
+
+  """Given to newly registered accounts"""
+  isDefault: Boolean!
+
+  """Built-in roles (admin) can't be edited or deleted"""
+  isSystem: Boolean!
+  name: String!
+
+  """Permission codes of this role"""
+  permissions: [String!]!
+
+  """How many users have this role"""
+  userCount: Int!
+}
+
+input RoleInput {
+  description: String
+
+  """Give this role to new accounts (defaults to false)"""
+  isDefault: Boolean
+  name: String!
+
+  """Permission codes, e.g. ["users:read"]"""
+  permissions: [String!]!
+}
+
+type RoleSummary {
+  id: Int!
+  name: String!
+}
+
+"""
+The logged-in user. The frontend uses `permissions` to hide what the user cannot do
+"""
+type SessionUser {
+  createdAt: DateTime!
+  email: String!
+  firstName: String!
+  id: Int!
+  lastName: String!
+  permissions: [String!]!
+  roles: [RoleSummary!]!
+
+  """Whether login asks for a 2FA code"""
+  twoFactorEnabled: Boolean!
+  updatedAt: DateTime!
+}
+
+input TwoFactorCodeInput {
+  """The 6-digit code shown in the authenticator app"""
+  code: String!
+}
+
+input TwoFactorCodeOrBackupInput {
+  """The 6-digit code, or one of the backup codes (e.g. K7QF-M2XA)"""
+  code: String!
+}
+
+type TwoFactorEnabled {
+  """Shown only once: the user must save them"""
+  backupCodes: [String!]!
+  user: User!
+}
+
+type TwoFactorSetup {
+  """otpauth:// URL, the content of the QR code"""
+  otpauthUrl: String!
+
+  """
+  The QR code as an image: "data:image/png;base64,..."
+  """
+  qrCode: String!
+
+  """The secret in base32, for typing into the app by hand"""
+  secret: String!
+}
+
+type TwoFactorStatus {
+  """Backup codes not used yet (0 when 2FA is off)"""
+  backupCodesLeft: Int!
+
+  """Whether login asks for a code"""
+  enabled: Boolean!
+}
+
+"""An account (attendee, organizer or admin)"""
+type User {
+  createdAt: DateTime!
+  email: String!
+  firstName: String!
+  id: Int!
+  lastName: String!
+  roles: [RoleSummary!]!
+
+  """Whether login asks for a 2FA code"""
+  twoFactorEnabled: Boolean!
+  updatedAt: DateTime!
+}
+
+input UserFilterInput {
+  """Users per page, 1 to 100 (default 10)"""
+  limit: Int
+
+  """Page number, from 1 (default 1)"""
+  page: Int
+
+  """Only users who have this role"""
+  roleId: Int
+
+  """Matches first name, last name, full name or email (ignoring case)"""
+  search: String
+}
+
+input UserInput {
+  email: String!
+  firstName: String!
+  lastName: String!
+}
+
+type UserPage {
+  items: [User!]!
+  limit: Int!
+  page: Int!
+
+  """Users matching the filter, on all pages"""
+  total: Int!
+
+  """At least 1, even when nothing matches"""
+  totalPages: Int!
+}
+
+input UserRolesInput {
+  """The user's new roles (replaces the old list)"""
+  roleIds: [Int!]!
+}
+
+type UserSummary {
+  firstName: String!
+  id: Int!
+  lastName: String!
+}
+
+"""A place where events are held"""
+type Venue {
+  address: String!
+  city: String!
+  createdAt: DateTime!
+
+  """How many events are held here"""
+  eventCount: Int!
+  id: Int!
+
+  """No event here can have more seats"""
+  maxCapacity: Int!
+  name: String!
+  updatedAt: DateTime!
+}
+
+input VenueFilterInput {
+  """Exact city, ignoring case"""
+  city: String
+
+  """Part of the name, address or city, ignoring case"""
+  search: String
+}
+
+input VenueInput {
+  address: String!
+  city: String!
+  maxCapacity: Int!
+  name: String!
+}
+
+input VerifyTwoFactorLoginInput {
+  """The 6-digit code, or one of the backup codes (e.g. K7QF-M2XA)"""
+  code: String!
+
+  """The twoFactorToken returned by login"""
+  twoFactorToken: String!
 }

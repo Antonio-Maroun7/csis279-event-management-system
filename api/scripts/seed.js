@@ -8,9 +8,6 @@ require("dotenv").config();
 
 const bcrypt = require("bcrypt");
 const pool = require("../src/config/db");
-const {
-  generateTicketCode,
-} = require("../src/features/registrations/ticketCode");
 
 const USERS = [
   {
@@ -256,9 +253,10 @@ const seedEvents = async (client) => {
 };
 
 /**
- * Registers the demo attendee to the first two published events (each with a ticket)
- * and checks in the first ticket. Skips an event the attendee is already registered
- * to, so running the seed again never creates duplicates.
+ * Registers the demo attendee to the first two published events and checks in
+ * the first ticket. The tickets are created by the database (trigger
+ * trg_registrations_create_ticket, migration 010). Skips an event the attendee
+ * is already registered to, so running the seed again never creates duplicates.
  * @param {import("pg").PoolClient} client
  * @returns {Promise<void>}
  */
@@ -281,17 +279,6 @@ const seedRegistrations = async (client) => {
       [title],
     );
     if (rows.length === 0) continue;
-
-    let ticketCreated = false;
-    while (!ticketCreated) {
-      const { rowCount } = await client.query(
-        `INSERT INTO tickets (registration_id, ticket_code)
-         VALUES ($1, $2)
-         ON CONFLICT (ticket_code) DO NOTHING`,
-        [rows[0].id, generateTicketCode()],
-      );
-      ticketCreated = rowCount > 0;
-    }
 
     // the first ticket of the demo is already checked in
     if (index === 0) {

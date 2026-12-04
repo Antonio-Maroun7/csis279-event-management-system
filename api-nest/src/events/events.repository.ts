@@ -239,6 +239,19 @@ export class EventsRepository {
   }
 
   /**
+   * Used by EventsLoader (the event of each registration, step 9).
+   * @param ids event ids
+   * @returns those events, in any order
+   */
+  async findByIds(ids: number[]): Promise<EventRecord[]> {
+    const events = await this.eventModel.findAll({
+      ...withSeatsTaken,
+      where: { id: { [Op.in]: ids } },
+    });
+    return events.map(toRecord);
+  }
+
+  /**
    * Used after the EXCLUDE constraint refused a time slot, to say which event is in the way.
    * @param venueId the venue
    * @param startTime start of the requested slot

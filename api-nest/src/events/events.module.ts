@@ -9,6 +9,7 @@ import { EventsRepository } from './events.repository.js';
 import { EventsScheduler } from './events.scheduler.js';
 import { EventsService } from './events.service.js';
 import { EventsResolver } from './graphql/events.resolver.js';
+import { EventsLoader } from './graphql/events.loader.js';
 
 /**
  * Events feature. Uses the loaders of categories, venues and users to resolve
@@ -22,6 +23,17 @@ import { EventsResolver } from './graphql/events.resolver.js';
     UsersModule,
     PermissionsModule,
   ],
-  providers: [EventsService, EventsRepository, EventsResolver, EventsScheduler],
+  providers: [
+    EventsService,
+    EventsRepository,
+    EventsResolver,
+    EventsScheduler,
+    EventsLoader,
+  ],
+
+  /**
+   *Exports EventsService (who may manage an event) and EventsLoader for the registrations module.
+   * */
+  exports: [EventsService, EventsLoader],
 })
 export class EventsModule {}
