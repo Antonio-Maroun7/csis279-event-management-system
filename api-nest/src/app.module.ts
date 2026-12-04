@@ -23,6 +23,8 @@ import { VenuesModule } from './venues/venues.module.js';
 import { EventsModule } from './events/events.module.js';
 import { ScheduleModule } from '@nestjs/schedule';
 import { RegistrationsModule } from './registrations/registrations.module.js';
+import { graphqlContext } from './common/graphql-context.js';
+import { NotificationsModule } from './notifications/notifications.module.js';
 
 /**
  * Root module: wires configuration, the database, GraphQL and every feature module.
@@ -49,9 +51,13 @@ import { RegistrationsModule } from './registrations/registrations.module.js';
       // the GraphiQL page opened in the browser at /api/graphql. Its requests must
       // also go to /api/graphql: by default it sends them to /graphql (no prefix)
       graphiql: { url: '/api/graphql' },
+      // subscriptions (live notifications) over WebSocket at the same address:
+      // ws://localhost:<PORT>/api/graphql, protocol graphql-ws
+      subscriptions: { 'graphql-ws': { path: '/api/graphql' } },
       // the request and response go into the GraphQL context: the guards read
-      // the token from req, the rate limiter also sets headers on res
-      context: ({ req, res }: { req: unknown; res: unknown }) => ({ req, res }),
+      // the token from req, the rate limiter also sets headers on res.
+      // For a WebSocket, graphqlContext makes a request holding the token
+      context: graphqlContext,
       // also run the guards on @ResolveField methods
       fieldResolverEnhancers: ['guards'],
       formatError: formatGraphqlError,
@@ -67,6 +73,7 @@ import { RegistrationsModule } from './registrations/registrations.module.js';
     VenuesModule,
     EventsModule,
     RegistrationsModule,
+    NotificationsModule,
   ],
   providers: [
     // global guards, in this order: who are you (UNAUTHENTICATED), then are you allowed (FORBIDDEN)

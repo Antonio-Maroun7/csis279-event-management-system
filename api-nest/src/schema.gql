@@ -2,6 +2,61 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type Attendee {
+  cancelledAt: DateTime
+  email: String!
+  event: Event!
+  eventId: Int!
+  firstName: String!
+  id: Int!
+  lastName: String!
+  registeredAt: DateTime!
+  status: RegistrationStatus!
+  ticket: Ticket!
+  userId: Int!
+}
+
+input AttendeeFilterInput {
+  """true: only checked in, false: only not yet, empty: everybody"""
+  checkedIn: Boolean
+
+  """Attendees per page, 1 to 50 (default 10)"""
+  limit: Int
+
+  """Page number, from 1 (default 1)"""
+  page: Int
+
+  """Part of the name, email or ticket code, ignoring case"""
+  search: String
+}
+
+type AttendeePage {
+  items: [Attendee!]!
+  limit: Int!
+  page: Int!
+
+  """Ignoring the filter"""
+  stats: AttendeeStats!
+
+  """Attendees matching the filter"""
+  total: Int!
+
+  """At least 1, even when nothing matches"""
+  totalPages: Int!
+}
+
+type AttendeeStats {
+  """The event's capacity"""
+  capacity: Int!
+
+  """checkedIn / registered, in percent"""
+  checkInRate: Float!
+  checkedIn: Int!
+
+  """Confirmed registrations"""
+  registered: Int!
+}
+
 type AuthPayload {
   """After a backup code was used: how many are left"""
   backupCodesLeft: Int
@@ -56,6 +111,21 @@ input CategoryInput {
 input ChangePasswordInput {
   currentPassword: String!
   newPassword: String!
+}
+
+input CheckInInput {
+  eventId: Int!
+
+  """e.g. EVT-X8K2P9T"""
+  ticketCode: String!
+}
+
+type CheckInResult {
+  """
+  e.g. "Sara Haddad checked in"
+  """
+  message: String!
+  registration: Attendee!
 }
 
 input CreateEventInput {
@@ -239,11 +309,13 @@ type ManagedEventPage {
 
 type Mutation {
   cancelEvent(id: Int!): Event!
+  cancelRegistration(id: Int!): Registration!
 
   """
   Change the password. Every other device is logged out: use the new token
   """
   changeMyPassword(input: ChangePasswordInput!): AuthPayload!
+  checkInTicket(input: CheckInInput!): CheckInResult!
   createCategory(input: CategoryInput!): Category!
   createEvent(input: CreateEventInput!): Event!
   createRole(input: RoleInput!): Role!
@@ -272,6 +344,7 @@ type Mutation {
 
   """Create an account and log in"""
   register(input: RegisterInput!): AuthPayload!
+  registerForEvent(eventId: Int!): Registration!
 
   """Admin: turn off another user's 2FA"""
   resetUserTwoFactor(id: Int!): User!
@@ -290,6 +363,34 @@ type Mutation {
 
   """Second step of the login for accounts with 2FA"""
   verifyTwoFactorLogin(input: VerifyTwoFactorLoginInput!): AuthPayload!
+}
+
+type MyRegistrationCounts {
+  cancelled: Int!
+  past: Int!
+  upcoming: Int!
+}
+
+input MyRegistrationFilterInput {
+  """Registrations per page, 1 to 50 (default 10)"""
+  limit: Int
+
+  """Page number, from 1 (default 1)"""
+  page: Int
+  tab: RegistrationTab
+}
+
+type MyRegistrationPage {
+  counts: MyRegistrationCounts!
+  items: [Registration!]!
+  limit: Int!
+  page: Int!
+
+  """Registrations in this tab, on all pages"""
+  total: Int!
+
+  """At least 1, even when nothing matches"""
+  totalPages: Int!
 }
 
 """
@@ -314,6 +415,7 @@ type Query {
   categories(filter: CategoryFilterInput): [Category!]!
   category(id: Int!): Category!
   event(id: Int!): Event!
+  eventAttendees(eventId: Int!, filter: AttendeeFilterInput): AttendeePage!
 
   """Public events page: published, not ended, soonest first"""
   events(filter: EventFilterInput): EventPage!
@@ -326,6 +428,12 @@ type Query {
 
   """Organizer / admin events page"""
   myEvents(filter: ManagedEventFilterInput): ManagedEventPage!
+
+  """null when the user is not registered for this event"""
+  myRegistration(eventId: Int!): Registration
+
+  """"My tickets": UPCOMING, PAST or CANCELLED"""
+  myRegistrations(filter: MyRegistrationFilterInput): MyRegistrationPage!
 
   """Every permission a role can be given"""
   permissions: [Permission!]!
@@ -354,6 +462,29 @@ input RegisterInput {
   firstName: String!
   lastName: String!
   password: String!
+}
+
+type Registration {
+  cancelledAt: DateTime
+  event: Event!
+  eventId: Int!
+  id: Int!
+  registeredAt: DateTime!
+  status: RegistrationStatus!
+  ticket: Ticket!
+  userId: Int!
+}
+
+enum RegistrationStatus {
+  CANCELLED
+  CONFIRMED
+}
+
+"""UPCOMING (default), PAST or CANCELLED"""
+enum RegistrationTab {
+  CANCELLED
+  PAST
+  UPCOMING
 }
 
 """A set of permissions given to users"""
@@ -406,6 +537,14 @@ type SessionUser {
   """Whether login asks for a 2FA code"""
   twoFactorEnabled: Boolean!
   updatedAt: DateTime!
+}
+
+type Ticket {
+  """Set by the database at check-in"""
+  checkedInAt: DateTime
+
+  """e.g. EVT-X8K2P9T, shown at the door"""
+  code: String!
 }
 
 input TwoFactorCodeInput {

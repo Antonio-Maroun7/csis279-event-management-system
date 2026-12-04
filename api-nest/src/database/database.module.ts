@@ -10,7 +10,8 @@ import { User } from '../users/user.model.js';
 import { Category } from '../categories/category.model.js';
 import { Venue } from '../venues/venue.model.js';
 import { Event } from '../events/event.model.js';
-import { Registration } from '../registrations/registration.model.js';
+import { Registration } from `../registrations/registrations.module.js`;
+import { Notification } from '../notifications/notification.model.js';
 
 /**
  * Every Sequelize model is registered here so associations between modules
@@ -28,6 +29,7 @@ export const models: ModelCtor[] = [
   Venue,
   Event,
   Registration,
+  Notification,
 ];
 
 /**
