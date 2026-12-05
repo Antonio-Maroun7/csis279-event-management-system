@@ -337,6 +337,8 @@ type Mutation {
 
   """Log in with email and password"""
   login(input: LoginInput!): AuthPayload!
+  markAllNotificationsRead: Int!
+  markNotificationRead(id: Int!): Notification!
   publishEvent(id: Int!): Event!
 
   """Replace all backup codes"""
@@ -393,6 +395,53 @@ type MyRegistrationPage {
   totalPages: Int!
 }
 
+type Notification {
+  createdAt: DateTime!
+
+  """The event it is about (link target)"""
+  eventId: Int!
+  eventTitle: String!
+  id: Int!
+  isRead: Boolean!
+  message: String!
+  type: NotificationKind!
+}
+
+input NotificationFilterInput {
+  """Notifications per page, 1 to 50 (default 10)"""
+  limit: Int
+
+  """Page number, from 1 (default 1)"""
+  page: Int
+
+  """Only the unread ones (default false)"""
+  unreadOnly: Boolean
+}
+
+enum NotificationKind {
+  CANCELLED
+  CHECKED_IN
+  REGISTERED
+  REMINDER
+  SOLD_OUT
+  UPDATED
+}
+
+type NotificationPage {
+  items: [Notification!]!
+  limit: Int!
+  page: Int!
+
+  """Notifications matching the filter"""
+  total: Int!
+
+  """At least 1, even when nothing matches"""
+  totalPages: Int!
+
+  """Unread notifications (the badge)"""
+  unreadCount: Int!
+}
+
 """
 Something a role allows, e.g. "users:delete"
 """
@@ -429,6 +478,9 @@ type Query {
   """Organizer / admin events page"""
   myEvents(filter: ManagedEventFilterInput): ManagedEventPage!
 
+  """The bell, newest first"""
+  myNotifications(filter: NotificationFilterInput): NotificationPage!
+
   """null when the user is not registered for this event"""
   myRegistration(eventId: Int!): Registration
 
@@ -444,6 +496,7 @@ type Query {
 
   """The logged-in user's 2FA status"""
   twoFactorStatus: TwoFactorStatus!
+  unreadNotificationCount: Int!
   user(id: Int!): User!
 
   """Admin users list: search, filter by role, pages"""
@@ -537,6 +590,11 @@ type SessionUser {
   """Whether login asks for a 2FA code"""
   twoFactorEnabled: Boolean!
   updatedAt: DateTime!
+}
+
+type Subscription {
+  """Each new notification of the logged-in user, as it happens"""
+  notificationAdded: Notification!
 }
 
 type Ticket {
