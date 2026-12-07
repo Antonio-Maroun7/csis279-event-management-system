@@ -4,7 +4,7 @@
 
 ```bash
 docker compose up -d --build                 # db (5433) and face (8000): both "healthy"
-# fresh database only: schema + migrations 001 → 015 (README, Setup step 3), then
+# fresh database only: schema + migrations 001 → 016 (README, Setup step 3), then
 cd api && npm run seed                       # the 3 demo accounts (fresh database only)
 cd ../api-nest && npm run seed -- --dry-run  # shows what will be created, changes nothing
 npm run seed -- --with-registrations         # catalog + registrations; never creates users
@@ -27,7 +27,7 @@ Accounts: `admin@eventflow.com / Admin12345`, `organizer@eventflow.com / Organiz
 | 0:30 | visitor | `/` events: search, category, city; open an event | public browsing, responsive (narrow the window) |
 | 1:30 | visitor + attendee (two windows on the same event) | attendee registers in window 2 → seats drop **live** in window 1 | pg_notify → subscription, no refresh |
 | 2:30 | attendee | "You're registered", the QR code, *Download ticket*; *My tickets* tabs | tickets created by a trigger, QR in the browser |
-| 3:15 | attendee | *Face check-in*: what is stored, consent, take photo, "Face check-in is on" | consent, only an embedding is stored |
+| 3:15 | attendee | *Face check-in*: what is stored, consent, take photo, "Face check-in is on"; *Security* → *Sign in with face* → Turn on (password); log out, *Sign in with face*: look straight, turn the head as asked | consent, only an embedding is stored; 1:1 face sign-in with a liveness challenge |
 | 4:00 | organizer | dashboard counts; *Create event* at a venue/time already used → "Main Auditorium is already booked at that time…"; publish | EXCLUDE constraint, the message comes from the DB |
 | 5:00 | organizer | *Door check-in*: **Face** → "Maya Khoury checked in, similarity 9x %"; scan again → "already checked in" (yellow); **QR** mode with the phone's ticket | face recognition end to end, same rules as a code |
 | 6:30 | attendee window | the bell rings live ("You were checked in…"); mark all as read | live notifications |
@@ -43,7 +43,9 @@ Accounts: `admin@eventflow.com / Admin12345`, `organizer@eventflow.com / Organiz
 | Face check-in says "not available" | `docker compose start face` (wait ~20 s); meanwhile use **QR** mode or the ticket code – the page says so |
 | "No registered attendee matches this face" | light, face the camera, remove glasses; the attendee must be **registered** to that event and **enrolled** |
 | The camera does not start | allow the camera in the address bar; it only works on `localhost` / https; "Switch camera" on a laptop with two |
-| "Too many attempts" at login | the 5-per-minute limit (a security feature): wait one minute |
+| "Too many attempts" at login | the 5-per-minute limit per IP (a security feature): wait one minute |
+| "Too many failed sign-in attempts. Please try again in N minutes." | the per-email lockout (5 failures): wait, or clear it in psql: `DELETE FROM login_attempts WHERE email_hash = login_email_hash('the@email');` |
+| "Face sign-in failed" | face sign-in must be turned on in *Security*; good light; look straight for photo 1, then really turn the head the way the page says; or use the password |
 | Seats / bell do not move live | refresh once; check the API log says "Listening to PostgreSQL channels" |
 | The API does not start | `docker compose ps` (db healthy?), `api-nest/.env` `DB_PORT=5433` |
 | Double booking does not appear | pick the same venue and an overlapping time of an existing **published or draft** event |
@@ -60,10 +62,14 @@ Accounts: `admin@eventflow.com / Admin12345`, `organizer@eventflow.com / Organiz
 
 **How does face recognition work?** MTCNN finds and aligns the face; InceptionResnetV1 (trained on VGGFace2) turns it into 512 numbers of length 1. Two photos of the same person point in almost the same direction, so we compare with the **cosine distance** (pgvector `<=>`). We only compare with the enrolled, confirmed attendees of *this* event: closest ≤ 0.40 and at least 0.05 better than the second one, otherwise we ask for the ticket. Measured: same person 0.03–0.06, different people ≥ 0.45.
 
+**How does the sign-in lockout resist parallel attempts and other IPs?** The key is the email (hashed), not the IP. Before checking a password, code or face, `login_attempt_begin` locks the email's row (`FOR UPDATE`) and counts the attempt; at 5 it sets `locked_until`. Parallel requests wait for the lock, so 10 at once give exactly 5 checks and 5 `TOO_MANY_REQUESTS` (an e2e test does it). A right password gives the attempt back (or resets the count when the sign-in is complete). Unknown emails are counted the same way, so the lock reveals nothing.
+
+**Is sign in with face secure?** It is opt-in, 1:1 (only the typed email's face, distance ≤ 0.30), turned on with the password, and 2FA still applies. The challenge (turn the head LEFT or RIGHT, random, one use, 2 minutes) stops a printed photo, but not a video replay or a 3D mask: real liveness needs depth or infrared cameras. It is a convenience, not a replacement for 2FA.
+
 **Privacy of face data?** Optional, explicit consent, only the embedding (not the photo) is stored, deletable any time, deleted with the account (`ON DELETE CASCADE`), only compared within one event, the face service stores nothing and is only reachable locally with a key.
 
 **How is state managed in React?** Redux Toolkit: one slice per feature, async thunks with `condition` (no duplicate request), `requestId` (only the latest answer is kept), `forSession` (an answer for a previous user is dropped), selectors, and every slice resets on logout. Local UI state stays in components.
 
-**How would you add a feature (e.g. "favorite events")?** 1) migration 016: table `favorites(user_id, event_id)` with FKs and a unique key; 2) NestJS module `favorites`: model, DTO, repository, service (who), resolver (`addFavorite`, `myFavorites`) with descriptions and `@RequirePermissions` if needed; 3) app: `favoriteService.js`, `favoritesSlice.js` (thunks + reset on logout), a button on `EventCard`, a page + route; 4) tests (unit + e2e) and docs (`npm run docs:api`).
+**How would you add a feature (e.g. "favorite events")?** 1) migration 017: table `favorites(user_id, event_id)` with FKs and a unique key; 2) NestJS module `favorites`: model, DTO, repository, service (who), resolver (`addFavorite`, `myFavorites`) with descriptions and `@RequirePermissions` if needed; 3) app: `favoriteService.js`, `favoritesSlice.js` (thunks + reset on logout), a button on `EventCard`, a page + route; 4) tests (unit + e2e) and docs (`npm run docs:api`).
 
-**How do you know it works?** 80 API unit tests, 37 e2e tests on a real test database (last seat, subscriptions, seed…), 71 frontend tests, a CI workflow, and a Playwright pass in the browser.
+**How do you know it works?** 118 API unit tests, 54 e2e tests on a real test database (last seat, subscriptions, seed, lockout races, face sign-in…), 90 frontend tests, a CI workflow, and a Playwright pass in the browser.

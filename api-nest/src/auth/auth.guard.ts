@@ -81,8 +81,9 @@ export class AuthGuard implements CanActivate {
         'Your session has expired, please log in again',
       );
     }
-    // a 2FA token proves the password only, not the 2FA code
-    if (payload.purpose === '2fa') {
+    // a 2FA token proves the password only; a face-challenge token proves
+    // nothing: any token with a purpose is not a session
+    if (payload.purpose) {
       throw new UnauthorizedException(
         'Please finish two-factor authentication',
       );

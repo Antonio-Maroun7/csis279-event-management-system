@@ -41,6 +41,37 @@ mutation Login($input: LoginInput!) {
 - 2FA off: `token` is the session token (valid `JWT_EXPIRES_IN`, 1 day by default) and `user` the session user with its permissions.
 - 2FA on: `token` is `null`, `requiresTwoFactor` is `true` and `twoFactorToken` (valid 5 minutes) only allows the second step:
 
+Sign-in lockout (per email, every IP): after 5 failed attempts (wrong password, wrong 2FA code or failed face sign-in) the email is locked for 15 minutes, even for the right password: `TOO_MANY_REQUESTS` *"Too many failed sign-in attempts. Please try again in 15 minutes."*. Unknown emails are locked the same way. A full sign-in resets the count.
+
+### 1b. Sign in with face (optional)
+
+The account must have an enrolled face and turn face sign-in on (`setFaceLogin`, below). First ask for a challenge, then send two photos: looking at the camera, then the head turned to `direction` (the user's own left / right):
+
+```graphql
+mutation { faceLoginChallenge { challengeToken direction expiresInSeconds } }
+
+mutation LoginWithFace($input: FaceLoginInput!) {
+  loginWithFace(input: $input) { token requiresTwoFactor twoFactorToken user { id email } }
+}
+```
+```json
+{ "input": { "email": "attendee@eventflow.com", "challengeToken": "<from faceLoginChallenge>",
+             "frontImage": "data:image/jpeg;base64,...", "turnedImage": "data:image/jpeg;base64,..." } }
+```
+
+The answer is exactly the one of `login` (a session, or the 2FA step). The challenge is valid 2 minutes and works once. Every account-related failure (unknown email, face sign-in off, another face, the head not turned the right way, a used or expired challenge) answers `UNAUTHENTICATED` *"Face sign-in failed. Try again or use your password."*; a photo problem is `BAD_REQUEST` (*"No face found in the photo"*); a locked email `TOO_MANY_REQUESTS`.
+
+Turn it on (logged in; the current password is required) or off (no password):
+
+```graphql
+mutation ($input: SetFaceLoginInput!) { setFaceLogin(input: $input) { faceLoginEnabled faceLoginEnabledAt } }
+```
+```json
+{ "input": { "enabled": true, "password": "Attendee123" } }
+```
+
+A wrong password answers `BAD_REQUEST` *"Your password is not correct"* (and counts in the lockout); replacing or deleting the face turns it off.
+
 ### 2. Second step (2FA accounts only)
 
 ```graphql
@@ -52,7 +83,7 @@ mutation Verify($input: VerifyTwoFactorLoginInput!) {
 { "input": { "twoFactorToken": "<from login>", "code": "123456" } }
 ```
 
-`code` is the 6-digit code of the authenticator app, or one of the backup codes (each works once).
+`code` is the 6-digit code of the authenticator app, or one of the backup codes (each works once). Wrong codes count in the sign-in lockout like wrong passwords.
 
 ### 3. Using the token, and changing the password
 
@@ -79,11 +110,11 @@ GraphQL answers HTTP 200 with an `errors` array. Each error has a message writte
 | `extensions.code` | When | Examples |
 |---|---|---|
 | `BAD_REQUEST` | invalid input (one message per field, also in `extensions.errors`), a database rule refused it, an invalid or too large query | "Email is not valid", "Start time must be in the future", "This query is too deep (10 levels, at most 8)", "No face found in the photo" |
-| `UNAUTHENTICATED` | no token, invalid / expired token, a token older than the last password change, a 2FA-only token | "Please log in to continue", "Your password was changed. Please log in again" |
+| `UNAUTHENTICATED` | no token, invalid / expired token, a token older than the last password change, a 2FA-only token; a failed face sign-in | "Please log in to continue", "Your password was changed. Please log in again", "Face sign-in failed. Try again or use your password." |
 | `FORBIDDEN` | the permission is missing, or the event belongs to another organizer | "You don't have permission to do this" |
 | `NOT_FOUND` | the object does not exist (someone else's draft counts as not existing) | "Event not found", "No ticket with this code for this event" |
 | `CONFLICT` | the state does not allow it | "This event is sold out", "You are already registered for this event", "Sara Haddad was already checked in", "Main Auditorium is already booked at that time", "This venue is used by events and cannot be deleted" |
-| `TOO_MANY_REQUESTS` | more than 5 attempts per minute (login, register, 2FA, password change, face enrollment) | "Too many attempts. Please wait a minute and try again" |
+| `TOO_MANY_REQUESTS` | the email is locked after 5 failed sign-ins (database, `EM429`); or more than 5 attempts per minute from one IP (login, face sign-in, register, 2FA, password change, face enrollment) | "Too many failed sign-in attempts. Please try again in 15 minutes.", "Too many attempts. Please wait a minute and try again" |
 | `SERVICE_UNAVAILABLE` | the face service is down or too slow | "Face recognition is not available right now: please use the ticket code" |
 | `INTERNAL_SERVER_ERROR` | an unexpected error (logged on the server; no detail is sent) | "Internal server error" |
 
@@ -182,4 +213,6 @@ Both are fed by PostgreSQL: triggers call `pg_notify`, the API `LISTEN`s and pus
 | JSON body | 6 MB (a webcam photo in base64) | HTTP 413 |
 | Photo | 6,000,000 base64 characters | `BAD_REQUEST` |
 | Attendee page | 50 rows | `BAD_REQUEST` |
-| Rate limit | 5 per minute per IP on login, register, 2FA, password change, face enrollment | `TOO_MANY_REQUESTS` |
+| Rate limit | 5 per minute per IP on login, face sign-in, register, 2FA, password change, face enrollment | `TOO_MANY_REQUESTS` |
+| Sign-in lockout | 5 failed attempts per email, then 15 minutes (`LOGIN_MAX_FAILED_ATTEMPTS`, `LOGIN_LOCK_MINUTES`) | `TOO_MANY_REQUESTS` |
+| Face sign-in challenge | 2 minutes, one use | `UNAUTHENTICATED` (generic message) |

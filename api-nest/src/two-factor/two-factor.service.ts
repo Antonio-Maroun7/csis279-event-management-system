@@ -8,6 +8,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import QRCode from 'qrcode';
 import { AuthPayload, AuthService } from '../auth/auth.service.js';
+import { LoginAttemptsRepository } from '../auth/login-attempts.repository.js';
 import { UserRecord, UsersRepository } from '../users/users.repository.js';
 import { decryptSecret, encryptSecret } from './secret-cipher.js';
 import { generateSecret, otpauthUrl, verifyCode } from './totp.js';
@@ -47,12 +48,14 @@ export class TwoFactorService {
    * @param usersRepository the UsersRepository (injected by Nest)
    * @param authService the AuthService (injected by Nest)
    * @param config the ConfigService (injected by Nest)
+   * @param loginAttempts the per-email lockout (migration 016)
    */
   constructor(
     private readonly twoFactorRepository: TwoFactorRepository,
     private readonly usersRepository: UsersRepository,
     private readonly authService: AuthService,
     config: ConfigService,
+    private readonly loginAttempts: LoginAttemptsRepository,
   ) {
     this.encryptionKey = config.getOrThrow<string>('TWO_FACTOR_ENCRYPTION_KEY');
   }
@@ -166,10 +169,16 @@ export class TwoFactorService {
    * Second step of the login: checks the 2FA token from login and the code,
    * then starts the session.
    *
+   * Every code goes through the per-email lockout of the account (migration
+   * 016): 5 wrong codes lock it like 5 wrong passwords, so a 6-digit code
+   * can't be brute-forced from many IP addresses. A right code forgets the
+   * failures (a full session is created).
+   *
    * @param twoFactorToken the token returned by login
    * @param code a 6-digit code or a backup code
    * @returns a session; when a backup code was used, also how many are left
    * @throws UnauthorizedException when the token expired or the code is wrong
+   * @throws DatabaseError EM429 → TOO_MANY_REQUESTS while the account's email is locked
    */
   async verifyLogin(
     twoFactorToken: string,
@@ -183,8 +192,11 @@ export class TwoFactorService {
       );
     }
 
+    await this.loginAttempts.begin(user.email);
     const method = await this.checkCode(user, code);
+    // a wrong code is already counted by begin
     if (!method) throw new UnauthorizedException('Invalid verification code');
+    await this.loginAttempts.succeeded(user.email);
 
     const session = await this.authService.createSession(
       (await this.usersRepository.findById(userId))!,

@@ -5,6 +5,8 @@ import { PermissionsModule } from '../permissions/permissions.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { AuthGuard } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
+import { LoginAttemptsRepository } from './login-attempts.repository.js';
+import { LoginSecurityScheduler } from './login-security.scheduler.js';
 import { AuthResolver } from './graphql/auth.resolver.js';
 
 /**
@@ -22,7 +24,14 @@ import { AuthResolver } from './graphql/auth.resolver.js';
       }),
     }),
   ],
-  providers: [AuthService, AuthGuard, AuthResolver],
-  exports: [AuthGuard, AuthService],
+  providers: [
+    AuthService,
+    AuthGuard,
+    AuthResolver,
+    LoginAttemptsRepository,
+    LoginSecurityScheduler,
+  ],
+  // JwtModule: the face login signs its challenge tokens with the same key
+  exports: [AuthGuard, AuthService, LoginAttemptsRepository, JwtModule],
 })
 export class AuthModule {}

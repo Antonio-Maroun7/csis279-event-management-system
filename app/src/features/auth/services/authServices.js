@@ -47,6 +47,43 @@ export const login = async (email, password) => {
 };
 
 /**
+ * mutation faceLoginChallenge: starts a "sign in with face". The answer says
+ * which way to turn the head for photo 2 (the user's own LEFT or RIGHT); the
+ * token is valid 2 minutes and works once.
+ * @returns {Promise<{ challengeToken: string, direction: "LEFT"|"RIGHT", expiresInSeconds: number }>}
+ * @throws {ApiError} TOO_MANY_REQUESTS (5 per minute from this address)
+ */
+export const faceLoginChallenge = async () => {
+  const data = await graphqlFetch(
+    `mutation FaceLoginChallenge {
+      faceLoginChallenge { challengeToken direction expiresInSeconds }
+    }`,
+  );
+  return data.faceLoginChallenge;
+};
+
+/**
+ * mutation loginWithFace: step 1 with the face instead of the password.
+ * Answers exactly like login (a session, or the 2FA step).
+ * @param {{ email: string, challengeToken: string, frontImage: string, turnedImage: string }} input
+ *   the typed email, the challenge, and the two photos (data URLs)
+ * @returns {Promise<{ token?: string, user?: Object, requiresTwoFactor: boolean, twoFactorToken?: string }>}
+ * @throws {ApiError} UNAUTHENTICATED "Face sign-in failed. Try again or use your password."
+ *   (every account-related failure), BAD_REQUEST (a photo problem, e.g. "No face found in the photo"),
+ *   TOO_MANY_REQUESTS (the email is locked, or too many tries from this address),
+ *   SERVICE_UNAVAILABLE (face recognition is down)
+ */
+export const loginWithFace = async (input) => {
+  const data = await graphqlFetch(
+    `mutation LoginWithFace($input: FaceLoginInput!) {
+      loginWithFace(input: $input) { ${AUTH_PAYLOAD} }
+    }`,
+    { input },
+  );
+  return data.loginWithFace;
+};
+
+/**
  * mutation verifyTwoFactorLogin: step 2 for 2FA accounts.
  * @param {string} twoFactorToken returned by login
  * @param {string} code the 6-digit code or a backup code

@@ -18,14 +18,14 @@ on it, so they are read from the database once per request (AuthGuard does
 the same with its token check in <code>authCheck</code>).</p>
 </div></section>
 <div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">AuthenticatedRequest</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#userid">userId</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#permissions">permissions</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">Set</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#authcheck">authCheck</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">userId</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">}</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">error</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">unknown</span> <span class="tsd-signature-symbol">}</span><span class="tsd-signature-symbol">&gt;</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div>
-<section class="tsd-panel tsd-hierarchy" data-refl="262">
+<section class="tsd-panel tsd-hierarchy" data-refl="302">
 <h4>Hierarchy</h4>
 <ul class="tsd-hierarchy">
 <li class="tsd-hierarchy-item"><span class="tsd-signature-type">Request</span>
 <ul class="tsd-hierarchy">
 <li class="tsd-hierarchy-item"><span class="tsd-hierarchy-target">AuthenticatedRequest</span></li></ul></li></ul></section><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/common/authenticated-request.ts#L9">src/common/authenticated-request.ts:9</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/common/authenticated-request.ts#L9">src/common/authenticated-request.ts:9</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -44,19 +44,19 @@ the same with its token check in <code>authCheck</code>).</p>
 <h3 class="tsd-anchor-link" id="userid"><span>user<wbr/>Id</span><a href="#userid" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">userId</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/common/authenticated-request.ts#L10">src/common/authenticated-request.ts:10</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/common/authenticated-request.ts#L10">src/common/authenticated-request.ts:10</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="permissions"><code class="tsd-tag">Optional</code><span>permissions</span><a href="#permissions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">permissions</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">Set</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">&gt;</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/common/authenticated-request.ts#L11">src/common/authenticated-request.ts:11</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/common/authenticated-request.ts#L11">src/common/authenticated-request.ts:11</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="authcheck"><code class="tsd-tag">Optional</code><span>auth<wbr/>Check</span><a href="#authcheck" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">authCheck</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">userId</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span> <span class="tsd-signature-symbol">}</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">error</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">unknown</span> <span class="tsd-signature-symbol">}</span><span class="tsd-signature-symbol">&gt;</span></div>
 <div class="tsd-comment tsd-typography"><p>AuthGuard's check of the token, done once per request and reused.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/common/authenticated-request.ts#L13">src/common/authenticated-request.ts:13</a></li></ul></aside></section></section></details></div>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/common/authenticated-request.ts#L13">src/common/authenticated-request.ts:13</a></li></ul></aside></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

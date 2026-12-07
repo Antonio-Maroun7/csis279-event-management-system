@@ -2,12 +2,14 @@ import graphqlFetch from "../../../shared/api/graphqlFetch";
 import { ATTENDEE_FIELDS } from "../../registrations/services/registrationService";
 
 // what the app shows about a face profile (the embedding never leaves the API)
-const FACE_PROFILE_FIELDS = "model consentedAt createdAt updatedAt";
+const FACE_PROFILE_FIELDS =
+  "model consentedAt createdAt updatedAt faceLoginEnabled faceLoginEnabledAt";
 
 /**
  * query myFaceProfile: is face check-in on for the logged-in user?
  * @returns {Promise<{ model: string, consentedAt: string, createdAt: string,
- *   updatedAt: string }|null>} the profile, or null when face check-in is off
+ *   updatedAt: string, faceLoginEnabled: boolean, faceLoginEnabledAt: string|null }|null>}
+ *   the profile, or null when face check-in is off
  */
 export const getMyFaceProfile = async () => {
   const data = await graphqlFetch(
@@ -42,6 +44,25 @@ export const enrollMyFace = async (image, consent) => {
 export const deleteMyFace = async () => {
   const data = await graphqlFetch(`mutation DeleteMyFace { deleteMyFace }`);
   return data.deleteMyFace;
+};
+
+/**
+ * mutation setFaceLogin: turns "sign in with face" on (the current password
+ * is required) or off (no password).
+ * @param {boolean} enabled on or off
+ * @param {string} [password] the current password, to turn it on
+ * @returns {Promise<Object>} the updated profile
+ * @throws {ApiError} BAD_REQUEST ("Your password is not correct", "Your password
+ *   is required..."), NOT_FOUND (no face enrolled), TOO_MANY_REQUESTS
+ */
+export const setFaceLogin = async (enabled, password) => {
+  const data = await graphqlFetch(
+    `mutation SetFaceLogin($input: SetFaceLoginInput!) {
+      setFaceLogin(input: $input) { ${FACE_PROFILE_FIELDS} }
+    }`,
+    { input: { enabled, ...(password ? { password } : {}) } },
+  );
+  return data.setFaceLogin;
 };
 
 /**

@@ -11,9 +11,11 @@ import * as userService from "../../users/services/userService";
 import {
   changePassword,
   login,
+  loginWithFace,
   logout,
   selectUser,
   sessionEnded,
+  startFaceLogin,
   verifyTwoFactor,
 } from "./authSlice";
 
@@ -76,6 +78,79 @@ describe("authSlice", () => {
       remember: true,
     });
     expect(getToken()).toBeNull();
+  });
+
+  it("loginWithFace: sends the challenge and both photos, then ends exactly like login", async () => {
+    authService.loginWithFace.mockResolvedValue({
+      requiresTwoFactor: false,
+      token: "face-token",
+      user: USER,
+    });
+    const store = newStore();
+    const input = {
+      email: "a@x.com",
+      challengeToken: "c1",
+      frontImage: "data:image/jpeg;base64,AAA",
+      turnedImage: "data:image/jpeg;base64,BBB",
+    };
+
+    await expect(store.dispatch(loginWithFace(input))).resolves.toEqual({
+      requiresTwoFactor: false,
+    });
+
+    expect(authService.loginWithFace).toHaveBeenCalledWith(input);
+    expect(selectUser(store.getState())).toMatchObject({ id: 4 });
+    expect(getToken()).toBe("face-token");
+    expect(isTokenRemembered()).toBe(true);
+  });
+
+  it("loginWithFace with 2FA: no session, the same 2FA step as the password login", async () => {
+    authService.loginWithFace.mockResolvedValue({
+      requiresTwoFactor: true,
+      twoFactorToken: "2fa-face",
+    });
+    const store = newStore();
+
+    await expect(
+      store.dispatch(loginWithFace({ email: "a@x.com" }, false)),
+    ).resolves.toEqual({ requiresTwoFactor: true });
+
+    expect(selectUser(store.getState())).toBeNull();
+    expect(store.getState().auth.pendingTwoFactor).toEqual({
+      twoFactorToken: "2fa-face",
+      remember: false,
+    });
+    expect(getToken()).toBeNull();
+  });
+
+  it("loginWithFace refused: the API's message reaches the form and nothing is saved", async () => {
+    const refused = Object.assign(
+      new Error("Face sign-in failed. Try again or use your password."),
+      { code: "UNAUTHENTICATED" },
+    );
+    authService.loginWithFace.mockRejectedValue(refused);
+    const store = newStore();
+
+    await expect(
+      store.dispatch(loginWithFace({ email: "a@x.com" })),
+    ).rejects.toBe(refused);
+    expect(selectUser(store.getState())).toBeNull();
+    expect(getToken()).toBeNull();
+  });
+
+  it("startFaceLogin: returns the challenge, the store doesn't change", async () => {
+    authService.faceLoginChallenge.mockResolvedValue({
+      challengeToken: "c1",
+      direction: "LEFT",
+      expiresInSeconds: 120,
+    });
+    const store = newStore();
+    const before = store.getState();
+
+    await expect(store.dispatch(startFaceLogin())).resolves.toMatchObject({
+      direction: "LEFT",
+    });
+    expect(store.getState()).toBe(before);
   });
 
   it("verifyTwoFactor: uses the pending token, starts the session, reports a backup code", async () => {

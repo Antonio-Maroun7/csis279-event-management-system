@@ -16,10 +16,13 @@ import BackupCodesCard from "../components/BackupCodesCard";
 import BackupCodesModal from "../components/BackupCodesModal";
 import CodeConfirmModal from "../components/CodeConfirmModal";
 import FaceCheckInCard from "../../faceRecognition/components/FaceCheckInCard";
+import FaceSignInCard from "../../faceRecognition/components/FaceSignInCard";
 import {
   fetchMyFaceProfile,
   selectFaceProfile,
+  selectFaceSaving,
   selectFaceStatus,
+  setFaceLogin,
 } from "../../faceRecognition/store/faceSlice";
 import {
   disableTwoFactor,
@@ -30,7 +33,8 @@ import {
 } from "../services/twoFactorService";
 
 /**
- * The security page (/security): turn 2FA on or off and manage the backup codes.
+ * The security page (/security): turn 2FA on or off and manage the backup
+ * codes; face check-in and "sign in with face".
  * After a 2FA change the session user is updated, so every page shows the new status.
  * @returns {JSX.Element}
  */
@@ -55,6 +59,7 @@ const SecuritySettingsView = () => {
   // the face check-in card (its own slice, shared with /face-check-in)
   const faceProfile = useSelector(selectFaceProfile);
   const faceStatus = useSelector(selectFaceStatus);
+  const faceSaving = useSelector(selectFaceSaving);
   useEffect(() => {
     dispatch(fetchMyFaceProfile());
   }, [dispatch]);
@@ -145,6 +150,31 @@ const SecuritySettingsView = () => {
     setCodeAction(null);
   };
 
+  /**
+   * Turns "sign in with face" on; the dialog shows the API's message on failure.
+   * @param {string} password the current password
+   * @returns {Promise<void>}
+   * @throws {Error} e.g. "Your password is not correct"
+   */
+  const handleEnableFaceLogin = async (password) => {
+    await dispatch(setFaceLogin({ enabled: true, password })).unwrap();
+    dispatch(toastAdded("Sign in with face is on.", "success"));
+  };
+
+  /**
+   * Turns "sign in with face" off (no password needed).
+   * @returns {Promise<void>}
+   */
+  const handleDisableFaceLogin = async () => {
+    try {
+      setError("");
+      await dispatch(setFaceLogin({ enabled: false })).unwrap();
+      dispatch(toastAdded("Sign in with face was turned off.", "success"));
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+
   return (
     <div className="page-narrow">
       <PageHeader
@@ -214,6 +244,13 @@ const SecuritySettingsView = () => {
       <FaceCheckInCard
         profile={faceProfile}
         loading={faceStatus === "idle" || faceStatus === "loading"}
+      />
+      <FaceSignInCard
+        profile={faceProfile}
+        loading={faceStatus === "idle" || faceStatus === "loading"}
+        saving={faceSaving}
+        onEnable={handleEnableFaceLogin}
+        onDisable={handleDisableFaceLogin}
       />
 
       <BackupCodesModal

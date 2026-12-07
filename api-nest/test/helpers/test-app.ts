@@ -5,6 +5,7 @@ import { QueryTypes } from 'sequelize';
 import { Sequelize } from 'sequelize-typescript';
 import request from 'supertest';
 import { AppModule } from '../../src/app.module.js';
+import { GqlThrottlerGuard } from '../../src/common/gql-throttler.guard.js';
 import { configureApp } from '../../src/setup.js';
 
 /** Password of every fixture account (scripts/setup-test-db.mjs). */
@@ -64,12 +65,21 @@ export interface TestApp {
 /**
  * Boots the real application (AppModule + configureApp, like main.ts) on the
  * test database, listening on a free port.
+ * @param options throttle: false turns the per-IP rate limit (GqlThrottlerGuard)
+ *   off, so a test can make many sign-in attempts and see the per-email
+ *   lockout alone; default true (the real behavior)
  * @returns the helpers of the test
  */
-export const startTestApp = async (): Promise<TestApp> => {
-  const moduleRef = await Test.createTestingModule({
-    imports: [AppModule],
-  }).compile();
+export const startTestApp = async (
+  options: { throttle?: boolean } = {},
+): Promise<TestApp> => {
+  const builder = Test.createTestingModule({ imports: [AppModule] });
+  if (options.throttle === false) {
+    builder
+      .overrideGuard(GqlThrottlerGuard)
+      .useValue({ canActivate: () => true });
+  }
+  const moduleRef = await builder.compile();
   const app = configureApp(moduleRef.createNestApplication({ logger: false }));
   await app.listen(0, '127.0.0.1');
   const url = (await app.getUrl()).replace('[::1]', '127.0.0.1');

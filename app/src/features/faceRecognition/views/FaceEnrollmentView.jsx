@@ -223,6 +223,10 @@ const FaceEnrollmentView = () => {
             The door camera only compares you with the attendees of that event.
           </li>
           <li>You can delete your face data at any time, here.</li>
+          <li>
+            To sign in with your face too, turn it on in Security settings
+            (replacing or deleting your face turns it off).
+          </li>
         </ul>
       </section>
 

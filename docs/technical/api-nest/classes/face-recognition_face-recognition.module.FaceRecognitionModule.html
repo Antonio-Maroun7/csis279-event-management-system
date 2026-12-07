@@ -15,10 +15,12 @@
 <div class="tsd-comment tsd-typography"><p>Face-recognition check-in (migration 012 + the Python face service).
 Uses EventsService (who manages an event) and RegistrationsService (the
 &quot;<Name> checked in&quot; answer). The face service is optional: without it only
-these operations answer SERVICE_UNAVAILABLE.</p>
+these operations answer SERVICE_UNAVAILABLE.
+Also &quot;sign in with face&quot; (migration 016): FaceLoginService uses AuthService
+(session or 2FA step), the per-email lockout and UsersRepository.</p>
 </div></section><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/face-recognition/face-recognition.module.ts#L24">src/face-recognition/face-recognition.module.ts:24</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/face-recognition/face-recognition.module.ts#L32">src/face-recognition/face-recognition.module.ts:32</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>

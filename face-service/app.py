@@ -17,7 +17,10 @@ Endpoints:
 * ``POST /embeddings`` (JSON ``{"image": "<base64 or data URL>", "single_face": bool}``)
 * ``POST /embeddings/file`` (multipart upload, to try it from ``/docs``)
 
-Both POST endpoints answer ``{"embedding": [512 floats], "faces": int, "probability": float}``.
+Both POST endpoints answer ``{"embedding": [512 floats], "faces": int, "probability": float,
+"yaw": float, "landmarks": {...}}``. ``yaw`` (how much the head is turned, from the
+MTCNN landmarks) is used by the API's "sign in with face" liveness challenge; the
+door check-in only uses the embedding.
 """
 
 from __future__ import annotations
@@ -80,6 +83,18 @@ class EmbeddingResponse(BaseModel):
     embedding: list[float] = Field(..., description="512 numbers, length 1 (L2-normalized)")
     faces: int = Field(..., description="How many clear faces were found")
     probability: float = Field(..., description="MTCNN's confidence for the face that was used")
+    yaw: float = Field(
+        ...,
+        description=(
+            "How much the head is turned, from the landmarks: (nose x - middle of the eyes x) / "
+            "distance between the eyes, in the photo as taken (not mirrored). About 0 when facing "
+            "the camera; > 0 when the person turned to THEIR left, < 0 to their right"
+        ),
+    )
+    landmarks: dict[str, list[float]] = Field(
+        ...,
+        description="The 5 MTCNN points of that face, [x, y] in pixels: leftEye, rightEye, nose, mouthLeft, mouthRight (left / right as seen in the photo)",
+    )
 
 
 def require_key(x_face_service_key: str | None = Header(default=None)) -> None:
@@ -138,6 +153,32 @@ def open_image(raw: bytes) -> Image.Image:
     return image
 
 
+def estimate_yaw(points: list[list[float]]) -> float:
+    """Estimates how much a head is turned, from the 5 MTCNN landmarks.
+
+    When a face turns, the nose moves sideways relative to the eyes, while the
+    distance between the eyes shrinks; dividing by that distance makes the
+    value independent of the size of the face in the photo.
+
+    Args:
+        points: the 5 landmarks [x, y]: eye, eye, nose, mouth corner, mouth corner
+            (MTCNN order; the eyes are sorted by x here, as seen in the photo).
+
+    Returns:
+        (nose x - middle of the eyes x) / distance between the eyes: about 0
+        for a frontal face; positive when the person turned to THEIR left
+        (their nose moves to the right of the photo), negative to their right.
+        0 when the eyes overlap (a profile view MTCNN should not return).
+    """
+    left_eye, right_eye = sorted(points[:2], key=lambda p: p[0])
+    nose = points[2]
+    eye_distance = right_eye[0] - left_eye[0]
+    if eye_distance <= 0:
+        return 0.0
+    middle = (left_eye[0] + right_eye[0]) / 2
+    return (nose[0] - middle) / eye_distance
+
+
 def embed(image: Image.Image, single_face: bool) -> EmbeddingResponse:
     """Finds the faces of a photo and computes the embedding of the largest clear one.
 
@@ -146,8 +187,9 @@ def embed(image: Image.Image, single_face: bool) -> EmbeddingResponse:
         single_face: refuse the photo when it holds more than one clear face.
 
     Returns:
-        The 512-d L2-normalized embedding, the number of clear faces and the
-        detection probability of the face used.
+        The 512-d L2-normalized embedding, the number of clear faces, the
+        detection probability of the face used, its yaw (see estimate_yaw)
+        and its 5 landmarks.
 
     Raises:
         HTTPException: 422 with "No face found in the photo", "The face is not
@@ -158,7 +200,7 @@ def embed(image: Image.Image, single_face: bool) -> EmbeddingResponse:
     image = ImageOps.exif_transpose(image).convert("RGB")
     image.thumbnail((MAX_SIDE, MAX_SIDE))
 
-    boxes, probabilities = mtcnn.detect(image)
+    boxes, probabilities, points = mtcnn.detect(image, landmarks=True)
     if boxes is None or len(boxes) == 0:
         raise HTTPException(status_code=422, detail="No face found in the photo")
 
@@ -185,10 +227,22 @@ def embed(image: Image.Image, single_face: bool) -> EmbeddingResponse:
     # length 1: the database CHECK requires it, and cosine distance assumes it
     embedding = torch.nn.functional.normalize(embedding, p=2, dim=1)[0]
 
+    face_points = [[float(x), float(y)] for x, y in points[best]]
+    left_eye, right_eye = sorted(face_points[:2], key=lambda p: p[0])
+    mouth_left, mouth_right = sorted(face_points[3:5], key=lambda p: p[0])
+
     return EmbeddingResponse(
         embedding=[round(float(v), 7) for v in embedding.cpu()],
         faces=len(clear),
         probability=round(float(probabilities[best]), 4),
+        yaw=round(estimate_yaw(face_points), 4),
+        landmarks={
+            "leftEye": [round(v, 1) for v in left_eye],
+            "rightEye": [round(v, 1) for v in right_eye],
+            "nose": [round(v, 1) for v in face_points[2]],
+            "mouthLeft": [round(v, 1) for v in mouth_left],
+            "mouthRight": [round(v, 1) for v in mouth_right],
+        },
     )
 
 

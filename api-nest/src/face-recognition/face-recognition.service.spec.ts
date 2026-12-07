@@ -145,6 +145,24 @@ describe('FaceServiceClient', () => {
     expect(JSON.parse(init.body)).toEqual({ image: 'abc', single_face: true });
   });
 
+  it('analyze also returns the head yaw (null when an older service sends none)', async () => {
+    answer(200, {
+      embedding: EMBEDDING,
+      faces: 1,
+      probability: 0.99,
+      yaw: 0.31,
+    });
+    await expect(client.analyze('abc', true)).resolves.toEqual({
+      embedding: EMBEDDING,
+      yaw: 0.31,
+    });
+    answer(200, { embedding: EMBEDDING, faces: 1, probability: 0.99 });
+    await expect(client.analyze('abc', true)).resolves.toEqual({
+      embedding: EMBEDDING,
+      yaw: null,
+    });
+  });
+
   it("turns a 422 into BAD_REQUEST with the service's message", async () => {
     answer(422, { detail: 'No face found in the photo' });
     const promise = client.embed('abc', true);

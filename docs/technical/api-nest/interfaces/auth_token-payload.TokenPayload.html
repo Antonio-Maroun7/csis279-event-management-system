@@ -16,11 +16,13 @@
 <ul>
 <li>a session token: { sub, email }</li>
 <li>a 2FA login token (step 4): { sub, purpose: '2fa' }; it only allows sending the 2FA code</li>
+<li>a face-login challenge (migration 016): { purpose: 'face-challenge', jti, direction },
+see FaceChallengePayload; it is never a session (AuthGuard refuses any purpose)</li>
 </ul>
 </div></section>
 <div class="tsd-signature"><span class="tsd-signature-keyword">interface</span> <span class="tsd-kind-interface">TokenPayload</span> <span class="tsd-signature-symbol">{</span><br/>    <a class="tsd-kind-property" href="#sub">sub</a><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#email">email</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#purpose">purpose</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">&quot;2fa&quot;</span><span class="tsd-signature-symbol">;</span><br/>    <a class="tsd-kind-property" href="#iat">iat</a><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span><br/><span class="tsd-signature-symbol">}</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/auth/token-payload.ts#L6">src/auth/token-payload.ts:6</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/auth/token-payload.ts#L8">src/auth/token-payload.ts:8</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -40,22 +42,22 @@
 <h3 class="tsd-anchor-link" id="sub"><span>sub</span><a href="#sub" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">sub</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/auth/token-payload.ts#L7">src/auth/token-payload.ts:7</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/auth/token-payload.ts#L9">src/auth/token-payload.ts:9</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="email"><code class="tsd-tag">Optional</code><span>email</span><a href="#email" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">email</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">string</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/auth/token-payload.ts#L8">src/auth/token-payload.ts:8</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/auth/token-payload.ts#L10">src/auth/token-payload.ts:10</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="purpose"><code class="tsd-tag">Optional</code><span>purpose</span><a href="#purpose" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">purpose</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">&quot;2fa&quot;</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/auth/token-payload.ts#L9">src/auth/token-payload.ts:9</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/auth/token-payload.ts#L11">src/auth/token-payload.ts:11</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="iat"><code class="tsd-tag">Optional</code><span>iat</span><a href="#iat" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">iat</span><span class="tsd-signature-symbol">?:</span> <span class="tsd-signature-type">number</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/auth/token-payload.ts#L10">src/auth/token-payload.ts:10</a></li></ul></aside></section></section></details></div>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/auth/token-payload.ts#L12">src/auth/token-payload.ts:12</a></li></ul></aside></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

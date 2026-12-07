@@ -69,6 +69,22 @@ describe('SequelizeExceptionFilter (database errors → GraphQL codes)', () => {
     });
   });
 
+  it('EM429 (per-email sign-in lockout) → TOO_MANY_REQUESTS with the minutes left', () => {
+    expect(
+      answer(
+        pgError(
+          'EM429',
+          'Too many failed sign-in attempts. Please try again in 15 minutes.',
+        ),
+      ),
+    ).toEqual({
+      status: HttpStatus.TOO_MANY_REQUESTS,
+      message:
+        'Too many failed sign-in attempts. Please try again in 15 minutes.',
+      code: 'TOO_MANY_REQUESTS',
+    });
+  });
+
   it('23001 (ON DELETE RESTRICT) and 23503 (foreign key) → CONFLICT "still used"', () => {
     expect(answer(pgError('23001', 'violates RESTRICT setting'))).toMatchObject(
       {

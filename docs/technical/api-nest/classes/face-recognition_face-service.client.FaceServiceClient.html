@@ -21,7 +21,7 @@ rest of the API keeps working.</p>
 <a href="http://localhost:8000">http://localhost:8000</a>) and FACE_SERVICE_KEY (sent as X-Face-Service-Key).</p>
 </div></section><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/face-recognition/face-service.client.ts#L35">src/face-recognition/face-service.client.ts:35</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/face-recognition/face-service.client.ts#L45">src/face-recognition/face-service.client.ts:45</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -39,6 +39,7 @@ rest of the API keeps working.</p>
 <section class="tsd-index-section">
 <h3 class="tsd-index-heading tsd-anchor-link" id="methods">Methods<a href="#methods" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-index-list"><a href="#embed" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>embed</span></a>
+<a href="#analyze" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>analyze</span></a>
 </div></section></div></details></section></section>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Constructors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="constructors-1">Constructors<a href="#constructors-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
@@ -59,7 +60,7 @@ rest of the API keeps working.</p>
 </div></li></ul></div>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">FaceServiceClient</a></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/face-recognition/face-service.client.ts#L42">src/face-recognition/face-service.client.ts:42</a></li></ul></aside></div></li></ul></section></section></details>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/face-recognition/face-service.client.ts#L52">src/face-recognition/face-service.client.ts:52</a></li></ul></aside></div></li></ul></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="properties-1">Properties<a href="#properties-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
@@ -67,14 +68,14 @@ rest of the API keeps working.</p>
 <h3 class="tsd-anchor-link" id="logger"><code class="tsd-tag">Private</code> <code class="tsd-tag">Readonly</code><span>logger</span><a href="#logger" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">logger</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Logger</span><span class="tsd-signature-symbol"> = ...</span></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/face-recognition/face-service.client.ts#L36">src/face-recognition/face-service.client.ts:36</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/face-recognition/face-service.client.ts#L46">src/face-recognition/face-service.client.ts:46</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="config"><code class="tsd-tag">Private</code> <code class="tsd-tag">Readonly</code><span>config</span><a href="#config" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">config</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">ConfigService</span></div>
 <div class="tsd-comment tsd-typography"><p>the ConfigService (injected by Nest)</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/face-recognition/face-service.client.ts#L42">src/face-recognition/face-service.client.ts:42</a></li></ul></aside></section></section></details>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/face-recognition/face-service.client.ts#L52">src/face-recognition/face-service.client.ts:52</a></li></ul></aside></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="methods-1">Methods<a href="#methods-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
@@ -84,7 +85,8 @@ rest of the API keeps working.</p>
 <li class="">
 <div class="tsd-signature tsd-anchor-link" id="embed-1"><span class="tsd-kind-call-signature">embed</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">image</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">singleFace</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">&gt;</span><a href="#embed-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
-<div class="tsd-comment tsd-typography"><p>Asks the face service for the embedding of the largest clear face.</p>
+<div class="tsd-comment tsd-typography"><p>Asks the face service for the embedding of the largest clear face
+(used by enrollment and the door check-in).</p>
 </div>
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
@@ -107,7 +109,33 @@ be used (&quot;No face found in the photo&quot;, &quot;More than one face...&quo
 answers anything else (the cause is logged, never sent to the client)</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/face-recognition/face-service.client.ts#L54">src/face-recognition/face-service.client.ts:54</a></li></ul></aside></div></li></ul></section></section></details></div>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/face-recognition/face-service.client.ts#L65">src/face-recognition/face-service.client.ts:65</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="analyze"><span>analyze</span><a href="#analyze" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="analyze-1"><span class="tsd-kind-call-signature">analyze</span><span class="tsd-signature-symbol">(</span><span class="tsd-kind-parameter">image</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span> <span class="tsd-kind-parameter">singleFace</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/face-recognition_face-service.client.FaceAnalysis.html" class="tsd-signature-type tsd-kind-interface">FaceAnalysis</a><span class="tsd-signature-symbol">&gt;</span><a href="#analyze-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Like embed, plus the yaw of the face (how much the head is turned), for
+the liveness challenge of &quot;sign in with face&quot;.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">image</span>: <span class="tsd-signature-type">string</span></span>
+<div class="tsd-comment tsd-typography"><p>the photo, base64 or a data URL</p>
+</div></li>
+<li><span><span class="tsd-kind-parameter">singleFace</span>: <span class="tsd-signature-type">boolean</span></span>
+<div class="tsd-comment tsd-typography"><p>refuse a photo with several clear faces</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/face-recognition_face-service.client.FaceAnalysis.html" class="tsd-signature-type tsd-kind-interface">FaceAnalysis</a><span class="tsd-signature-symbol">&gt;</span></h4><p>the embedding and the yaw</p>
+
+<div class="tsd-comment tsd-typography">
+<div class="tsd-tag-throws">
+<h4 class="tsd-anchor-link" id="throws-2">Throws<a href="#throws-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>BadRequestException / ServiceUnavailableException like embed</p>
+</div></div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/face-recognition/face-service.client.ts#L77">src/face-recognition/face-service.client.ts:77</a></li></ul></aside></div></li></ul></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
@@ -128,7 +156,7 @@ answers anything else (the cause is logged, never sent to the client)</p>
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Properties</summary>
 <div><a href="#logger" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>logger</span></a><a href="#config" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>config</span></a></div></details>
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Methods</summary>
-<div><a href="#embed"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>embed</span></a></div></details></div></details></div>
+<div><a href="#embed"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>embed</span></a><a href="#analyze"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>analyze</span></a></div></details></div></details></div>
 <div class="site-menu">
 <nav class="tsd-navigation"><a href="../modules.html">EventFlow API (api-nest) – technical documentation</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">

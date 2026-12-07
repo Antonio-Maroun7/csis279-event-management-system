@@ -2456,6 +2456,32 @@ textarea {
   flex: 1 1 320px;
 }
 
+/* ── Sign in with face (features/auth/components/FaceLoginForm.jsx) ── */
+.auth-hint {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.face-login-step {
+  margin: 4px 0 12px;
+  font-weight: 700;
+  font-size: 16px;
+  text-align: center;
+}
+.face-login-countdown {
+  position: absolute;
+  inset: auto 0 14px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-size: 44px;
+  font-weight: 800;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
 /* ── Door check-in (features/faceRecognition/views/DoorCheckInView.jsx) ── */
 .door-layout {
   display: grid;

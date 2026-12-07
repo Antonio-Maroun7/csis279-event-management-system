@@ -16,6 +16,15 @@ erDiagram
   permissions ||--o{ role_permissions : "granted by"
   users ||--o{ two_factor_backup_codes : owns
   users ||--o| face_profiles : "may enroll"
+  login_attempts {
+    bytea email_hash PK "sha256(lower(trim(email)))"
+    int failed_count
+    timestamptz locked_until
+  }
+  face_login_challenges {
+    uuid jti PK "used once"
+    timestamptz expires_at
+  }
   users ||--o{ events : organizes
   venues ||--o{ events : hosts
   categories ||--o{ events : classifies
@@ -69,6 +78,8 @@ erDiagram
     vector embedding "512-d, length 1"
     varchar model
     timestamptz consented_at
+    bool face_login_enabled
+    timestamptz face_login_enabled_at
   }
   categories {
     int id PK
@@ -157,6 +168,14 @@ The 17 permissions: `users:read|create|update|delete|reset_two_factor`, `roles:r
 | embedding | vector(512) | CHECK `abs(vector_norm(embedding) - 1) < 0.01` (normalized) |
 | model | varchar(50) | `inceptionresnetv1-vggface2` |
 | consented_at | timestamptz | biometric data is stored only with consent |
+| face_login_enabled | boolean | "sign in with face" (016), default false; turned off by a trigger when the embedding changes |
+| face_login_enabled_at | timestamptz | when it was turned on |
+
+### login_attempts, face_login_challenges (016)
+| Table | Columns | Notes |
+|---|---|---|
+| login_attempts | email_hash (bytea PK), failed_count (≥ 0), last_failed_at, locked_until, updated_at | the sign-in lockout per email; the email itself is not stored, only `sha256(lower(trim(email)))`; rows idle for a day with no active lock are deleted by `login_attempts_cleanup()` (hourly) |
+| face_login_challenges | jti (uuid PK), expires_at | the liveness challenges already used (each works once); expired rows are deleted by the cleanup |
 
 ### categories, venues
 | Table | Columns | Constraints |
@@ -207,10 +226,11 @@ Indexes on `organizer_id`, `venue_id`, `category_id`, `start_time`, `status`.
 | 013 | live_seats | `notify_event_seats(event)` → **`pg_notify('event_seats_changed', {eventId, seatsTaken, seatsLeft, status})`**, drafts never sent; triggers on registrations (insert, status) and events (capacity, status) |
 | 014 | admin_dashboard | permission `dashboard:read` (admin only); `admin_dashboard_stats()` → one JSON document of every statistic |
 | 015 | function_comments | a `COMMENT ON FUNCTION` for every function (documentation only) |
+| 016 | login_security | **sign-in lockout per email**: `login_attempts`; `login_attempt_begin(email, max 5, lock 15 min)` reserves one attempt BEFORE the password / code / face check (**`SELECT … FOR UPDATE`** on the email's row: parallel attempts queue, at most 5 checks ever run) and raises **EM429** while locked; `login_attempt_release` gives a reserved attempt back (right password but the 2FA step is still to do); `login_attempt_succeeded` forgets the row (full sign-in); `login_attempts_cleanup()` (scheduler). **Sign in with face**: `face_profiles.face_login_enabled` (+ `trg_face_profiles_reset_login`: a new face turns it off); `verify_face_login(email, embedding, max_distance 0.30)` → the user id when the face matches THAT account only; `face_login_challenges` + `face_login_challenge_use(jti, expires)` (one use) |
 
 ### Custom SQLSTATEs
 
-Rules that must answer something else than `BAD_REQUEST` raise their own codes, mapped by the API's `SequelizeExceptionFilter`: **`EM404` → NOT_FOUND** (event / ticket not found, nobody matches the face) and **`EM409` → CONFLICT** (sold out, already registered, already checked in, lookalikes). Other rules raise `P0001` with a readable message → `BAD_REQUEST`.
+Rules that must answer something else than `BAD_REQUEST` raise their own codes, mapped by the API's `SequelizeExceptionFilter`: **`EM404` → NOT_FOUND** (event / ticket not found, nobody matches the face) and **`EM409` → CONFLICT** (sold out, already registered, already checked in, lookalikes) and **`EM429` → TOO_MANY_REQUESTS** (*"Too many failed sign-in attempts. Please try again in N minutes."*, migration 016). Other rules raise `P0001` with a readable message → `BAD_REQUEST`.
 
 ### Face matching thresholds
 
@@ -219,7 +239,9 @@ Rules that must answer something else than `BAD_REQUEST` raise their own codes, 
 - the closest face farther than **0.40** → nobody (`EM404`);
 - the second closest within **0.05** of the closest → two attendees look too alike, use the ticket code (`EM409`).
 
-Measured with the facenet-pytorch test photos: the same person (two photos) 0.03–0.06; different people 0.45–0.99. There is no vector index on purpose: an exact scan of one event's attendees is fast and always finds the true closest face, where an approximate index (HNSW, IVFFlat) could miss it.
+Measured with the facenet-pytorch test photos: the same person (two photos) 0.03–0.06; different people 0.45–0.99.
+
+**Sign in with face** (`verify_face_login`, 016) is a 1:1 check: only the enrolled face of the typed email, only when face sign-in is on, and a stricter **0.30** for the frontal photo (the API allows 0.40 for the turned photo, naturally farther from the frontal enrollment). There is no vector index on purpose: an exact scan of one event's attendees is fast and always finds the true closest face, where an approximate index (HNSW, IVFFlat) could miss it.
 
 ### Statistics (`admin_dashboard_stats()`)
 
@@ -239,12 +261,17 @@ Users per role and new users (30 days); events per status and upcoming in 7 days
 | `check_in_by_face` | event, embedding → registration_id, distance | 012 |
 | `notify_event_seats` | event → void (pg_notify) | 013 |
 | `admin_dashboard_stats` | → json | 014 |
+| `login_email_hash` | email → sha256 of the normalized email | 016 |
+| `login_attempt_begin` / `login_attempt_release` / `login_attempt_succeeded` | email, max, lock → failed count (EM429 when locked) / email, max → void / email → void | 016 |
+| `login_attempts_cleanup` | → rows deleted | 016 |
+| `verify_face_login` | email, embedding, max_distance → user id or null | 016 |
+| `face_login_challenge_use` | jti, expires_at → true the first time only | 016 |
 
-Plus 22 trigger functions (listed in the table above, one comment each in the database).
+Plus 23 trigger functions (listed in the table above, one comment each in the database).
 
 ## Migration order and resetting a database
 
-1. `database/event_management_system.sql` (schema of the midterm), then `database/migrations/001` → `015` **in order**. Every migration is safe to run again (`IF NOT EXISTS`, `CREATE OR REPLACE`, `DROP TRIGGER IF EXISTS`, `ON CONFLICT DO NOTHING`).
+1. `database/event_management_system.sql` (schema of the midterm), then `database/migrations/001` → `016` **in order**. Every migration is safe to run again (`IF NOT EXISTS`, `CREATE OR REPLACE`, `DROP TRIGGER IF EXISTS`, `ON CONFLICT DO NOTHING`).
 2. Demo data: `npm run seed` in `api/` (the three demo accounts), then `npm run seed` in `api-nest/` (catalog; never users).
 
 Reset (the Docker volume holds the data):

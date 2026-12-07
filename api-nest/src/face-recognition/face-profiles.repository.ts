@@ -8,6 +8,10 @@ export interface FaceProfileRecord {
   consentedAt: Date;
   createdAt: Date;
   updatedAt: Date;
+  /** "sign in with face" is on (migration 016) */
+  faceLoginEnabled: boolean;
+  /** when it was turned on, null when off */
+  faceLoginEnabledAt: Date | null;
 }
 
 /** What check_in_by_face() returns. */
@@ -18,7 +22,8 @@ export interface FaceCheckInRow {
 
 const COLUMNS = `
   model, consented_at AS "consentedAt",
-  created_at AS "createdAt", updated_at AS "updatedAt"`;
+  created_at AS "createdAt", updated_at AS "updatedAt",
+  face_login_enabled AS "faceLoginEnabled", face_login_enabled_at AS "faceLoginEnabledAt"`;
 
 /**
  * pgvector's text format: "[0.0123,-0.0456,...]". Sequelize has no vector type,
@@ -85,6 +90,75 @@ export class FaceProfilesRepository {
       { replacements: { userId }, type: QueryTypes.SELECT },
     );
     return rows.length > 0;
+  }
+
+  /**
+   * Turns "sign in with face" on or off for a user who enrolled a face.
+   * (The database turns it off by itself when the face is replaced.)
+   * @param userId the user
+   * @param enabled on or off
+   * @returns the updated profile, or undefined when the user has no face profile
+   */
+  async setFaceLogin(
+    userId: number,
+    enabled: boolean,
+  ): Promise<FaceProfileRecord | undefined> {
+    const rows = await this.sequelize.query<FaceProfileRecord>(
+      `UPDATE public.face_profiles
+       SET face_login_enabled = :enabled,
+           face_login_enabled_at = CASE WHEN :enabled THEN NOW() END
+       WHERE user_id = :userId
+       RETURNING ${COLUMNS}`,
+      { replacements: { userId, enabled }, type: QueryTypes.SELECT },
+    );
+    return rows[0];
+  }
+
+  /**
+   * 1:1 face verification for "sign in with face" (SQL verify_face_login,
+   * migration 016): compares only with the enrolled face of THAT email's
+   * account, only when face sign-in is on.
+   * @param email the email typed on the login page
+   * @param embedding the embedding of the photo
+   * @param maxDistance the largest cosine distance accepted (0.30 frontal)
+   * @returns the user id, or null for every failure (without saying which)
+   */
+  async verifyFaceLogin(
+    email: string,
+    embedding: number[],
+    maxDistance: number,
+  ): Promise<number | null> {
+    const row = await this.sequelize.query<{ userId: number | null }>(
+      `SELECT public.verify_face_login(:email, CAST(:embedding AS vector), :maxDistance) AS "userId"`,
+      {
+        replacements: {
+          email,
+          embedding: toVectorLiteral(embedding),
+          maxDistance,
+        },
+        type: QueryTypes.SELECT,
+        plain: true,
+      },
+    );
+    return row?.userId ?? null;
+  }
+
+  /**
+   * Marks a liveness challenge as used (SQL face_login_challenge_use).
+   * @param jti the challenge id (uuid from its token)
+   * @param expiresAt when the challenge token expires (the row can go then)
+   * @returns true the first time, false for a replay
+   */
+  async useChallenge(jti: string, expiresAt: Date): Promise<boolean> {
+    const row = await this.sequelize.query<{ used: boolean }>(
+      'SELECT public.face_login_challenge_use(CAST(:jti AS uuid), :expiresAt) AS used',
+      {
+        replacements: { jti, expiresAt: expiresAt.toISOString() },
+        type: QueryTypes.SELECT,
+        plain: true,
+      },
+    );
+    return row?.used === true;
   }
 
   /**

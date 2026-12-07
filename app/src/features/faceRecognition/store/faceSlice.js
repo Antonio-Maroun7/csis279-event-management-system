@@ -7,11 +7,12 @@ import * as faceService from "../services/faceService";
  * Face check-in of the logged-in user.
  *
  * state.face = {
- *   profile: { model, consentedAt, createdAt, updatedAt } | null (off),
+ *   profile: { model, consentedAt, createdAt, updatedAt, faceLoginEnabled,
+ *              faceLoginEnabledAt } | null (off),
  *   status: "idle" | "loading" | "succeeded" | "failed" (loading the profile),
  *   error: the message of the last failed load,
  *   requestId: the load whose answer we are waiting for,
- *   saving: true while enroll / delete runs (buttons disabled)
+ *   saving: true while enroll / delete / setFaceLogin runs (buttons disabled)
  * }
  * The door check-in (organizer) is a mutation too, but its result belongs to
  * the door page; it is a thunk here so attendeesSlice can react to it.
@@ -62,6 +63,18 @@ export const enrollMyFace = createAsyncThunk(
  */
 export const deleteMyFace = createAsyncThunk("face/delete", () =>
   forSession(() => faceService.deleteMyFace()),
+);
+
+/**
+ * Turns "sign in with face" on (with the current password) or off.
+ * @param {{ enabled: boolean, password?: string }} arg
+ * @returns {Function} a thunk resolving to the updated profile (use .unwrap()
+ *   to catch "Your password is not correct"...)
+ */
+export const setFaceLogin = createAsyncThunk(
+  "face/setFaceLogin",
+  ({ enabled, password }) =>
+    forSession(() => faceService.setFaceLogin(enabled, password)),
 );
 
 /**
@@ -116,6 +129,16 @@ const faceSlice = createSlice({
         state.status = "succeeded";
       })
       .addCase(deleteMyFace.rejected, (state) => {
+        state.saving = false;
+      })
+      .addCase(setFaceLogin.pending, (state) => {
+        state.saving = true;
+      })
+      .addCase(setFaceLogin.fulfilled, (state, action) => {
+        state.saving = false;
+        state.profile = action.payload;
+      })
+      .addCase(setFaceLogin.rejected, (state) => {
         state.saving = false;
       })
       // the next user must never see this user's face status

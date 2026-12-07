@@ -18,6 +18,16 @@ interface EmbeddingAnswer {
   embedding: number[];
   faces: number;
   probability: number;
+  /** how much the head is turned (from the landmarks); > 0: turned to the person's left */
+  yaw?: number;
+}
+
+/** One face of a photo: its embedding and how much the head is turned. */
+export interface FaceAnalysis {
+  /** 512 numbers of length 1 */
+  embedding: number[];
+  /** (nose x - middle of the eyes x) / eye distance; null when the service doesn't send it */
+  yaw: number | null;
 }
 
 /**
@@ -42,7 +52,8 @@ export class FaceServiceClient {
   constructor(private readonly config: ConfigService) {}
 
   /**
-   * Asks the face service for the embedding of the largest clear face.
+   * Asks the face service for the embedding of the largest clear face
+   * (used by enrollment and the door check-in).
    * @param image the photo, base64 or a data URL
    * @param singleFace true when enrolling: refuse a photo with several clear faces
    * @returns 512 numbers of length 1
@@ -52,6 +63,18 @@ export class FaceServiceClient {
    *   answers anything else (the cause is logged, never sent to the client)
    */
   async embed(image: string, singleFace: boolean): Promise<number[]> {
+    return (await this.analyze(image, singleFace)).embedding;
+  }
+
+  /**
+   * Like embed, plus the yaw of the face (how much the head is turned), for
+   * the liveness challenge of "sign in with face".
+   * @param image the photo, base64 or a data URL
+   * @param singleFace refuse a photo with several clear faces
+   * @returns the embedding and the yaw
+   * @throws BadRequestException / ServiceUnavailableException like embed
+   */
+  async analyze(image: string, singleFace: boolean): Promise<FaceAnalysis> {
     const url = `${this.config.get<string>('FACE_SERVICE_URL') ?? 'http://localhost:8000'}/embeddings`;
 
     let response: Response;
@@ -94,6 +117,9 @@ export class FaceServiceClient {
       this.logger.error('Face service answered without a 512-d embedding');
       throw new ServiceUnavailableException(FACE_SERVICE_DOWN);
     }
-    return body.embedding;
+    return {
+      embedding: body.embedding,
+      yaw: typeof body.yaw === 'number' ? body.yaw : null,
+    };
   }
 }

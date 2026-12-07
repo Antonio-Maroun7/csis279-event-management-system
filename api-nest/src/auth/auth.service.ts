@@ -5,6 +5,7 @@ import { PermissionsRepository } from '../permissions/permissions.repository.js'
 import { UserRecord, UsersRepository } from '../users/users.repository.js';
 import { UsersService } from '../users/users.service.js';
 import { RegisterDto } from './dto/register.dto.js';
+import { LoginAttemptsRepository } from './login-attempts.repository.js';
 import { TokenPayload } from './token-payload.js';
 
 /** The 2FA token only bridges the password step and the code step. */
@@ -34,12 +35,14 @@ export class AuthService {
    * @param usersRepository the UsersRepository (injected by Nest)
    * @param permissionsRepository the PermissionsRepository (injected by Nest)
    * @param jwtService the JwtService (injected by Nest)
+   * @param loginAttempts the per-email lockout (migration 016)
    */
   constructor(
     private readonly usersService: UsersService,
     private readonly usersRepository: UsersRepository,
     private readonly permissionsRepository: PermissionsRepository,
     private readonly jwtService: JwtService,
+    private readonly loginAttempts: LoginAttemptsRepository,
   ) {}
 
   /**
@@ -57,12 +60,19 @@ export class AuthService {
    * Checks email and password. Accounts with 2FA get a short-lived 2FA token
    * instead of a session; the code is then sent with verifyTwoFactorLogin.
    *
+   * Per-email lockout (migration 016): the attempt is reserved BEFORE the
+   * password check, so at most LOGIN_MAX_FAILED_ATTEMPTS checks can run for an
+   * email before it is locked, whatever the IP or the number of parallel requests.
+   * Unknown emails are counted and locked like real ones.
+   *
    * @param email the email typed by the user (any letter case)
    * @param password the password typed by the user
    * @returns a session, or { requiresTwoFactor: true, twoFactorToken }
    * @throws UnauthorizedException "Invalid email or password" (same message for both, so emails can't be guessed)
+   * @throws DatabaseError EM429 → TOO_MANY_REQUESTS while the email is locked (same message for every email)
    */
   async login(email: string, password: string): Promise<AuthPayload> {
+    await this.loginAttempts.begin(email);
     const found = await this.usersRepository.findByEmailWithSecrets(email);
     // always run one bcrypt comparison, even for an unknown email (see DUMMY_HASH)
     const passwordOk = await verifyPassword(
@@ -70,11 +80,30 @@ export class AuthService {
       found?.passwordHash ?? DUMMY_HASH,
     );
     if (!found || !passwordOk) {
+      // already counted by begin: nothing more to do
       throw new UnauthorizedException('Invalid email or password');
     }
+    return this.completeFirstFactor(email, found);
+  }
 
-    if (found.twoFactorEnabled) {
-      const payload: TokenPayload = { sub: found.id, purpose: '2fa' };
+  /**
+   * The first factor (password or face) was right: a session, or the 2FA step.
+   * Shared by login and the face login, so both answer exactly the same way.
+   * - 2FA on: gives the reserved attempt back (the login isn't finished, the
+   *   counter is NOT reset) and returns a 5-minute 2FA-only token;
+   * - otherwise: forgets the failed attempts and starts the session.
+   *
+   * @param email the email typed by the user (the key of the lockout)
+   * @param user the account that proved who it is
+   * @returns a session, or { requiresTwoFactor: true, twoFactorToken }
+   */
+  async completeFirstFactor(
+    email: string,
+    user: { id: number; twoFactorEnabled: boolean },
+  ): Promise<AuthPayload> {
+    if (user.twoFactorEnabled) {
+      await this.loginAttempts.release(email);
+      const payload: TokenPayload = { sub: user.id, purpose: '2fa' };
       return {
         token: null,
         user: null,
@@ -87,7 +116,8 @@ export class AuthService {
       };
     }
 
-    return this.createSession((await this.usersRepository.findById(found.id))!);
+    await this.loginAttempts.succeeded(email);
+    return this.createSession((await this.usersRepository.findById(user.id))!);
   }
 
   /**

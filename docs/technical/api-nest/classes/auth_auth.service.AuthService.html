@@ -15,7 +15,7 @@
 <div class="tsd-comment tsd-typography"><p>Registration, login, the current user, and the JWTs.</p>
 </div></section><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/auth/auth.service.ts#L30">src/auth/auth.service.ts:30</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/auth/auth.service.ts#L31">src/auth/auth.service.ts:31</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -31,11 +31,13 @@
 <a href="#usersrepository" class="tsd-index-link tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>users<wbr/>Repository</span></a>
 <a href="#permissionsrepository" class="tsd-index-link tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>permissions<wbr/>Repository</span></a>
 <a href="#jwtservice" class="tsd-index-link tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>jwt<wbr/>Service</span></a>
+<a href="#loginattempts" class="tsd-index-link tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>login<wbr/>Attempts</span></a>
 </div></section>
 <section class="tsd-index-section">
 <h3 class="tsd-index-heading tsd-anchor-link" id="methods">Methods<a href="#methods" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-index-list"><a href="#register" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>register</span></a>
 <a href="#login" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>login</span></a>
+<a href="#completefirstfactor" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>complete<wbr/>First<wbr/>Factor</span></a>
 <a href="#getcurrentuser" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Current<wbr/>User</span></a>
 <a href="#createsession" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>create<wbr/>Session</span></a>
 <a href="#verifytwofactortoken" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>verify<wbr/>Two<wbr/>Factor<wbr/>Token</span></a>
@@ -48,7 +50,7 @@
 <h3 class="tsd-anchor-link" id="constructor"><span>constructor</span><a href="#constructor" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
 <li class="">
-<div class="tsd-signature tsd-anchor-link" id="constructorauthservice"><span class="tsd-signature-keyword">new</span> <span class="tsd-kind-constructor-signature">AuthService</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">usersService</span><span class="tsd-signature-symbol">:</span> <a href="users_users.service.UsersService.html" class="tsd-signature-type tsd-kind-class">UsersService</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">usersRepository</span><span class="tsd-signature-symbol">:</span> <a href="users_users.repository.UsersRepository.html" class="tsd-signature-type tsd-kind-class">UsersRepository</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">permissionsRepository</span><span class="tsd-signature-symbol">:</span> <a href="permissions_permissions.repository.PermissionsRepository.html" class="tsd-signature-type tsd-kind-class">PermissionsRepository</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">jwtService</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">JwtService</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="" class="tsd-signature-type tsd-kind-class">AuthService</a><a href="#constructorauthservice" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-signature tsd-anchor-link" id="constructorauthservice"><span class="tsd-signature-keyword">new</span> <span class="tsd-kind-constructor-signature">AuthService</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">usersService</span><span class="tsd-signature-symbol">:</span> <a href="users_users.service.UsersService.html" class="tsd-signature-type tsd-kind-class">UsersService</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">usersRepository</span><span class="tsd-signature-symbol">:</span> <a href="users_users.repository.UsersRepository.html" class="tsd-signature-type tsd-kind-class">UsersRepository</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">permissionsRepository</span><span class="tsd-signature-symbol">:</span> <a href="permissions_permissions.repository.PermissionsRepository.html" class="tsd-signature-type tsd-kind-class">PermissionsRepository</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">jwtService</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">JwtService</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">loginAttempts</span><span class="tsd-signature-symbol">:</span> <a href="auth_login-attempts.repository.LoginAttemptsRepository.html" class="tsd-signature-type tsd-kind-class">LoginAttemptsRepository</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="" class="tsd-signature-type tsd-kind-class">AuthService</a><a href="#constructorauthservice" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Creates the AuthService; Nest provides the dependencies.</p>
 </div>
@@ -66,10 +68,13 @@
 </div></li>
 <li><span><span class="tsd-kind-parameter">jwtService</span>: <span class="tsd-signature-type">JwtService</span></span>
 <div class="tsd-comment tsd-typography"><p>the JwtService (injected by Nest)</p>
+</div></li>
+<li><span><span class="tsd-kind-parameter">loginAttempts</span>: <a href="auth_login-attempts.repository.LoginAttemptsRepository.html" class="tsd-signature-type tsd-kind-class">LoginAttemptsRepository</a></span>
+<div class="tsd-comment tsd-typography"><p>the per-email lockout (migration 016)</p>
 </div></li></ul></div>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">AuthService</a></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/auth/auth.service.ts#L38">src/auth/auth.service.ts:38</a></li></ul></aside></div></li></ul></section></section></details>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/auth/auth.service.ts#L40">src/auth/auth.service.ts:40</a></li></ul></aside></div></li></ul></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="properties-1">Properties<a href="#properties-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
@@ -79,28 +84,35 @@
 <div class="tsd-comment tsd-typography"><p>the UsersService (injected by Nest)</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/auth/auth.service.ts#L39">src/auth/auth.service.ts:39</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/auth/auth.service.ts#L41">src/auth/auth.service.ts:41</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="usersrepository"><code class="tsd-tag">Private</code> <code class="tsd-tag">Readonly</code><span>users<wbr/>Repository</span><a href="#usersrepository" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">usersRepository</span><span class="tsd-signature-symbol">:</span> <a href="users_users.repository.UsersRepository.html" class="tsd-signature-type tsd-kind-class">UsersRepository</a></div>
 <div class="tsd-comment tsd-typography"><p>the UsersRepository (injected by Nest)</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/auth/auth.service.ts#L40">src/auth/auth.service.ts:40</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/auth/auth.service.ts#L42">src/auth/auth.service.ts:42</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="permissionsrepository"><code class="tsd-tag">Private</code> <code class="tsd-tag">Readonly</code><span>permissions<wbr/>Repository</span><a href="#permissionsrepository" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">permissionsRepository</span><span class="tsd-signature-symbol">:</span> <a href="permissions_permissions.repository.PermissionsRepository.html" class="tsd-signature-type tsd-kind-class">PermissionsRepository</a></div>
 <div class="tsd-comment tsd-typography"><p>the PermissionsRepository (injected by Nest)</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/auth/auth.service.ts#L41">src/auth/auth.service.ts:41</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/auth/auth.service.ts#L43">src/auth/auth.service.ts:43</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="jwtservice"><code class="tsd-tag">Private</code> <code class="tsd-tag">Readonly</code><span>jwt<wbr/>Service</span><a href="#jwtservice" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">jwtService</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">JwtService</span></div>
 <div class="tsd-comment tsd-typography"><p>the JwtService (injected by Nest)</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/auth/auth.service.ts#L42">src/auth/auth.service.ts:42</a></li></ul></aside></section></section></details>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/auth/auth.service.ts#L44">src/auth/auth.service.ts:44</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member tsd-is-private">
+<h3 class="tsd-anchor-link" id="loginattempts"><code class="tsd-tag">Private</code> <code class="tsd-tag">Readonly</code><span>login<wbr/>Attempts</span><a href="#loginattempts" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">loginAttempts</span><span class="tsd-signature-symbol">:</span> <a href="auth_login-attempts.repository.LoginAttemptsRepository.html" class="tsd-signature-type tsd-kind-class">LoginAttemptsRepository</a></div>
+<div class="tsd-comment tsd-typography"><p>the per-email lockout (migration 016)</p>
+</div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/auth/auth.service.ts#L45">src/auth/auth.service.ts:45</a></li></ul></aside></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="methods-1">Methods<a href="#methods-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
@@ -125,7 +137,7 @@
 <h4 class="tsd-anchor-link" id="throws">Throws<a href="#throws" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>ConflictException when the email is taken</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/auth/auth.service.ts#L51">src/auth/auth.service.ts:51</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/auth/auth.service.ts#L54">src/auth/auth.service.ts:54</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="login"><span>login</span><a href="#login" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -134,6 +146,10 @@
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Checks email and password. Accounts with 2FA get a short-lived 2FA token
 instead of a session; the code is then sent with verifyTwoFactorLogin.</p>
+<p>Per-email lockout (migration 016): the attempt is reserved BEFORE the
+password check, so at most LOGIN_MAX_FAILED_ATTEMPTS checks can run for an
+email before it is locked, whatever the IP or the number of parallel requests.
+Unknown emails are counted and locked like real ones.</p>
 </div>
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
@@ -149,9 +165,39 @@ instead of a session; the code is then sent with verifyTwoFactorLogin.</p>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-throws">
 <h4 class="tsd-anchor-link" id="throws-1">Throws<a href="#throws-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>UnauthorizedException &quot;Invalid email or password&quot; (same message for both, so emails can't be guessed)</p>
+</div>
+<div class="tsd-tag-throws">
+<h4 class="tsd-anchor-link" id="throws-2">Throws<a href="#throws-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>DatabaseError EM429 → TOO_MANY_REQUESTS while the email is locked (same message for every email)</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/auth/auth.service.ts#L65">src/auth/auth.service.ts:65</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/auth/auth.service.ts#L74">src/auth/auth.service.ts:74</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member">
+<h3 class="tsd-anchor-link" id="completefirstfactor"><span>complete<wbr/>First<wbr/>Factor</span><a href="#completefirstfactor" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="completefirstfactor-1"><span class="tsd-kind-call-signature">completeFirstFactor</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">email</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">user</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">id</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span> <span class="tsd-kind-property">twoFactorEnabled</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span> <span class="tsd-signature-symbol">}</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/auth_auth.service.AuthPayload.html" class="tsd-signature-type tsd-kind-interface">AuthPayload</a><span class="tsd-signature-symbol">&gt;</span><a href="#completefirstfactor-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>The first factor (password or face) was right: a session, or the 2FA step.
+Shared by login and the face login, so both answer exactly the same way.</p>
+<ul>
+<li>2FA on: gives the reserved attempt back (the login isn't finished, the
+counter is NOT reset) and returns a 5-minute 2FA-only token;</li>
+<li>otherwise: forgets the failed attempts and starts the session.</li>
+</ul>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">email</span>: <span class="tsd-signature-type">string</span></span>
+<div class="tsd-comment tsd-typography"><p>the email typed by the user (the key of the lockout)</p>
+</div></li>
+<li><span><span class="tsd-kind-parameter">user</span>: <span class="tsd-signature-symbol">{</span> <span class="tsd-kind-property">id</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">;</span> <span class="tsd-kind-property">twoFactorEnabled</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span> <span class="tsd-signature-symbol">}</span></span>
+<div class="tsd-comment tsd-typography"><p>the account that proved who it is</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/auth_auth.service.AuthPayload.html" class="tsd-signature-type tsd-kind-interface">AuthPayload</a><span class="tsd-signature-symbol">&gt;</span></h4><p>a session, or { requiresTwoFactor: true, twoFactorToken }</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/auth/auth.service.ts#L100">src/auth/auth.service.ts:100</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="getcurrentuser"><span>get<wbr/>Current<wbr/>User</span><a href="#getcurrentuser" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -168,10 +214,10 @@ instead of a session; the code is then sent with verifyTwoFactorLogin.</p>
 
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-throws">
-<h4 class="tsd-anchor-link" id="throws-2">Throws<a href="#throws-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>UnauthorizedException when the account was deleted</p>
+<h4 class="tsd-anchor-link" id="throws-3">Throws<a href="#throws-3" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>UnauthorizedException when the account was deleted</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/auth/auth.service.ts#L98">src/auth/auth.service.ts:98</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/auth/auth.service.ts#L128">src/auth/auth.service.ts:128</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="createsession"><span>create<wbr/>Session</span><a href="#createsession" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -190,7 +236,7 @@ Used by register, login and verifyTwoFactorLogin.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/auth_auth.service.AuthPayload.html" class="tsd-signature-type tsd-kind-interface">AuthPayload</a><span class="tsd-signature-symbol">&gt;</span></h4><p>a signed JWT and the session user</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/auth/auth.service.ts#L111">src/auth/auth.service.ts:111</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/auth/auth.service.ts#L141">src/auth/auth.service.ts:141</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="verifytwofactortoken"><span>verify<wbr/>Two<wbr/>Factor<wbr/>Token</span><a href="#verifytwofactortoken" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -207,10 +253,10 @@ Used by register, login and verifyTwoFactorLogin.</p>
 
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-throws">
-<h4 class="tsd-anchor-link" id="throws-3">Throws<a href="#throws-3" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>UnauthorizedException when the token is invalid, expired, or not a 2FA token</p>
+<h4 class="tsd-anchor-link" id="throws-4">Throws<a href="#throws-4" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>UnauthorizedException when the token is invalid, expired, or not a 2FA token</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/auth/auth.service.ts#L128">src/auth/auth.service.ts:128</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/auth/auth.service.ts#L158">src/auth/auth.service.ts:158</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="withpermissions"><code class="tsd-tag">Private</code><span>with<wbr/>Permissions</span><a href="#withpermissions" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-private">
@@ -226,7 +272,7 @@ the API still checks every request on its own.</p>
 <li><span><span class="tsd-kind-parameter">user</span>: <a href="../interfaces/users_users.repository.UserRecord.html" class="tsd-signature-type tsd-kind-interface">UserRecord</a></span></li></ul></div>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../types/auth_auth.service.SessionUser.html" class="tsd-signature-type tsd-kind-type-alias">SessionUser</a><span class="tsd-signature-symbol">&gt;</span></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/auth/auth.service.ts#L144">src/auth/auth.service.ts:144</a></li></ul></aside></div></li></ul></section></section></details></div>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/auth/auth.service.ts#L174">src/auth/auth.service.ts:174</a></li></ul></aside></div></li></ul></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
@@ -245,9 +291,9 @@ the API still checks every request on its own.</p>
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Constructors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Constructors</summary>
 <div><a href="#constructor"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Constructor"><use href="../assets/icons.svg#icon-512"></use></svg><span>constructor</span></a></div></details>
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Properties</summary>
-<div><a href="#usersservice" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>users<wbr/>Service</span></a><a href="#usersrepository" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>users<wbr/>Repository</span></a><a href="#permissionsrepository" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>permissions<wbr/>Repository</span></a><a href="#jwtservice" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>jwt<wbr/>Service</span></a></div></details>
+<div><a href="#usersservice" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>users<wbr/>Service</span></a><a href="#usersrepository" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>users<wbr/>Repository</span></a><a href="#permissionsrepository" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>permissions<wbr/>Repository</span></a><a href="#jwtservice" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>jwt<wbr/>Service</span></a><a href="#loginattempts" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>login<wbr/>Attempts</span></a></div></details>
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Methods</summary>
-<div><a href="#register"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>register</span></a><a href="#login"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>login</span></a><a href="#getcurrentuser"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Current<wbr/>User</span></a><a href="#createsession"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>create<wbr/>Session</span></a><a href="#verifytwofactortoken"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>verify<wbr/>Two<wbr/>Factor<wbr/>Token</span></a><a href="#withpermissions" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>with<wbr/>Permissions</span></a></div></details></div></details></div>
+<div><a href="#register"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>register</span></a><a href="#login"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>login</span></a><a href="#completefirstfactor"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>complete<wbr/>First<wbr/>Factor</span></a><a href="#getcurrentuser"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Current<wbr/>User</span></a><a href="#createsession"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>create<wbr/>Session</span></a><a href="#verifytwofactortoken"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>verify<wbr/>Two<wbr/>Factor<wbr/>Token</span></a><a href="#withpermissions" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>with<wbr/>Permissions</span></a></div></details></div></details></div>
 <div class="site-menu">
 <nav class="tsd-navigation"><a href="../modules.html">EventFlow API (api-nest) – technical documentation</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">

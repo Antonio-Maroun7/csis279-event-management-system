@@ -13,7 +13,7 @@ import {
 export const MAX_PHOTO_LENGTH = 6_000_000;
 
 /** base64, optionally with a data URL prefix (what canvas.toDataURL gives). */
-const PHOTO_PATTERN =
+export const PHOTO_PATTERN =
   /^(data:image\/(jpeg|png|webp);base64,)?[A-Za-z0-9+/]+={0,2}$/;
 
 /**

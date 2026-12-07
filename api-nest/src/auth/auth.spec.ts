@@ -1,12 +1,14 @@
 import { ExecutionContext, UnauthorizedException } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
+import { DatabaseError } from 'sequelize';
 import { hashPassword } from '../common/passwords.js';
 import { PermissionsRepository } from '../permissions/permissions.repository.js';
 import { UsersRepository } from '../users/users.repository.js';
 import { UsersService } from '../users/users.service.js';
 import { AuthGuard } from './auth.guard.js';
 import { AuthService } from './auth.service.js';
+import { LoginAttemptsRepository } from './login-attempts.repository.js';
 
 const jwt = new JwtService({ secret: 'unit-test-secret' });
 
@@ -39,22 +41,127 @@ const guardFor = (passwordChangedAt: Date | undefined) =>
     } as unknown as UsersRepository,
   );
 
+/** What login_attempt_begin raises while an email is locked. */
+const LOCKED = new DatabaseError(
+  Object.assign(
+    new Error(
+      'Too many failed sign-in attempts. Please try again in 15 minutes.',
+    ),
+    { code: 'EM429', sql: 'SELECT 1' },
+  ),
+);
+
 describe('AuthService.login', () => {
+  /** The order of the lockout and repository calls of the last service. */
+  let order: string[] = [];
+
+  /**
+   * A lockout mock that logs its calls.
+   * @param locked true: begin raises EM429 like a locked email
+   * @returns the mocked LoginAttemptsRepository
+   */
+  const lockout = (locked = false) => ({
+    begin: vi.fn((email: string) => {
+      order.push(`begin:${email}`);
+      return locked ? Promise.reject(LOCKED) : Promise.resolve(1);
+    }),
+    release: vi.fn((email: string) => {
+      order.push(`release:${email}`);
+      return Promise.resolve();
+    }),
+    succeeded: vi.fn((email: string) => {
+      order.push(`succeeded:${email}`);
+      return Promise.resolve();
+    }),
+  });
+
   /**
    * @param user what the repository finds for the email
+   * @param attempts the lockout mock
    * @returns the service
    */
-  const serviceWith = (user: unknown) =>
-    new AuthService(
+  const serviceWith = (user: unknown, attempts = lockout()) => {
+    order = [];
+    return new AuthService(
       {} as UsersService,
       {
-        findByEmailWithSecrets: vi.fn().mockResolvedValue(user),
+        findByEmailWithSecrets: vi.fn(() => {
+          order.push('findByEmailWithSecrets');
+          return Promise.resolve(user);
+        }),
+        findById: vi.fn().mockResolvedValue(user),
       } as unknown as UsersRepository,
       {
         findCodesByUserId: vi.fn().mockResolvedValue([]),
       } as unknown as PermissionsRepository,
       jwt,
+      attempts as unknown as LoginAttemptsRepository,
     );
+  };
+
+  it('reserves the attempt BEFORE checking the password, then starts the session and resets the counter', async () => {
+    const user = {
+      id: 4,
+      email: 'a@x.com',
+      passwordHash: await hashPassword('Right123'),
+      twoFactorEnabled: false,
+    };
+    const result = await serviceWith(user).login('A@x.com', 'Right123');
+    expect(result.token).toEqual(expect.any(String));
+    expect(order).toEqual([
+      'begin:A@x.com',
+      'findByEmailWithSecrets',
+      'succeeded:A@x.com',
+    ]);
+  });
+
+  it('a wrong password stays counted: begin, no release, no reset', async () => {
+    const user = {
+      id: 4,
+      email: 'a@x.com',
+      passwordHash: await hashPassword('Right123'),
+      twoFactorEnabled: false,
+    };
+    await expect(
+      serviceWith(user).login('a@x.com', 'Wrong123'),
+    ).rejects.toThrow('Invalid email or password');
+    expect(order).toEqual(['begin:a@x.com', 'findByEmailWithSecrets']);
+  });
+
+  it('an unknown email is counted exactly like a real one', async () => {
+    await expect(
+      serviceWith(undefined).login('nobody@x.com', 'Wrong123'),
+    ).rejects.toThrow('Invalid email or password');
+    expect(order).toEqual(['begin:nobody@x.com', 'findByEmailWithSecrets']);
+  });
+
+  it('a locked email (EM429) is refused before the password is even read', async () => {
+    const user = {
+      id: 4,
+      email: 'a@x.com',
+      passwordHash: await hashPassword('Right123'),
+      twoFactorEnabled: false,
+    };
+    await expect(
+      serviceWith(user, lockout(true)).login('a@x.com', 'Right123'),
+    ).rejects.toBe(LOCKED);
+    expect(order).toEqual(['begin:a@x.com']);
+  });
+
+  it('right password + 2FA: gives the attempt back (release), does NOT reset the counter', async () => {
+    const user = {
+      id: 4,
+      email: 'a@x.com',
+      passwordHash: await hashPassword('Right123'),
+      twoFactorEnabled: true,
+    };
+    await serviceWith(user).login('a@x.com', 'Right123');
+    expect(order).toEqual([
+      'begin:a@x.com',
+      'findByEmailWithSecrets',
+      'release:a@x.com',
+    ]);
+  });
 
   it('refuses a wrong password with the same message as an unknown email', async () => {
     const user = {

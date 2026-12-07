@@ -13,7 +13,7 @@ The project is built around one idea: **the database is the backbone**. Every bu
 | [`api-nest/`](api-nest/README.md) | **Backend** – NestJS 12, GraphQL only (`/api/graphql`: queries, mutations, subscriptions over `graphql-ws`) |
 | [`app/`](app/README.md) | **Frontend** – React 19, Vite, React Router 7, Redux Toolkit |
 | [`face-service/`](face-service/README.md) | **Face service** – Python FastAPI + facenet-pytorch (MTCNN + InceptionResnetV1, VGGFace2) |
-| [`database/`](docs/database.md) | Schema (`event_management_system.sql`) and migrations `001` → `015` |
+| [`database/`](docs/database.md) | Schema (`event_management_system.sql`) and migrations `001` → `016` |
 | [`docs/`](#documentation) | API reference, database, architecture, demo script, technical docs |
 | `api/` | The **legacy midterm REST API**, kept on purpose – see [below](#the-api-folder-legacy-midterm-api) |
 
@@ -44,6 +44,7 @@ The project is built around one idea: **the database is the backbone**. Every bu
 - **Face check-in** (optional, with consent): enroll a photo from the webcam; only an embedding is stored, deletable at any time.
 - Notification bell, live (registered, checked in, event updated / cancelled, reminder 24 h before).
 - Profile, password change (other devices are logged out), two-factor authentication with backup codes.
+- **Sign in with face** (optional, turned on with the password in *Security*): type the email, look at the camera, then turn the head the way the page asks (basic liveness); 2FA still applies.
 
 **Organizer**
 - Dashboard of their events with counts; create (draft or published), edit, publish, cancel, delete drafts.
@@ -141,9 +142,9 @@ Do not start the old `api/` server at the same time (it also uses port 3000).
 
 | Suite | Command | What it covers |
 |---|---|---|
-| API unit (Vitest) | `cd api-nest && npm test` | services (who may act), filters (SQLSTATE → GraphQL code), auth guard (2FA token, password change), face client (422 / down), real-time forwarding, query limits, seed options, dashboard mapping |
-| API end-to-end | `cd api-nest && npm run test:e2e` | the real Nest app on a **separate test database** (`event_management_system_test`, rebuilt by `scripts/setup-test-db.mjs` from the schema + every migration): auth, permissions, CRUD + "still used", double booking, **3 concurrent registrations for the last seat → exactly 1**, check-in, notifications written by triggers, subscriptions over a real `graphql-ws` client, dashboard, face matching with synthetic vectors, the seed (idempotent, users untouched) |
-| App (Vitest + Testing Library) | `cd app && npm test` | slices and thunks (condition, requestId, reset on logout), `graphqlFetch`, `forSession`, CSV builder, components (PermissionRoute, Can, RegistrationBox, ErrorBoundary, ScanResultCard) |
+| API unit (Vitest) | `cd api-nest && npm test` | services (who may act), filters (SQLSTATE → GraphQL code, EM429), auth guard (2FA / challenge tokens, password change), lockout order (reserve → check → release / reset) in login and 2FA, face sign-in (order, generic failures, liveness rules, expired / reused challenge, 2FA), face client (422 / down / yaw), real-time forwarding, query limits, seed options, dashboard mapping |
+| API end-to-end | `cd api-nest && npm run test:e2e` | the real Nest app on a **separate test database** (`event_management_system_test`, rebuilt by `scripts/setup-test-db.mjs` from the schema + every migration): auth, permissions, CRUD + "still used", double booking, **3 concurrent registrations for the last seat → exactly 1**, check-in, notifications written by triggers, subscriptions over a real `graphql-ws` client, dashboard, face matching with synthetic vectors, the seed (idempotent, users untouched), **sign-in lockout** (5 wrong → locked even with the right password, unknown emails alike, expiry, reset, other IPs / browsers still locked, **10 parallel attempts → exactly 5 checks**, 2FA codes counted), the per-IP throttler ignoring `X-Forwarded-For`, `verify_face_login` with synthetic vectors, **sign in with face** through GraphQL with a stand-in face service |
+| App (Vitest + Testing Library) | `cd app && npm test` | slices and thunks (condition, requestId, reset on logout, `loginWithFace`), `graphqlFetch`, `forSession`, CSV builder, components (PermissionRoute, Can, RegistrationBox, ErrorBoundary, ScanResultCard, LoginForm lock message, FaceLoginForm with a mocked camera, FaceSignInCard) |
 | Coverage | `npm run test:cov` (both) | |
 | CI | [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | lint, build, unit tests of both projects; e2e against a `pgvector/pgvector:pg18` service container |
 
@@ -203,7 +204,9 @@ The e2e tests use the `DB_*` values of `api-nest/.env` (the Docker database on 5
 - **Authentication**: bcrypt password hashes; JWT session tokens checked on every request; a token issued before the last password change is refused (`users.password_changed_at`, migration 006); the login gives a short-lived 2FA-only token when 2FA is on.
 - **Two-factor authentication**: TOTP (authenticator app), the secret encrypted at rest (AES-GCM, `TWO_FACTOR_ENCRYPTION_KEY`), one-time backup codes stored as SHA-256 hashes.
 - **Authorization (RBAC from the database)**: roles → permissions (`user_permission_codes()`); every operation declares its permission (`@RequirePermissions`), the services check ownership (an organizer only manages their own events). The UI hides what a user can't do, but the API decides.
-- **Rate limiting**: 5 attempts per minute (per IP) for login, register, 2FA codes, password change and face enrollment.
+- **Sign-in lockout per email** (migration 016): after **5** failed attempts (wrong password, wrong 2FA code or failed face sign-in, in any order) the email is locked for **15 minutes**, whatever the IP or browser: *"Too many failed sign-in attempts. Please try again in N minutes."* (`TOO_MANY_REQUESTS`). The attempt is reserved in the database **before** the check (`login_attempt_begin`, `SELECT … FOR UPDATE`), so 10 parallel requests still get at most 5 checks. Unknown emails are counted and locked the same way (no account enumeration); a full sign-in resets the count. The key is a SHA-256 of the normalized email (`login_attempts.email_hash`). Settings: `LOGIN_MAX_FAILED_ATTEMPTS`, `LOGIN_LOCK_MINUTES`. Note: anyone who knows an email can lock it for 15 minutes; that is the usual price of a per-account lock, limited by the short duration.
+- **Rate limiting** (a second layer, per IP): 5 attempts per minute for login, face sign-in, register, 2FA codes, password change and face enrollment. Express `trust proxy` is off, so a forged `X-Forwarded-For` header does not give a new budget.
+- **Sign in with face** (opt-in): 1:1 only (the database compares the photo with the face of the **typed email**, `verify_face_login`, cosine distance ≤ 0.30, stricter than the door's 0.40); turned on with the current password, off when the face is replaced or deleted; every failure answers the same *"Face sign-in failed. Try again or use your password."*, and the face service runs before anything about the account is looked up. Basic liveness: a one-use, 2-minute signed challenge asks to turn the head LEFT or RIGHT; photo 1 must be frontal and photo 2 turned that way (head yaw from the MTCNN landmarks). This stops a printed photo, **not** a video replay or a 3D mask: it is a convenience for a demo project, not a strong factor, which is why 2FA still applies after it.
 - **GraphQL hardening**: query depth ≤ 8 and ≤ 300 fields per operation (`BAD_REQUEST` before execution), GraphiQL off in production, JSON body ≤ 6 MB.
 - **HTTP**: helmet headers (CSP, HSTS, nosniff, frame-ancestors), CORS limited to the app's origin.
 - **Validation**: every input DTO (class-validator, whitelist), database CHECK constraints and triggers behind it.
@@ -214,7 +217,7 @@ The e2e tests use the `DB_*` values of `api-nest/.env` (the Docker database on 5
 
 `database rule → SQLSTATE → SequelizeExceptionFilter → HTTP status → formatGraphqlError → extensions.code → ApiError → UI`
 
-- PostgreSQL raises readable messages: `P0001` (a rule, e.g. *"Start time must be in the future"*) → `BAD_REQUEST`, custom `EM404` / `EM409` → `NOT_FOUND` / `CONFLICT`, `23505` / `23P01` / `23001` → `CONFLICT`, unexpected errors → `INTERNAL_SERVER_ERROR` with no detail.
+- PostgreSQL raises readable messages: `P0001` (a rule, e.g. *"Start time must be in the future"*) → `BAD_REQUEST`, custom `EM404` / `EM409` / `EM429` → `NOT_FOUND` / `CONFLICT` / `TOO_MANY_REQUESTS` (sign-in lockout), `23505` / `23P01` / `23001` → `CONFLICT`, unexpected errors → `INTERNAL_SERVER_ERROR` with no detail.
 - The face service's 422 (no face, two faces…) → `BAD_REQUEST`; unreachable / slow → `SERVICE_UNAVAILABLE` "use the ticket code".
 - In the app, `graphqlFetch` throws an `ApiError` with `.code`; forms show `BAD_REQUEST` / `CONFLICT` messages next to the fields, actions show toasts, `NOT_FOUND` / `FORBIDDEN` pages show an empty state with a way back, `UNAUTHENTICATED` ends the session, and a React **ErrorBoundary** replaces a crashed page.
 
@@ -223,8 +226,8 @@ The e2e tests use the `DB_*` values of `api-nest/.env` (the Docker database on 5
 | Page | Access | What |
 |---|---|---|
 | `/`, `/events`, `/events/:id` | everyone (visitors too) | events, filters, details, live seats, registration box |
-| `/login`, `/register`, `/2fa` | visitors | sign in (2FA, backup code), create an attendee account |
-| `/profile`, `/security`, `/notifications`, `/face-check-in` | logged in | profile & password, 2FA, notifications, face enrollment |
+| `/login`, `/register`, `/2fa` | visitors | sign in with the password or the face (2FA, backup code), create an attendee account |
+| `/profile`, `/security`, `/notifications`, `/face-check-in` | logged in | profile & password, 2FA, sign in with face, notifications, face enrollment |
 | `/my-tickets` | `registrations:create` | tickets with QR codes |
 | `/organizer/dashboard`, `/organizer/events/new`, `/:id/edit` | `events:create` | own events (or any with `events:manage_any`) |
 | `/organizer/events/:id/attendees`, `/:id/check-in` | `events:create` + owner | attendees, CSV, door check-in (face / QR / code) |

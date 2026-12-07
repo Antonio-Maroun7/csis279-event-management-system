@@ -108,29 +108,69 @@ export const selectPendingTwoFactor = (state) => state.auth.pendingTwoFactor;
 // ── Thunks: functions that receive dispatch, so they can do async work first ──
 
 /**
+ * The end of step 1, shared by the password and the face sign-in: remember
+ * the 2FA step, or save the token and start the session.
+ * @param {Function} dispatch the store's dispatch
+ * @param {{ requiresTwoFactor: boolean, twoFactorToken?: string, token?: string, user?: Object }} result
+ *   what login / loginWithFace answered
+ * @param {boolean} remember keep the session after the browser is closed
+ * @returns {{ requiresTwoFactor: boolean }} true: go to the 2FA page
+ */
+const finishFirstFactor = (dispatch, result, remember) => {
+  if (result.requiresTwoFactor) {
+    dispatch(
+      twoFactorRequired({ twoFactorToken: result.twoFactorToken, remember }),
+    );
+    return { requiresTwoFactor: true };
+  }
+
+  setToken(result.token, remember);
+  dispatch(sessionStarted(result.user));
+  return { requiresTwoFactor: false };
+};
+
+/**
  * Step 1 of the login.
  * @param {string} email
  * @param {string} password
  * @param {boolean} [remember] keep the session after the browser is closed
  * @returns {Function} a thunk; dispatching it resolves to { requiresTwoFactor }
  *   (true: go to the 2FA page)
+ * @throws {ApiError} UNAUTHENTICATED (wrong email or password), TOO_MANY_REQUESTS
+ *   ("Too many failed sign-in attempts. Please try again in N minutes.")
  */
 export const login =
   (email, password, remember = true) =>
-  async (dispatch) => {
-    const result = await authService.login(email, password);
+  async (dispatch) =>
+    finishFirstFactor(
+      dispatch,
+      await authService.login(email, password),
+      remember,
+    );
 
-    if (result.requiresTwoFactor) {
-      dispatch(
-        twoFactorRequired({ twoFactorToken: result.twoFactorToken, remember }),
-      );
-      return { requiresTwoFactor: true };
-    }
+/**
+ * Starts a face sign-in: asks the API which way to turn the head.
+ * Changes nothing in the store.
+ * @returns {Function} a thunk resolving to { challengeToken, direction, expiresInSeconds }
+ */
+export const startFaceLogin = () => () => authService.faceLoginChallenge();
 
-    setToken(result.token, remember);
-    dispatch(sessionStarted(result.user));
-    return { requiresTwoFactor: false };
-  };
+/**
+ * Step 1 with the face instead of the password; it ends exactly like login.
+ * @param {{ email: string, challengeToken: string, frontImage: string, turnedImage: string }} input
+ * @param {boolean} [remember] keep the session after the browser is closed
+ * @returns {Function} a thunk; dispatching it resolves to { requiresTwoFactor }
+ * @throws {ApiError} UNAUTHENTICATED "Face sign-in failed. Try again or use your password.",
+ *   BAD_REQUEST (photo problem), TOO_MANY_REQUESTS, SERVICE_UNAVAILABLE
+ */
+export const loginWithFace =
+  (input, remember = true) =>
+  async (dispatch) =>
+    finishFirstFactor(
+      dispatch,
+      await authService.loginWithFace(input),
+      remember,
+    );
 
 /**
  * Step 2 of the login (2FA accounts only): checks the 6-digit or backup code.

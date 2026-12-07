@@ -21,6 +21,18 @@ export class FaceProfileType {
 
   @Field({ description: 'When the photo was last replaced' })
   updatedAt: Date;
+
+  @Field(() => Boolean, {
+    description:
+      '"Sign in with face" is on (turned on with the password; turned off again when the face is replaced)',
+  })
+  faceLoginEnabled: boolean;
+
+  @Field(() => Date, {
+    nullable: true,
+    description: 'When "sign in with face" was turned on; null when it is off',
+  })
+  faceLoginEnabledAt: Date | null;
 }
 
 /** GraphQL type `FaceCheckInResult`: a check-in by face, with how similar the face was. */

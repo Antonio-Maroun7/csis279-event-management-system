@@ -16,7 +16,7 @@
 the second step of the login, and the admin reset.</p>
 </div></section><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/two-factor/two-factor.service.ts#L40">src/two-factor/two-factor.service.ts:40</a></li></ul></aside>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/two-factor/two-factor.service.ts#L41">src/two-factor/two-factor.service.ts:41</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -32,6 +32,7 @@ the second step of the login, and the admin reset.</p>
 <a href="#twofactorrepository" class="tsd-index-link tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>two<wbr/>Factor<wbr/>Repository</span></a>
 <a href="#usersrepository" class="tsd-index-link tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>users<wbr/>Repository</span></a>
 <a href="#authservice" class="tsd-index-link tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>auth<wbr/>Service</span></a>
+<a href="#loginattempts" class="tsd-index-link tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>login<wbr/>Attempts</span></a>
 </div></section>
 <section class="tsd-index-section">
 <h3 class="tsd-index-heading tsd-anchor-link" id="methods">Methods<a href="#methods" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
@@ -54,7 +55,7 @@ the second step of the login, and the admin reset.</p>
 <h3 class="tsd-anchor-link" id="constructor"><span>constructor</span><a href="#constructor" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
 <li class="">
-<div class="tsd-signature tsd-anchor-link" id="constructortwofactorservice"><span class="tsd-signature-keyword">new</span> <span class="tsd-kind-constructor-signature">TwoFactorService</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">twoFactorRepository</span><span class="tsd-signature-symbol">:</span> <a href="two-factor_two-factor.repository.TwoFactorRepository.html" class="tsd-signature-type tsd-kind-class">TwoFactorRepository</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">usersRepository</span><span class="tsd-signature-symbol">:</span> <a href="users_users.repository.UsersRepository.html" class="tsd-signature-type tsd-kind-class">UsersRepository</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">authService</span><span class="tsd-signature-symbol">:</span> <a href="auth_auth.service.AuthService.html" class="tsd-signature-type tsd-kind-class">AuthService</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">config</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">ConfigService</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="" class="tsd-signature-type tsd-kind-class">TwoFactorService</a><a href="#constructortwofactorservice" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-signature tsd-anchor-link" id="constructortwofactorservice"><span class="tsd-signature-keyword">new</span> <span class="tsd-kind-constructor-signature">TwoFactorService</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">twoFactorRepository</span><span class="tsd-signature-symbol">:</span> <a href="two-factor_two-factor.repository.TwoFactorRepository.html" class="tsd-signature-type tsd-kind-class">TwoFactorRepository</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">usersRepository</span><span class="tsd-signature-symbol">:</span> <a href="users_users.repository.UsersRepository.html" class="tsd-signature-type tsd-kind-class">UsersRepository</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">authService</span><span class="tsd-signature-symbol">:</span> <a href="auth_auth.service.AuthService.html" class="tsd-signature-type tsd-kind-class">AuthService</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">config</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">ConfigService</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">loginAttempts</span><span class="tsd-signature-symbol">:</span> <a href="auth_login-attempts.repository.LoginAttemptsRepository.html" class="tsd-signature-type tsd-kind-class">LoginAttemptsRepository</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="" class="tsd-signature-type tsd-kind-class">TwoFactorService</a><a href="#constructortwofactorservice" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Creates the TwoFactorService; Nest provides the dependencies.</p>
 </div>
@@ -72,10 +73,13 @@ the second step of the login, and the admin reset.</p>
 </div></li>
 <li><span><span class="tsd-kind-parameter">config</span>: <span class="tsd-signature-type">ConfigService</span></span>
 <div class="tsd-comment tsd-typography"><p>the ConfigService (injected by Nest)</p>
+</div></li>
+<li><span><span class="tsd-kind-parameter">loginAttempts</span>: <a href="auth_login-attempts.repository.LoginAttemptsRepository.html" class="tsd-signature-type tsd-kind-class">LoginAttemptsRepository</a></span>
+<div class="tsd-comment tsd-typography"><p>the per-email lockout (migration 016)</p>
 </div></li></ul></div>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">TwoFactorService</a></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/two-factor/two-factor.service.ts#L51">src/two-factor/two-factor.service.ts:51</a></li></ul></aside></div></li></ul></section></section></details>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/two-factor/two-factor.service.ts#L53">src/two-factor/two-factor.service.ts:53</a></li></ul></aside></div></li></ul></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="properties-1">Properties<a href="#properties-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
@@ -85,28 +89,35 @@ the second step of the login, and the admin reset.</p>
 <div class="tsd-comment tsd-typography"><p>TWO_FACTOR_ENCRYPTION_KEY: encrypts the secrets saved in the database.</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/two-factor/two-factor.service.ts#L42">src/two-factor/two-factor.service.ts:42</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/two-factor/two-factor.service.ts#L43">src/two-factor/two-factor.service.ts:43</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="twofactorrepository"><code class="tsd-tag">Private</code> <code class="tsd-tag">Readonly</code><span>two<wbr/>Factor<wbr/>Repository</span><a href="#twofactorrepository" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">twoFactorRepository</span><span class="tsd-signature-symbol">:</span> <a href="two-factor_two-factor.repository.TwoFactorRepository.html" class="tsd-signature-type tsd-kind-class">TwoFactorRepository</a></div>
 <div class="tsd-comment tsd-typography"><p>the TwoFactorRepository (injected by Nest)</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/two-factor/two-factor.service.ts#L52">src/two-factor/two-factor.service.ts:52</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/two-factor/two-factor.service.ts#L54">src/two-factor/two-factor.service.ts:54</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="usersrepository"><code class="tsd-tag">Private</code> <code class="tsd-tag">Readonly</code><span>users<wbr/>Repository</span><a href="#usersrepository" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">usersRepository</span><span class="tsd-signature-symbol">:</span> <a href="users_users.repository.UsersRepository.html" class="tsd-signature-type tsd-kind-class">UsersRepository</a></div>
 <div class="tsd-comment tsd-typography"><p>the UsersRepository (injected by Nest)</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/two-factor/two-factor.service.ts#L53">src/two-factor/two-factor.service.ts:53</a></li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/two-factor/two-factor.service.ts#L55">src/two-factor/two-factor.service.ts:55</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="authservice"><code class="tsd-tag">Private</code> <code class="tsd-tag">Readonly</code><span>auth<wbr/>Service</span><a href="#authservice" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">authService</span><span class="tsd-signature-symbol">:</span> <a href="auth_auth.service.AuthService.html" class="tsd-signature-type tsd-kind-class">AuthService</a></div>
 <div class="tsd-comment tsd-typography"><p>the AuthService (injected by Nest)</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/two-factor/two-factor.service.ts#L54">src/two-factor/two-factor.service.ts:54</a></li></ul></aside></section></section></details>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/two-factor/two-factor.service.ts#L56">src/two-factor/two-factor.service.ts:56</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member tsd-is-private">
+<h3 class="tsd-anchor-link" id="loginattempts"><code class="tsd-tag">Private</code> <code class="tsd-tag">Readonly</code><span>login<wbr/>Attempts</span><a href="#loginattempts" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">loginAttempts</span><span class="tsd-signature-symbol">:</span> <a href="auth_login-attempts.repository.LoginAttemptsRepository.html" class="tsd-signature-type tsd-kind-class">LoginAttemptsRepository</a></div>
+<div class="tsd-comment tsd-typography"><p>the per-email lockout (migration 016)</p>
+</div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/two-factor/two-factor.service.ts#L58">src/two-factor/two-factor.service.ts:58</a></li></ul></aside></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="methods-1">Methods<a href="#methods-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
@@ -125,7 +136,7 @@ the second step of the login, and the admin reset.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/two-factor_two-factor.service.TwoFactorStatus.html" class="tsd-signature-type tsd-kind-interface">TwoFactorStatus</a><span class="tsd-signature-symbol">&gt;</span></h4><p>whether 2FA is on and how many backup codes are left</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/two-factor/two-factor.service.ts#L64">src/two-factor/two-factor.service.ts:64</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/two-factor/two-factor.service.ts#L67">src/two-factor/two-factor.service.ts:67</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="setup"><span>setup</span><a href="#setup" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -148,7 +159,7 @@ the second step of the login, and the admin reset.</p>
 <h4 class="tsd-anchor-link" id="throws">Throws<a href="#throws" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>ConflictException when 2FA is already on</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/two-factor/two-factor.service.ts#L82">src/two-factor/two-factor.service.ts:82</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/two-factor/two-factor.service.ts#L85">src/two-factor/two-factor.service.ts:85</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="enable"><span>enable</span><a href="#enable" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -173,7 +184,7 @@ the second step of the login, and the admin reset.</p>
 <h4 class="tsd-anchor-link" id="throws-1">Throws<a href="#throws-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>ConflictException (already on) / BadRequestException (no setup, wrong code)</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/two-factor/two-factor.service.ts#L108">src/two-factor/two-factor.service.ts:108</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/two-factor/two-factor.service.ts#L111">src/two-factor/two-factor.service.ts:111</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="disable"><span>disable</span><a href="#disable" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -198,7 +209,7 @@ the second step of the login, and the admin reset.</p>
 <h4 class="tsd-anchor-link" id="throws-2">Throws<a href="#throws-2" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>ConflictException (2FA is off) / BadRequestException (wrong code)</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/two-factor/two-factor.service.ts#L139">src/two-factor/two-factor.service.ts:139</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/two-factor/two-factor.service.ts#L142">src/two-factor/two-factor.service.ts:142</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="regeneratebackupcodes"><span>regenerate<wbr/>Backup<wbr/>Codes</span><a href="#regeneratebackupcodes" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -223,7 +234,7 @@ the second step of the login, and the admin reset.</p>
 <h4 class="tsd-anchor-link" id="throws-3">Throws<a href="#throws-3" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>ConflictException (2FA is off) / BadRequestException (wrong code)</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/two-factor/two-factor.service.ts#L157">src/two-factor/two-factor.service.ts:157</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/two-factor/two-factor.service.ts#L160">src/two-factor/two-factor.service.ts:160</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="verifylogin"><span>verify<wbr/>Login</span><a href="#verifylogin" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -232,6 +243,10 @@ the second step of the login, and the admin reset.</p>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Second step of the login: checks the 2FA token from login and the code,
 then starts the session.</p>
+<p>Every code goes through the per-email lockout of the account (migration
+016): 5 wrong codes lock it like 5 wrong passwords, so a 6-digit code
+can't be brute-forced from many IP addresses. A right code forgets the
+failures (a full session is created).</p>
 </div>
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
@@ -247,9 +262,12 @@ then starts the session.</p>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-throws">
 <h4 class="tsd-anchor-link" id="throws-4">Throws<a href="#throws-4" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>UnauthorizedException when the token expired or the code is wrong</p>
+</div>
+<div class="tsd-tag-throws">
+<h4 class="tsd-anchor-link" id="throws-5">Throws<a href="#throws-5" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>DatabaseError EM429 → TOO_MANY_REQUESTS while the account's email is locked</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/two-factor/two-factor.service.ts#L174">src/two-factor/two-factor.service.ts:174</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/two-factor/two-factor.service.ts#L183">src/two-factor/two-factor.service.ts:183</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="resetforuser"><span>reset<wbr/>For<wbr/>User</span><a href="#resetforuser" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -271,10 +289,10 @@ then starts the session.</p>
 
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-throws">
-<h4 class="tsd-anchor-link" id="throws-5">Throws<a href="#throws-5" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>BadRequestException (own account) / NotFoundException / ConflictException (2FA is off)</p>
+<h4 class="tsd-anchor-link" id="throws-6">Throws<a href="#throws-6" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>BadRequestException (own account) / NotFoundException / ConflictException (2FA is off)</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/two-factor/two-factor.service.ts#L208">src/two-factor/two-factor.service.ts:208</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/two-factor/two-factor.service.ts#L220">src/two-factor/two-factor.service.ts:220</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="checkcode"><code class="tsd-tag">Private</code><span>check<wbr/>Code</span><a href="#checkcode" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-private">
@@ -291,7 +309,7 @@ then starts the session.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">&quot;app&quot;</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">&quot;backup&quot;</span> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span><span class="tsd-signature-symbol">&gt;</span></h4><p>how the user was verified, or null when the code is wrong</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/two-factor/two-factor.service.ts#L228">src/two-factor/two-factor.service.ts:228</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/two-factor/two-factor.service.ts#L240">src/two-factor/two-factor.service.ts:240</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="isvalidappcode"><code class="tsd-tag">Private</code><span>is<wbr/>Valid<wbr/>App<wbr/>Code</span><a href="#isvalidappcode" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-private">
@@ -307,10 +325,10 @@ then starts the session.</p>
 
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-throws">
-<h4 class="tsd-anchor-link" id="throws-6">Throws<a href="#throws-6" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>ConflictException when the secret can't be decrypted (TWO_FACTOR_ENCRYPTION_KEY changed)</p>
+<h4 class="tsd-anchor-link" id="throws-7">Throws<a href="#throws-7" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>ConflictException when the secret can't be decrypted (TWO_FACTOR_ENCRYPTION_KEY changed)</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/two-factor/two-factor.service.ts#L243">src/two-factor/two-factor.service.ts:243</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/two-factor/two-factor.service.ts#L255">src/two-factor/two-factor.service.ts:255</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="getuser"><code class="tsd-tag">Private</code><span>get<wbr/>User</span><a href="#getuser" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-private">
@@ -324,10 +342,10 @@ then starts the session.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/two-factor_two-factor.repository.TwoFactorUser.html" class="tsd-signature-type tsd-kind-interface">TwoFactorUser</a><span class="tsd-signature-symbol">&gt;</span></h4>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-throws">
-<h4 class="tsd-anchor-link" id="throws-7">Throws<a href="#throws-7" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>NotFoundException when the account doesn't exist</p>
+<h4 class="tsd-anchor-link" id="throws-8">Throws<a href="#throws-8" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>NotFoundException when the account doesn't exist</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/two-factor/two-factor.service.ts#L258">src/two-factor/two-factor.service.ts:258</a></li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/two-factor/two-factor.service.ts#L270">src/two-factor/two-factor.service.ts:270</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="getenableduser"><code class="tsd-tag">Private</code><span>get<wbr/>Enabled<wbr/>User</span><a href="#getenableduser" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-private">
@@ -341,10 +359,10 @@ then starts the session.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/two-factor_two-factor.repository.TwoFactorUser.html" class="tsd-signature-type tsd-kind-interface">TwoFactorUser</a><span class="tsd-signature-symbol">&gt;</span></h4>
 <div class="tsd-comment tsd-typography">
 <div class="tsd-tag-throws">
-<h4 class="tsd-anchor-link" id="throws-8">Throws<a href="#throws-8" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>NotFoundException / ConflictException when 2FA is off</p>
+<h4 class="tsd-anchor-link" id="throws-9">Throws<a href="#throws-9" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>NotFoundException / ConflictException when 2FA is off</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/63520070018fe1d34f1adaa430eee461fa6b3829/api-nest/src/two-factor/two-factor.service.ts#L267">src/two-factor/two-factor.service.ts:267</a></li></ul></aside></div></li></ul></section></section></details></div>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/92ecbd7b63700372e7f2b9bcde794bbfe84aa517/api-nest/src/two-factor/two-factor.service.ts#L279">src/two-factor/two-factor.service.ts:279</a></li></ul></aside></div></li></ul></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
@@ -363,7 +381,7 @@ then starts the session.</p>
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Constructors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Constructors</summary>
 <div><a href="#constructor"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Constructor"><use href="../assets/icons.svg#icon-512"></use></svg><span>constructor</span></a></div></details>
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Properties</summary>
-<div><a href="#encryptionkey" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>encryption<wbr/>Key</span></a><a href="#twofactorrepository" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>two<wbr/>Factor<wbr/>Repository</span></a><a href="#usersrepository" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>users<wbr/>Repository</span></a><a href="#authservice" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>auth<wbr/>Service</span></a></div></details>
+<div><a href="#encryptionkey" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>encryption<wbr/>Key</span></a><a href="#twofactorrepository" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>two<wbr/>Factor<wbr/>Repository</span></a><a href="#usersrepository" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>users<wbr/>Repository</span></a><a href="#authservice" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>auth<wbr/>Service</span></a><a href="#loginattempts" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>login<wbr/>Attempts</span></a></div></details>
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Methods</summary>
 <div><a href="#status"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>status</span></a><a href="#setup"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>setup</span></a><a href="#enable"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>enable</span></a><a href="#disable"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>disable</span></a><a href="#regeneratebackupcodes"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>regenerate<wbr/>Backup<wbr/>Codes</span></a><a href="#verifylogin"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>verify<wbr/>Login</span></a><a href="#resetforuser"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>reset<wbr/>For<wbr/>User</span></a><a href="#checkcode" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>check<wbr/>Code</span></a><a href="#isvalidappcode" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>is<wbr/>Valid<wbr/>App<wbr/>Code</span></a><a href="#getuser" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>User</span></a><a href="#getenableduser" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>get<wbr/>Enabled<wbr/>User</span></a></div></details></div></details></div>
 <div class="site-menu">

@@ -24,14 +24,14 @@ flowchart TD
   Categories --> Perm
   Events --> Categories & Venues & Users & Perm & Realtime
   Registrations --> Events
-  Face --> Events & Registrations
+  Face --> Events & Registrations & Auth & Users
   Notifications --> Realtime
   Realtime[Realtime: PgListenerService]
 ```
 
 | Module | Main operations |
 |---|---|
-| auth | `register`, `login`, `verifyTwoFactorLogin`, `me`; global `AuthGuard` |
+| auth | `register`, `login`, `verifyTwoFactorLogin`, `me`; global `AuthGuard`; `LoginAttemptsRepository` (per-email lockout, migration 016) + hourly cleanup |
 | permissions | `permissions`; global `PermissionsGuard` (`@RequirePermissions`) |
 | roles, users | RBAC administration (`roles`, `createRole`…, `users`, `updateUserRoles`…) |
 | two-factor, profile | 2FA setup / disable / backup codes; `updateMyProfile`, `changeMyPassword` |
@@ -39,7 +39,7 @@ flowchart TD
 | events | public `events` / `event`, organizer `myEvents`, create / update / publish / cancel / delete; `EventSeatsListener` + subscription `eventSeatsChanged`; scheduler `complete_past_events()` |
 | registrations | `registerForEvent`, `cancelRegistration`, `myRegistrations`, `eventAttendees`, `checkInTicket` |
 | notifications | `myNotifications`, mark read; `NotificationsListener` + subscription `notificationAdded`; scheduler `send_event_reminders()` |
-| face-recognition | `enrollMyFace`, `myFaceProfile`, `deleteMyFace`, `checkInByFace`; `FaceServiceClient` |
+| face-recognition | `enrollMyFace`, `myFaceProfile`, `deleteMyFace`, `checkInByFace`; `FaceServiceClient`; sign in with face: `faceLoginChallenge`, `loginWithFace`, `setFaceLogin` (`FaceLoginService`) |
 | dashboard | `adminDashboard` (`dashboard:read`) |
 | realtime | `PgListenerService`: the one PostgreSQL connection that LISTENs |
 | seed | `npm run seed` (not part of the server) |
@@ -119,6 +119,27 @@ sequenceDiagram
   DB->>DB: check_in_ticket: same rules as a scanned code (+ CHECKED_IN notification)
   DB-->>API: registration_id, distance (or EM404 / EM409)
   API-->>App: "<Name> checked in", similarity = (1 - distance) × 100
+```
+
+### Sign in with face
+
+```mermaid
+sequenceDiagram
+  participant App as React (FaceLoginForm)
+  participant API as NestJS (FaceLoginService)
+  participant FS as Face service
+  participant DB as PostgreSQL
+  App->>API: faceLoginChallenge
+  API-->>App: signed token {purpose face-challenge, jti, direction LEFT/RIGHT}, 2 min
+  App->>App: photo 1 (look straight), "turn LEFT/RIGHT" + 3 s countdown, photo 2
+  App->>API: loginWithFace(email, challengeToken, frontImage, turnedImage)
+  API->>FS: both photos (single_face) → embeddings + head yaw (landmarks)
+  API->>DB: login_attempt_begin(email) (EM429 when locked)
+  API->>DB: face_login_challenge_use(jti) (once)
+  API->>API: liveness: |yaw 1| ≤ 0.15, yaw 2 ≥ 0.25 in the asked direction
+  API->>DB: verify_face_login(email, photo 1, 0.30) and (email, photo 2, 0.40): same user
+  API->>API: completeFirstFactor (shared with login): 2FA step, or session + login_attempt_succeeded
+  API-->>App: AuthPayload, or "Face sign-in failed. Try again or use your password."
 ```
 
 Enrollment (`enrollMyFace`) uses the same service with `single_face = true` (a photo with two clear faces is refused) and stores only the embedding, with the consent date. The face service has no database and keeps nothing; it is optional: when it is down only the face operations answer `SERVICE_UNAVAILABLE`, and the door page falls back to QR codes and ticket codes.

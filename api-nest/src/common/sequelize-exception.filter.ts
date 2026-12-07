@@ -44,11 +44,14 @@ const RAISED_BY_TRIGGER = 'P0001';
 /**
  * Our own SQLSTATE codes (migration 010), raised with
  * `RAISE EXCEPTION USING ERRCODE = 'EM409'`, when a rule needs another answer than 400:
- * "Event not found" is a 404, "This event is sold out" is a 409.
+ * "Event not found" is a 404, "This event is sold out" is a 409, and the sign-in
+ * lockout (EM429, migration 016) a 429 → TOO_MANY_REQUESTS.
  */
 const RAISED_WITH_STATUS: Record<string, number> = {
   EM404: HttpStatus.NOT_FOUND,
   EM409: HttpStatus.CONFLICT,
+  // the per-email sign-in lockout (migration 016): "Too many failed sign-in attempts..."
+  EM429: HttpStatus.TOO_MANY_REQUESTS,
 };
 
 /**

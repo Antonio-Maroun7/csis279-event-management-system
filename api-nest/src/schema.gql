@@ -509,6 +509,43 @@ type FaceCheckInResult {
 }
 
 """
+A liveness challenge: take a photo looking at the camera, then one with the head turned to `direction`; send both with `challengeToken` to loginWithFace
+"""
+type FaceLoginChallenge {
+  """Send it back to loginWithFace (valid 2 minutes, one use)"""
+  challengeToken: String!
+
+  """
+  LEFT or RIGHT: the direction the user turns their head to (their own left / right)
+  """
+  direction: String!
+
+  """Seconds before the challenge expires"""
+  expiresInSeconds: Int!
+}
+
+"""
+Sign in with face: the email of the account and two photos (looking at the camera, then the head turned as the challenge asked)
+"""
+input FaceLoginInput {
+  """The token returned by faceLoginChallenge (valid 2 minutes, one use)"""
+  challengeToken: String!
+
+  """Email address of the account (case ignored)"""
+  email: String!
+
+  """
+  Photo 1, looking straight at the camera: JPEG / PNG / WebP as base64 or a data URL, at most 6,000,000 characters
+  """
+  frontImage: String!
+
+  """
+  Photo 2, the head turned in the direction of the challenge (same format and limit)
+  """
+  turnedImage: String!
+}
+
+"""
 Face check-in of the logged-in user. Only an embedding (512 numbers) is stored, never the photo
 """
 type FaceProfile {
@@ -517,6 +554,14 @@ type FaceProfile {
 
   """When face check-in was first turned on"""
   createdAt: DateTime!
+
+  """
+  "Sign in with face" is on (turned on with the password; turned off again when the face is replaced)
+  """
+  faceLoginEnabled: Boolean!
+
+  """When "sign in with face" was turned on; null when it is off"""
+  faceLoginEnabledAt: DateTime
 
   """The model that computed the embedding (inceptionresnetv1-vggface2)"""
   model: String!
@@ -669,8 +714,18 @@ type Mutation {
   """
   enrollMyFace(input: EnrollFaceInput!): FaceProfile!
 
+  """
+  Start a face sign-in: returns a one-use challenge (turn the head LEFT or RIGHT), valid 2 minutes
+  """
+  faceLoginChallenge: FaceLoginChallenge!
+
   """Log in with email and password"""
   login(input: LoginInput!): AuthPayload!
+
+  """
+  Sign in with face (must be turned on in Security). Same answer as login; every failure says "Face sign-in failed. Try again or use your password."
+  """
+  loginWithFace(input: FaceLoginInput!): AuthPayload!
 
   """
   Mark every notification of the logged-in user as read; returns how many changed
@@ -698,6 +753,11 @@ type Mutation {
 
   """Admin: turn off another user's 2FA"""
   resetUserTwoFactor(id: Int!): User!
+
+  """
+  Turn "sign in with face" on (needs the current password and an enrolled face) or off
+  """
+  setFaceLogin(input: SetFaceLoginInput!): FaceProfile!
 
   """Step 1: get a QR code for the authenticator app"""
   setupTwoFactor: TwoFactorSetup!
@@ -1128,6 +1188,17 @@ type SessionUser {
 
   """When it was last changed"""
   updatedAt: DateTime!
+}
+
+"""
+Turn "sign in with face" on (needs the current password) or off (no password needed)
+"""
+input SetFaceLoginInput {
+  """true: on, false: off"""
+  enabled: Boolean!
+
+  """The current password: required to turn it on"""
+  password: String
 }
 
 """Events in one status"""

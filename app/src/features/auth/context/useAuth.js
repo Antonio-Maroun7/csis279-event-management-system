@@ -5,12 +5,14 @@ import {
   cancelTwoFactor,
   changePassword,
   login,
+  loginWithFace,
   logout,
   refreshUser,
   register,
   selectAuthLoading,
   selectPendingTwoFactor,
   selectUser,
+  startFaceLogin,
   updateUser,
   verifyTwoFactor,
 } from "../store/authSlice";
@@ -22,10 +24,13 @@ import {
  *
  *   const { user, can, login, logout } = useAuth();
  *   await login(email, password, remember);
+ *   const { direction, challengeToken } = await startFaceLogin();
+ *   await loginWithFace({ email, challengeToken, frontImage, turnedImage }, remember);
  *   can("events:create") && <Button>Create event</Button>
  *
- * @returns {{ user, loading, pendingTwoFactor, can, login, verifyTwoFactor,
- *   cancelTwoFactor, register, logout, updateUser, refreshUser, changePassword }}
+ * @returns {{ user, loading, pendingTwoFactor, can, login, startFaceLogin,
+ *   loginWithFace, verifyTwoFactor, cancelTwoFactor, register, logout,
+ *   updateUser, refreshUser, changePassword }}
  */
 const useAuth = () => {
   const dispatch = useDispatch();
@@ -39,6 +44,8 @@ const useAuth = () => {
       bindActionCreators(
         {
           login,
+          startFaceLogin,
+          loginWithFace,
           verifyTwoFactor,
           cancelTwoFactor,
           changePassword,
