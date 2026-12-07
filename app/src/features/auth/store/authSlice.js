@@ -1,0 +1,202 @@
+import { createSelector, createSlice } from "@reduxjs/toolkit";
+import { getToken, setToken } from "../../../shared/api/tokenStorage";
+import { getMainRole } from "../../../shared/config/roles";
+import * as authService from "../services/authServices";
+
+/**
+ * The session: who is logged in, whether the saved token is still being
+ * checked, and the half-finished login of a 2FA account.
+ *
+ * state.auth = {
+ *   user: { id, firstName, lastName, email, twoFactorEnabled, createdAt,
+ *           roles: [{ id, name }], permissions: ["events:create", ...] } | null,
+ *   loading: true while the saved token is checked after a page refresh,
+ *   pendingTwoFactor: { twoFactorToken, remember } | null
+ * }
+ */
+const authSlice = createSlice({
+  name: "auth",
+  // a function: the token is read when the store is created, not when this file loads
+  initialState: () => ({
+    user: null,
+    // only wait for the API when there is a saved token to check
+    loading: Boolean(getToken()),
+    pendingTwoFactor: null,
+  }),
+  reducers: {
+    sessionStarted: (state, action) => {
+      state.user = action.payload;
+      state.loading = false;
+      state.pendingTwoFactor = null;
+    },
+    sessionEnded: {
+      reducer: (state) => {
+        state.user = null;
+        state.loading = false;
+        state.pendingTwoFactor = null;
+      },
+      // why it ended, for the toast: "logout" | "expired" | "unreachable"
+      prepare: (reason = "logout") => ({ payload: reason }),
+    },
+    // after the profile or the 2FA status changed: every page shows the new data
+    userUpdated: (state, action) => {
+      if (state.user) {
+        Object.assign(state.user, action.payload);
+      }
+    },
+    twoFactorRequired: (state, action) => {
+      state.pendingTwoFactor = action.payload;
+    },
+    twoFactorCancelled: (state) => {
+      state.pendingTwoFactor = null;
+    },
+  },
+});
+
+export const {
+  sessionStarted,
+  sessionEnded,
+  userUpdated,
+  twoFactorRequired,
+  twoFactorCancelled,
+} = authSlice.actions;
+
+// ── Selectors ────────────────────────────────────────────────
+
+const selectSessionUser = (state) => state.auth.user;
+
+/**
+ * The logged-in user, plus `role`: the main role ("admin", "organizer" or
+ * "attendee") that decides the layout and the home page.
+ * createSelector keeps the same object while state.auth.user doesn't change,
+ * so components don't re-render for nothing.
+ */
+export const selectUser = createSelector([selectSessionUser], (user) =>
+  user ? { ...user, role: getMainRole(user.roles) } : null,
+);
+export const selectAuthLoading = (state) => state.auth.loading;
+export const selectPendingTwoFactor = (state) => state.auth.pendingTwoFactor;
+
+// ── Thunks: functions that receive dispatch, so they can do async work first ──
+
+/**
+ * Step 1 of the login.
+ * @param {string} email
+ * @param {string} password
+ * @param {boolean} [remember] keep the session after the browser is closed
+ * @returns {Function} a thunk; dispatching it resolves to { requiresTwoFactor }
+ *   (true: go to the 2FA page)
+ */
+export const login =
+  (email, password, remember = true) =>
+  async (dispatch) => {
+    const result = await authService.login(email, password);
+
+    if (result.requiresTwoFactor) {
+      dispatch(
+        twoFactorRequired({ twoFactorToken: result.twoFactorToken, remember }),
+      );
+      return { requiresTwoFactor: true };
+    }
+
+    setToken(result.token, remember);
+    dispatch(sessionStarted(result.user));
+    return { requiresTwoFactor: false };
+  };
+
+/**
+ * Step 2 of the login (2FA accounts only): checks the 6-digit or backup code.
+ * @param {string} code
+ * @returns {Function} a thunk; dispatching it resolves to
+ *   { usedBackupCode, backupCodesLeft }
+ * @throws {Error} when the login was not started (page refreshed) or the code is wrong
+ */
+export const verifyTwoFactor = (code) => async (dispatch, getState) => {
+  const pending = selectPendingTwoFactor(getState());
+  if (!pending) {
+    throw new Error("Your sign-in session expired. Please sign in again.");
+  }
+
+  const result = await authService.verifyTwoFactorLogin(
+    pending.twoFactorToken,
+    code,
+  );
+  setToken(result.token, pending.remember);
+  dispatch(sessionStarted(result.user));
+  return {
+    usedBackupCode: result.usedBackupCode,
+    backupCodesLeft: result.backupCodesLeft,
+  };
+};
+
+/**
+ * "Back to sign in" on the 2FA page.
+ * @returns the action that forgets the half-finished login
+ */
+export const cancelTwoFactor = () => twoFactorCancelled();
+
+/**
+ * Creates an account (attendee by default); the API logs the new user in.
+ * @param {{ firstName: string, lastName: string, email: string, password: string }} data
+ * @returns {Function} a thunk; dispatching it resolves to the new user
+ */
+export const register = (data) => async (dispatch) => {
+  const result = await authService.register(data);
+  setToken(result.token);
+  dispatch(sessionStarted(result.user));
+  return result.user;
+};
+
+/**
+ * Forgets the token and the user; every slice resets on sessionEnded.
+ * @returns {Function} a thunk
+ */
+export const logout = () => (dispatch) => {
+  setToken(null);
+  dispatch(sessionEnded("logout"));
+};
+
+/**
+ * @param {Object} changes the new values, e.g. { firstName: "Toni" }
+ * @returns the action that updates the session user
+ */
+export const updateUser = (changes) => userUpdated(changes);
+
+/**
+ * Reloads the user's profile, roles and permissions (e.g. after an admin changed them).
+ * @returns {Function} a thunk
+ */
+export const refreshUser = () => async (dispatch) => {
+  const token = getToken();
+  const user = await authService.getCurrentUser();
+
+  // the user may have logged out (or someone else logged in) while we waited
+  if (getToken() === token) {
+    dispatch(sessionStarted(user));
+  }
+};
+
+/**
+ * Restores the session after a page refresh (called once in main.jsx).
+ * A refused token is removed by graphqlFetch, which also fires
+ * SESSION_EXPIRED_EVENT; when the server can't be reached, the token is kept
+ * so the next refresh tries again.
+ * @returns {Function} a thunk
+ */
+export const restoreSession = () => async (dispatch) => {
+  const token = getToken();
+  if (!token) {
+    return;
+  }
+
+  try {
+    await dispatch(refreshUser());
+  } catch {
+    // still the same token: the server is down or answered something unexpected
+    if (getToken() === token) {
+      dispatch(sessionEnded("unreachable"));
+    }
+  }
+};
+
+export default authSlice.reducer;

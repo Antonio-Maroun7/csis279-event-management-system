@@ -1,18 +1,62 @@
-import { useContext } from "react";
-import AuthContext from "./AuthContext";
+import { useCallback, useMemo } from "react";
+import { bindActionCreators } from "@reduxjs/toolkit";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  cancelTwoFactor,
+  login,
+  logout,
+  refreshUser,
+  register,
+  selectAuthLoading,
+  selectPendingTwoFactor,
+  selectUser,
+  updateUser,
+  verifyTwoFactor,
+} from "../store/authSlice";
 
 /**
- * Gives any component access to the logged-in user and the auth actions.
- * const { user, login, logout } = useAuth();
+ * Gives any component the logged-in user and the auth actions, read from
+ * the Redux store (state.auth). Same names as the old AuthProvider, so the
+ * pages did not have to change:
+ *
+ *   const { user, can, login, logout } = useAuth();
+ *   await login(email, password, remember);
+ *   can("events:create") && <Button>Create event</Button>
+ *
+ * @returns {{ user, loading, pendingTwoFactor, can, login, verifyTwoFactor,
+ *   cancelTwoFactor, register, logout, updateUser, refreshUser }}
  */
 const useAuth = () => {
-  const auth = useContext(AuthContext);
+  const dispatch = useDispatch();
+  const user = useSelector(selectUser);
+  const loading = useSelector(selectAuthLoading);
+  const pendingTwoFactor = useSelector(selectPendingTwoFactor);
 
-  if (!auth) {
-    throw new Error("useAuth must be used inside <AuthProvider>");
-  }
+  // wraps each one in dispatch, so components can keep calling login(email, password)
+  const actions = useMemo(
+    () =>
+      bindActionCreators(
+        {
+          login,
+          verifyTwoFactor,
+          cancelTwoFactor,
+          register,
+          logout,
+          updateUser,
+          refreshUser,
+        },
+        dispatch,
+      ),
+    [dispatch],
+  );
 
-  return auth;
+  // only hides what the user can't do; the API checks every request itself
+  const can = useCallback(
+    (permission) => Boolean(user?.permissions?.includes(permission)),
+    [user],
+  );
+
+  return { user, loading, pendingTwoFactor, can, ...actions };
 };
 
 export default useAuth;
