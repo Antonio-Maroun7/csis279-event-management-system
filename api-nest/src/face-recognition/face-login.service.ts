@@ -1,9 +1,11 @@
 import {
   BadRequestException,
   Injectable,
+  Logger,
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { randomInt, randomUUID } from 'node:crypto';
 import { AuthPayload, AuthService } from '../auth/auth.service.js';
@@ -21,17 +23,43 @@ import { FaceServiceClient } from './face-service.client.js';
 export const FACE_LOGIN_FAILED =
   'Face sign-in failed. Try again or use your password.';
 
-/** Largest cosine distance for the frontal photo: stricter than the door (0.40). */
-export const FACE_LOGIN_MAX_DISTANCE = 0.3;
+/**
+ * The photos were fine and the account was never looked at, but the head turn
+ * asked by the challenge was not seen. Saying so reveals nothing about the
+ * account (the same for every email), and tells the user what to do.
+ */
+export const FACE_LOGIN_TURN_NOT_SEEN =
+  'We could not see your head turn. Look straight at the camera for photo 1, then turn your head clearly to the side shown for photo 2.';
+
+/** The challenge was too old or already used (e.g. the page stayed open): start again. */
+export const FACE_LOGIN_CHALLENGE_EXPIRED =
+  'The face sign-in took too long. Please start again.';
+
+/**
+ * Largest cosine distance for the frontal photo. Webcam photos taken on
+ * another day, in another light, of the same person are often 0.25–0.35 from
+ * the enrolled one with FaceNet, so 0.30 refused real users; 0.35 is still
+ * stricter than the door check-in (0.40).
+ */
+export const FACE_LOGIN_MAX_DISTANCE = 0.35;
 
 /** The turned photo is naturally farther from the enrolled (frontal) face. */
-export const FACE_LOGIN_TURNED_MAX_DISTANCE = 0.4;
+export const FACE_LOGIN_TURNED_MAX_DISTANCE = 0.45;
 
-/** |yaw| at most this: the first photo is "looking at the camera". */
-export const FRONTAL_MAX_YAW = 0.15;
+/**
+ * |yaw| at most this for photo 1 ("looking at the camera"). A laptop camera
+ * above the screen sees a face that looks at the screen a little from the side:
+ * 0.15 was too strict.
+ */
+export const FRONTAL_MAX_YAW = 0.25;
 
-/** yaw at least this, in the asked direction: the head really turned. */
-export const TURNED_MIN_YAW = 0.25;
+/**
+ * The head must turn by at least this much between photo 1 and photo 2, in
+ * the asked direction. Measured as a CHANGE of yaw (not an absolute value), so
+ * it works even when photo 1 is a little off-centre; a "slight" turn of about
+ * 15° already gives ~0.15–0.2.
+ */
+export const MIN_YAW_CHANGE = 0.12;
 
 /** How long a liveness challenge is valid. */
 export const CHALLENGE_TTL_SECONDS = 120;
@@ -72,6 +100,10 @@ export interface FaceLoginChallenge {
  */
 @Injectable()
 export class FaceLoginService {
+  private readonly logger = new Logger(FaceLoginService.name);
+  /** FACE_LOGIN_DEBUG=true in api-nest/.env: log the measured yaw and distances of each refusal. */
+  private readonly debug: boolean;
+
   /**
    * Creates the FaceLoginService; Nest provides the dependencies.
    * @param faceServiceClient the FaceServiceClient (injected by Nest)
@@ -80,6 +112,7 @@ export class FaceLoginService {
    * @param authService the AuthService: session or 2FA step, like the password login
    * @param usersRepository the UsersRepository (injected by Nest)
    * @param jwtService signs and checks the challenge tokens (same key as the sessions)
+   * @param config reads FACE_LOGIN_DEBUG
    */
   constructor(
     private readonly faceServiceClient: FaceServiceClient,
@@ -88,7 +121,10 @@ export class FaceLoginService {
     private readonly authService: AuthService,
     private readonly usersRepository: UsersRepository,
     private readonly jwtService: JwtService,
-  ) {}
+    config: ConfigService,
+  ) {
+    this.debug = config.get<string>('FACE_LOGIN_DEBUG') === 'true';
+  }
 
   /**
    * A new liveness challenge: turn the head LEFT or RIGHT (random).
@@ -136,10 +172,19 @@ export class FaceLoginService {
 
     await this.loginAttempts.begin(input.email);
 
+    // the challenge and the head turn don't depend on the account: their
+    // messages may be precise (the attempt was still counted by begin)
     const challenge = await this.useChallenge(input.challengeToken);
-    if (!challenge) throw new UnauthorizedException(FACE_LOGIN_FAILED);
+    if (!challenge) {
+      this.logger.warn('Face sign-in refused: challenge expired or reused');
+      throw new UnauthorizedException(FACE_LOGIN_CHALLENGE_EXPIRED);
+    }
     if (!isLive(front.yaw, turned.yaw, challenge.direction)) {
-      throw new UnauthorizedException(FACE_LOGIN_FAILED);
+      this.logger.warn(
+        `Face sign-in refused: head turn not seen (asked ${challenge.direction}, ` +
+          `yaw photo 1 ${formatYaw(front.yaw)}, photo 2 ${formatYaw(turned.yaw)})`,
+      );
+      throw new UnauthorizedException(FACE_LOGIN_TURN_NOT_SEEN);
     }
 
     const [frontUser, turnedUser] = await Promise.all([
@@ -156,6 +201,7 @@ export class FaceLoginService {
     ]);
     // both photos must be the face of that same account
     if (frontUser === null || frontUser !== turnedUser) {
+      await this.logNoMatch(input.email, front.embedding, turned.embedding);
       throw new UnauthorizedException(FACE_LOGIN_FAILED);
     }
 
@@ -216,6 +262,41 @@ export class FaceLoginService {
   }
 
   /**
+   * Server-side log of an account-related refusal. The client only ever gets
+   * the generic message; with FACE_LOGIN_DEBUG=true the log also shows the
+   * distances to the enrolled face (never the email: only whether a face
+   * profile with face sign-in on was found), to tune the thresholds.
+   * @param email the typed email
+   * @param frontEmbedding the embedding of photo 1
+   * @param turnedEmbedding the embedding of photo 2
+   * @returns when the log is written
+   */
+  private async logNoMatch(
+    email: string,
+    frontEmbedding: number[],
+    turnedEmbedding: number[],
+  ): Promise<void> {
+    if (!this.debug) {
+      this.logger.warn('Face sign-in refused: no match for this account');
+      return;
+    }
+    const [front, turned] = await Promise.all([
+      this.faceProfilesRepository.faceLoginDistance(email, frontEmbedding),
+      this.faceProfilesRepository.faceLoginDistance(email, turnedEmbedding),
+    ]);
+    if (front === null) {
+      this.logger.warn(
+        'Face sign-in refused: no enrolled face with "Sign in with face" turned on for this email',
+      );
+      return;
+    }
+    this.logger.warn(
+      `Face sign-in refused: distance photo 1 ${front.toFixed(3)} (max ${FACE_LOGIN_MAX_DISTANCE}), ` +
+        `photo 2 ${turned?.toFixed(3)} (max ${FACE_LOGIN_TURNED_MAX_DISTANCE})`,
+    );
+  }
+
+  /**
    * Checks a challenge token and marks it used (one use only).
    * @param token the challengeToken of faceLoginChallenge
    * @returns its payload, or null when it is invalid, expired, not a challenge, or already used
@@ -246,9 +327,10 @@ export class FaceLoginService {
 }
 
 /**
- * The liveness rules of the challenge: photo 1 roughly frontal, photo 2
- * turned in the asked direction. The yaw is > 0 when the person turned to
- * THEIR left (see face-service estimate_yaw).
+ * The liveness rules of the challenge: photo 1 roughly frontal, and the head
+ * turned by at least MIN_YAW_CHANGE between photo 1 and photo 2, in the asked
+ * direction. The yaw is > 0 when the person turned to THEIR left (see
+ * face-service estimate_yaw), so LEFT means the yaw grows, RIGHT that it drops.
  * @param frontYaw the yaw of photo 1
  * @param turnedYaw the yaw of photo 2
  * @param direction the direction asked by the challenge
@@ -261,7 +343,15 @@ export const isLive = (
 ): boolean => {
   if (frontYaw === null || turnedYaw === null) return false;
   if (Math.abs(frontYaw) > FRONTAL_MAX_YAW) return false;
+  const change = turnedYaw - frontYaw;
   return direction === 'LEFT'
-    ? turnedYaw >= TURNED_MIN_YAW
-    : turnedYaw <= -TURNED_MIN_YAW;
+    ? change >= MIN_YAW_CHANGE
+    : change <= -MIN_YAW_CHANGE;
 };
+
+/**
+ * @param yaw a yaw from the face service, or null
+ * @returns it with 2 decimals, for the logs
+ */
+const formatYaw = (yaw: number | null): string =>
+  yaw === null ? 'none' : yaw.toFixed(2);

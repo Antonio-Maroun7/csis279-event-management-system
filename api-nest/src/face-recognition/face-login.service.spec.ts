@@ -3,16 +3,19 @@ import {
   NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { JwtService } from '@nestjs/jwt';
 import { AuthService } from '../auth/auth.service.js';
 import { LoginAttemptsRepository } from '../auth/login-attempts.repository.js';
 import { hashPassword } from '../common/passwords.js';
 import { UsersRepository } from '../users/users.repository.js';
 import {
+  FACE_LOGIN_CHALLENGE_EXPIRED,
   FACE_LOGIN_FAILED,
   FACE_LOGIN_MAX_DISTANCE,
   FACE_LOGIN_TURNED_MAX_DISTANCE,
   FaceLoginService,
+  FACE_LOGIN_TURN_NOT_SEEN,
   isLive,
   type FaceDirection,
 } from './face-login.service.js';
@@ -28,7 +31,7 @@ const PHOTOS: Record<string, { embedding: number[]; yaw: number | null }> = {
   front: { embedding: FRONT, yaw: 0.03 },
   left: { embedding: TURNED, yaw: 0.32 },
   right: { embedding: TURNED, yaw: -0.33 },
-  slightlyTurned: { embedding: FRONT, yaw: 0.2 },
+  alreadyTurned: { embedding: FRONT, yaw: 0.35 },
   noLandmarks: { embedding: FRONT, yaw: null },
 };
 
@@ -112,6 +115,7 @@ const setup = (
     authService as unknown as AuthService,
     usersRepository as unknown as UsersRepository,
     jwt,
+    { get: () => undefined } as unknown as ConfigService,
   );
   return {
     service,
@@ -216,17 +220,19 @@ describe('FaceLoginService.login', () => {
   });
 
   /**
-   * Expects the generic failure, with the attempt counted (begin, nothing after it reset).
+   * Expects a refused face sign-in, with the attempt counted (begin, nothing after it reset).
    * @param run the login to try
    * @param context the setup used
+   * @param message the expected message: the generic one for everything about
+   *   the account; a precise one for the challenge and the head turn, which
+   *   don't depend on the account
    */
   const expectGenericFailure = async (
     run: Promise<unknown>,
     context: ReturnType<typeof setup>,
+    message: string = FACE_LOGIN_FAILED,
   ) => {
-    await expect(run).rejects.toThrow(
-      new UnauthorizedException(FACE_LOGIN_FAILED),
-    );
+    await expect(run).rejects.toThrow(new UnauthorizedException(message));
     expect(context.loginAttempts.begin).toHaveBeenCalledTimes(1);
     expect(context.loginAttempts.release).not.toHaveBeenCalled();
     expect(context.loginAttempts.succeeded).not.toHaveBeenCalled();
@@ -268,7 +274,7 @@ describe('FaceLoginService.login', () => {
     );
   });
 
-  it('liveness: turned the wrong way → generic failure', async () => {
+  it('liveness: turned the wrong way → "head turn not seen"', async () => {
     const context = setup();
     await expectGenericFailure(
       context.service.login({
@@ -278,13 +284,14 @@ describe('FaceLoginService.login', () => {
         turnedImage: 'left',
       }),
       context,
+      FACE_LOGIN_TURN_NOT_SEEN,
     );
     expect(
       context.faceProfilesRepository.verifyFaceLogin,
     ).not.toHaveBeenCalled();
   });
 
-  it('liveness: the same frontal photo twice (a printed photo) → generic failure', async () => {
+  it('liveness: the same frontal photo twice (a printed photo) → "head turn not seen"', async () => {
     const context = setup();
     await expectGenericFailure(
       context.service.login({
@@ -294,19 +301,21 @@ describe('FaceLoginService.login', () => {
         turnedImage: 'front',
       }),
       context,
+      FACE_LOGIN_TURN_NOT_SEEN,
     );
   });
 
-  it('liveness: photo 1 already turned (not frontal) → generic failure', async () => {
+  it('liveness: photo 1 already turned (not frontal) → "head turn not seen"', async () => {
     const context = setup();
     await expectGenericFailure(
       context.service.login({
         email: 'a@x.com',
         challengeToken: await challengeFor('LEFT'),
-        frontImage: 'slightlyTurned',
+        frontImage: 'alreadyTurned',
         turnedImage: 'left',
       }),
       context,
+      FACE_LOGIN_TURN_NOT_SEEN,
     );
   });
 
@@ -326,7 +335,7 @@ describe('FaceLoginService.login', () => {
     ).not.toHaveBeenCalled();
   });
 
-  it('an expired challenge → generic failure', async () => {
+  it('an expired challenge → "took too long"', async () => {
     const context = setup();
     const expired = await jwt.signAsync({
       purpose: 'face-challenge',
@@ -342,11 +351,12 @@ describe('FaceLoginService.login', () => {
         turnedImage: 'left',
       }),
       context,
+      FACE_LOGIN_CHALLENGE_EXPIRED,
     );
     expect(context.faceProfilesRepository.useChallenge).not.toHaveBeenCalled();
   });
 
-  it('a reused challenge (jti already used) → generic failure', async () => {
+  it('a reused challenge (jti already used) → "took too long"', async () => {
     const context = setup({ firstUse: false });
     await expectGenericFailure(
       context.service.login({
@@ -356,10 +366,11 @@ describe('FaceLoginService.login', () => {
         turnedImage: 'left',
       }),
       context,
+      FACE_LOGIN_CHALLENGE_EXPIRED,
     );
   });
 
-  it('a token that is not a challenge (e.g. a 2FA token) or is forged → generic failure', async () => {
+  it('a token that is not a challenge (e.g. a 2FA token) or is forged → "took too long"', async () => {
     for (const token of [
       await jwt.signAsync({ sub: 4, purpose: '2fa' }),
       await new JwtService({ secret: 'other' }).signAsync({
@@ -378,6 +389,7 @@ describe('FaceLoginService.login', () => {
           turnedImage: 'left',
         }),
         context,
+        FACE_LOGIN_CHALLENGE_EXPIRED,
       );
     }
   });
@@ -405,10 +417,16 @@ describe('isLive (the challenge rules)', () => {
   it.each([
     [0.03, 0.32, 'LEFT', true],
     [-0.1, -0.3, 'RIGHT', true],
+    // a "slight" turn from a slightly off-centre photo 1 is enough (change ≥ 0.12)
+    [0.12, 0.26, 'LEFT', true],
+    [-0.05, -0.18, 'RIGHT', true],
     [0.03, -0.32, 'LEFT', false],
     [0.03, 0.32, 'RIGHT', false],
-    [0.2, 0.4, 'LEFT', false],
+    // photo 1 not frontal
+    [0.3, 0.5, 'LEFT', false],
+    // the head barely moved (a printed photo held still)
     [0.03, 0.1, 'LEFT', false],
+    [0.05, 0.05, 'LEFT', false],
     [null, 0.4, 'LEFT', false],
     [0.0, null, 'RIGHT', false],
   ] as const)(

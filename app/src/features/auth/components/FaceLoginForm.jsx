@@ -20,7 +20,7 @@ const DIRECTIONS = {
 /**
  * "Sign in with face" on the login page:
  * email → Start camera → "Look straight at the camera" + Take photo →
- * "Now turn your head slightly to the LEFT / RIGHT" with a countdown (photo 2
+ * "Now turn your head to your LEFT / RIGHT and hold it" with a countdown (photo 2
  * is taken by itself) → onSubmit. The turn is the liveness challenge: a
  * printed photo can't do it. The camera stops as soon as photo 2 is taken
  * and when the form is left.
@@ -205,7 +205,7 @@ const FaceLoginForm = ({
           <p className="face-login-step" aria-live="assertive">
             {step === "front"
               ? "Look straight at the camera, then press Take photo."
-              : `Now turn your head slightly to the ${direction.text} ${direction.arrow}`}
+              : `Now turn your head to your ${direction.text} ${direction.arrow} and hold it`}
           </p>
           <CameraView {...camera} label="Camera: put your face in the oval">
             {step === "turn" && (

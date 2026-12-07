@@ -136,8 +136,8 @@ sequenceDiagram
   API->>FS: both photos (single_face) → embeddings + head yaw (landmarks)
   API->>DB: login_attempt_begin(email) (EM429 when locked)
   API->>DB: face_login_challenge_use(jti) (once)
-  API->>API: liveness: |yaw 1| ≤ 0.15, yaw 2 ≥ 0.25 in the asked direction
-  API->>DB: verify_face_login(email, photo 1, 0.30) and (email, photo 2, 0.40): same user
+  API->>API: liveness: |yaw 1| ≤ 0.25, yaw changes by ≥ 0.12 in the asked direction
+  API->>DB: verify_face_login(email, photo 1, 0.35) and (email, photo 2, 0.45): same user
   API->>API: completeFirstFactor (shared with login): 2FA step, or session + login_attempt_succeeded
   API-->>App: AuthPayload, or "Face sign-in failed. Try again or use your password."
 ```

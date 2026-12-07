@@ -15,6 +15,11 @@ const PASSWORD = 'Right12345';
 const LOCKED =
   /^Too many failed sign-in attempts\. Please try again in \d+ minutes?\.$/;
 const FACE_FAILED = 'Face sign-in failed. Try again or use your password.';
+/** The challenge and the head turn don't depend on the account: precise messages. */
+const FACE_TURN_NOT_SEEN =
+  'We could not see your head turn. Look straight at the camera for photo 1, then turn your head clearly to the side shown for photo 2.';
+const FACE_CHALLENGE_EXPIRED =
+  'The face sign-in took too long. Please start again.';
 
 /**
  * A unit vector of 512 numbers, mostly along `axis`, tilted by `tilt` radians
@@ -487,7 +492,7 @@ describe('sign in with face (migration 016, stand-in face service)', () => {
     });
     expect(reused.error).toEqual({
       code: 'UNAUTHENTICATED',
-      message: FACE_FAILED,
+      message: FACE_CHALLENGE_EXPIRED,
     });
   });
 
@@ -500,17 +505,32 @@ describe('sign in with face (migration 016, stand-in face service)', () => {
       await faceLogin(b.email, b.front, b.turned),
       await faceLogin(freshEmail('ghost'), a.front, a.turned),
       await faceLogin(a.email, b.front, b.turned),
+    ];
+    for (const { res } of failures) {
+      expect(res.error).toEqual({
+        code: 'UNAUTHENTICATED',
+        message: FACE_FAILED,
+      });
+    }
+  });
+
+  it('a head turn that was not seen says so (it never depends on the account)', async () => {
+    const a = await person(72);
+    await enable(a.token);
+    const notTurned = [
       // the head turned the wrong way
       await faceLogin(a.email, a.front, (d) =>
         a.turned(d === 'LEFT' ? 'RIGHT' : 'LEFT'),
       ),
       // the same frontal photo twice (a printed photo can't turn)
       await faceLogin(a.email, a.front, () => a.front),
+      // the same answer for an email that doesn't exist: nothing is revealed
+      await faceLogin(freshEmail('ghost2'), a.front, () => a.front),
     ];
-    for (const { res } of failures) {
+    for (const { res } of notTurned) {
       expect(res.error).toEqual({
         code: 'UNAUTHENTICATED',
-        message: FACE_FAILED,
+        message: FACE_TURN_NOT_SEEN,
       });
     }
   });

@@ -115,6 +115,32 @@ export class FaceProfilesRepository {
   }
 
   /**
+   * For the server logs only (FACE_LOGIN_DEBUG): the cosine distance between
+   * a photo and the enrolled face of that email's account, when face sign-in
+   * is on. Never sent to the client.
+   * @param email the email typed on the login page
+   * @param embedding the embedding of the photo
+   * @returns the distance, or null when there is no such face profile
+   */
+  async faceLoginDistance(
+    email: string,
+    embedding: number[],
+  ): Promise<number | null> {
+    const row = await this.sequelize.query<{ distance: number }>(
+      `SELECT (f.embedding <=> CAST(:embedding AS vector))::float8 AS distance
+       FROM public.users u
+       JOIN public.face_profiles f ON f.user_id = u.id
+       WHERE lower(u.email) = lower(btrim(:email)) AND f.face_login_enabled`,
+      {
+        replacements: { email, embedding: toVectorLiteral(embedding) },
+        type: QueryTypes.SELECT,
+        plain: true,
+      },
+    );
+    return row ? Number(row.distance) : null;
+  }
+
+  /**
    * 1:1 face verification for "sign in with face" (SQL verify_face_login,
    * migration 016): compares only with the enrolled face of THAT email's
    * account, only when face sign-in is on.

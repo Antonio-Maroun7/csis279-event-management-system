@@ -67,7 +67,7 @@ describe("FaceLoginForm (sign in with face)", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Take photo" }));
     expect(
-      screen.getByText("Now turn your head slightly to the LEFT ←"),
+      screen.getByText("Now turn your head to your LEFT ← and hold it"),
     ).toBeInTheDocument();
     expect(props.onSubmit).not.toHaveBeenCalled();
 
@@ -94,7 +94,7 @@ describe("FaceLoginForm (sign in with face)", () => {
     await startCamera();
     fireEvent.click(screen.getByRole("button", { name: "Take photo" }));
     expect(
-      screen.getByText("Now turn your head slightly to the RIGHT →"),
+      screen.getByText("Now turn your head to your RIGHT → and hold it"),
     ).toBeInTheDocument();
   });
 

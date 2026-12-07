@@ -241,7 +241,7 @@ Rules that must answer something else than `BAD_REQUEST` raise their own codes, 
 
 Measured with the facenet-pytorch test photos: the same person (two photos) 0.03–0.06; different people 0.45–0.99.
 
-**Sign in with face** (`verify_face_login`, 016) is a 1:1 check: only the enrolled face of the typed email, only when face sign-in is on, and a stricter **0.30** for the frontal photo (the API allows 0.40 for the turned photo, naturally farther from the frontal enrollment). There is no vector index on purpose: an exact scan of one event's attendees is fast and always finds the true closest face, where an approximate index (HNSW, IVFFlat) could miss it.
+**Sign in with face** (`verify_face_login`, 016) is a 1:1 check: only the enrolled face of the typed email, only when face sign-in is on, and a stricter **0.35** for the frontal photo, passed by the API (the API allows 0.45 for the turned photo, naturally farther from the frontal enrollment; the SQL default stays 0.30). There is no vector index on purpose: an exact scan of one event's attendees is fast and always finds the true closest face, where an approximate index (HNSW, IVFFlat) could miss it.
 
 ### Statistics (`admin_dashboard_stats()`)
 

@@ -64,7 +64,7 @@ Accounts: `admin@eventflow.com / Admin12345`, `organizer@eventflow.com / Organiz
 
 **How does the sign-in lockout resist parallel attempts and other IPs?** The key is the email (hashed), not the IP. Before checking a password, code or face, `login_attempt_begin` locks the email's row (`FOR UPDATE`) and counts the attempt; at 5 it sets `locked_until`. Parallel requests wait for the lock, so 10 at once give exactly 5 checks and 5 `TOO_MANY_REQUESTS` (an e2e test does it). A right password gives the attempt back (or resets the count when the sign-in is complete). Unknown emails are counted the same way, so the lock reveals nothing.
 
-**Is sign in with face secure?** It is opt-in, 1:1 (only the typed email's face, distance ≤ 0.30), turned on with the password, and 2FA still applies. The challenge (turn the head LEFT or RIGHT, random, one use, 2 minutes) stops a printed photo, but not a video replay or a 3D mask: real liveness needs depth or infrared cameras. It is a convenience, not a replacement for 2FA.
+**Is sign in with face secure?** It is opt-in, 1:1 (only the typed email's face, distance ≤ 0.35 for the frontal photo, stricter than the door's 0.40), turned on with the password, and 2FA still applies. The challenge (turn the head LEFT or RIGHT, random, one use, 2 minutes) stops a printed photo, but not a video replay or a 3D mask: real liveness needs depth or infrared cameras. It is a convenience, not a replacement for 2FA.
 
 **Privacy of face data?** Optional, explicit consent, only the embedding (not the photo) is stored, deletable any time, deleted with the account (`ON DELETE CASCADE`), only compared within one event, the face service stores nothing and is only reachable locally with a key.
 
