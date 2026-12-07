@@ -28,7 +28,7 @@ still applies, and every failure answers the same generic message.</li>
 </ul>
 </div></section><aside class="tsd-sources">
 <ul>
-<li>Defined in src/face-recognition/face-login.service.ts:74</li></ul></aside>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/9a9f6cb011626c2fe7cb3f48f3698140d5cafffe/api-nest/src/face-recognition/face-login.service.ts#L102">src/face-recognition/face-login.service.ts:102</a></li></ul></aside>
 <section class="tsd-panel-group tsd-index-group">
 <section class="tsd-panel tsd-index-panel">
 <details class="tsd-index-content tsd-accordion" open><summary class="tsd-accordion-summary tsd-index-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -40,7 +40,9 @@ still applies, and every failure answers the same generic message.</li>
 </div></section>
 <section class="tsd-index-section">
 <h3 class="tsd-index-heading tsd-anchor-link" id="properties">Properties<a href="#properties" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
-<div class="tsd-index-list"><a href="#faceserviceclient" class="tsd-index-link tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>face<wbr/>Service<wbr/>Client</span></a>
+<div class="tsd-index-list"><a href="#logger" class="tsd-index-link tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>logger</span></a>
+<a href="#debug" class="tsd-index-link tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>debug</span></a>
+<a href="#faceserviceclient" class="tsd-index-link tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>face<wbr/>Service<wbr/>Client</span></a>
 <a href="#faceprofilesrepository" class="tsd-index-link tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>face<wbr/>Profiles<wbr/>Repository</span></a>
 <a href="#loginattempts" class="tsd-index-link tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>login<wbr/>Attempts</span></a>
 <a href="#authservice" class="tsd-index-link tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>auth<wbr/>Service</span></a>
@@ -52,6 +54,7 @@ still applies, and every failure answers the same generic message.</li>
 <div class="tsd-index-list"><a href="#challenge" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>challenge</span></a>
 <a href="#login" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>login</span></a>
 <a href="#setfacelogin" class="tsd-index-link"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Face<wbr/>Login</span></a>
+<a href="#lognomatch" class="tsd-index-link tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>log<wbr/>No<wbr/>Match</span></a>
 <a href="#usechallenge" class="tsd-index-link tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>use<wbr/>Challenge</span></a>
 </div></section></div></details></section></section>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Constructors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
@@ -61,7 +64,7 @@ still applies, and every failure answers the same generic message.</li>
 <h3 class="tsd-anchor-link" id="constructor"><span>constructor</span><a href="#constructor" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
 <li class="">
-<div class="tsd-signature tsd-anchor-link" id="constructorfaceloginservice"><span class="tsd-signature-keyword">new</span> <span class="tsd-kind-constructor-signature">FaceLoginService</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">faceServiceClient</span><span class="tsd-signature-symbol">:</span> <a href="face-recognition_face-service.client.FaceServiceClient.html" class="tsd-signature-type tsd-kind-class">FaceServiceClient</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">faceProfilesRepository</span><span class="tsd-signature-symbol">:</span> <a href="face-recognition_face-profiles.repository.FaceProfilesRepository.html" class="tsd-signature-type tsd-kind-class">FaceProfilesRepository</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">loginAttempts</span><span class="tsd-signature-symbol">:</span> <a href="auth_login-attempts.repository.LoginAttemptsRepository.html" class="tsd-signature-type tsd-kind-class">LoginAttemptsRepository</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">authService</span><span class="tsd-signature-symbol">:</span> <a href="auth_auth.service.AuthService.html" class="tsd-signature-type tsd-kind-class">AuthService</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">usersRepository</span><span class="tsd-signature-symbol">:</span> <a href="users_users.repository.UsersRepository.html" class="tsd-signature-type tsd-kind-class">UsersRepository</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">jwtService</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">JwtService</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="" class="tsd-signature-type tsd-kind-class">FaceLoginService</a><a href="#constructorfaceloginservice" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-signature tsd-anchor-link" id="constructorfaceloginservice"><span class="tsd-signature-keyword">new</span> <span class="tsd-kind-constructor-signature">FaceLoginService</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">faceServiceClient</span><span class="tsd-signature-symbol">:</span> <a href="face-recognition_face-service.client.FaceServiceClient.html" class="tsd-signature-type tsd-kind-class">FaceServiceClient</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">faceProfilesRepository</span><span class="tsd-signature-symbol">:</span> <a href="face-recognition_face-profiles.repository.FaceProfilesRepository.html" class="tsd-signature-type tsd-kind-class">FaceProfilesRepository</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">loginAttempts</span><span class="tsd-signature-symbol">:</span> <a href="auth_login-attempts.repository.LoginAttemptsRepository.html" class="tsd-signature-type tsd-kind-class">LoginAttemptsRepository</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">authService</span><span class="tsd-signature-symbol">:</span> <a href="auth_auth.service.AuthService.html" class="tsd-signature-type tsd-kind-class">AuthService</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">usersRepository</span><span class="tsd-signature-symbol">:</span> <a href="users_users.repository.UsersRepository.html" class="tsd-signature-type tsd-kind-class">UsersRepository</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">jwtService</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">JwtService</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">config</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">ConfigService</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="" class="tsd-signature-type tsd-kind-class">FaceLoginService</a><a href="#constructorfaceloginservice" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
 <div class="tsd-comment tsd-typography"><p>Creates the FaceLoginService; Nest provides the dependencies.</p>
 </div>
@@ -85,55 +88,70 @@ still applies, and every failure answers the same generic message.</li>
 </div></li>
 <li><span><span class="tsd-kind-parameter">jwtService</span>: <span class="tsd-signature-type">JwtService</span></span>
 <div class="tsd-comment tsd-typography"><p>signs and checks the challenge tokens (same key as the sessions)</p>
+</div></li>
+<li><span><span class="tsd-kind-parameter">config</span>: <span class="tsd-signature-type">ConfigService</span></span>
+<div class="tsd-comment tsd-typography"><p>reads FACE_LOGIN_DEBUG</p>
 </div></li></ul></div>
 <h4 class="tsd-returns-title">Returns <a href="" class="tsd-signature-type tsd-kind-class">FaceLoginService</a></h4><aside class="tsd-sources">
 <ul>
-<li>Defined in src/face-recognition/face-login.service.ts:84</li></ul></aside></div></li></ul></section></section></details>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/9a9f6cb011626c2fe7cb3f48f3698140d5cafffe/api-nest/src/face-recognition/face-login.service.ts#L117">src/face-recognition/face-login.service.ts:117</a></li></ul></aside></div></li></ul></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="properties-1">Properties<a href="#properties-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
+<section class="tsd-panel tsd-member tsd-is-private">
+<h3 class="tsd-anchor-link" id="logger"><code class="tsd-tag">Private</code> <code class="tsd-tag">Readonly</code><span>logger</span><a href="#logger" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">logger</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Logger</span><span class="tsd-signature-symbol"> = ...</span></div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/9a9f6cb011626c2fe7cb3f48f3698140d5cafffe/api-nest/src/face-recognition/face-login.service.ts#L103">src/face-recognition/face-login.service.ts:103</a></li></ul></aside></section>
+<section class="tsd-panel tsd-member tsd-is-private">
+<h3 class="tsd-anchor-link" id="debug"><code class="tsd-tag">Private</code> <code class="tsd-tag">Readonly</code><span>debug</span><a href="#debug" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<div class="tsd-signature"><span class="tsd-kind-property">debug</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">boolean</span></div>
+<div class="tsd-comment tsd-typography"><p>FACE_LOGIN_DEBUG=true in api-nest/.env: log the measured yaw and distances of each refusal.</p>
+</div><aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/9a9f6cb011626c2fe7cb3f48f3698140d5cafffe/api-nest/src/face-recognition/face-login.service.ts#L105">src/face-recognition/face-login.service.ts:105</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="faceserviceclient"><code class="tsd-tag">Private</code> <code class="tsd-tag">Readonly</code><span>face<wbr/>Service<wbr/>Client</span><a href="#faceserviceclient" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">faceServiceClient</span><span class="tsd-signature-symbol">:</span> <a href="face-recognition_face-service.client.FaceServiceClient.html" class="tsd-signature-type tsd-kind-class">FaceServiceClient</a></div>
 <div class="tsd-comment tsd-typography"><p>the FaceServiceClient (injected by Nest)</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in src/face-recognition/face-login.service.ts:85</li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/9a9f6cb011626c2fe7cb3f48f3698140d5cafffe/api-nest/src/face-recognition/face-login.service.ts#L118">src/face-recognition/face-login.service.ts:118</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="faceprofilesrepository"><code class="tsd-tag">Private</code> <code class="tsd-tag">Readonly</code><span>face<wbr/>Profiles<wbr/>Repository</span><a href="#faceprofilesrepository" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">faceProfilesRepository</span><span class="tsd-signature-symbol">:</span> <a href="face-recognition_face-profiles.repository.FaceProfilesRepository.html" class="tsd-signature-type tsd-kind-class">FaceProfilesRepository</a></div>
 <div class="tsd-comment tsd-typography"><p>the FaceProfilesRepository (injected by Nest)</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in src/face-recognition/face-login.service.ts:86</li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/9a9f6cb011626c2fe7cb3f48f3698140d5cafffe/api-nest/src/face-recognition/face-login.service.ts#L119">src/face-recognition/face-login.service.ts:119</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="loginattempts"><code class="tsd-tag">Private</code> <code class="tsd-tag">Readonly</code><span>login<wbr/>Attempts</span><a href="#loginattempts" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">loginAttempts</span><span class="tsd-signature-symbol">:</span> <a href="auth_login-attempts.repository.LoginAttemptsRepository.html" class="tsd-signature-type tsd-kind-class">LoginAttemptsRepository</a></div>
 <div class="tsd-comment tsd-typography"><p>the per-email lockout (injected by Nest)</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in src/face-recognition/face-login.service.ts:87</li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/9a9f6cb011626c2fe7cb3f48f3698140d5cafffe/api-nest/src/face-recognition/face-login.service.ts#L120">src/face-recognition/face-login.service.ts:120</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="authservice"><code class="tsd-tag">Private</code> <code class="tsd-tag">Readonly</code><span>auth<wbr/>Service</span><a href="#authservice" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">authService</span><span class="tsd-signature-symbol">:</span> <a href="auth_auth.service.AuthService.html" class="tsd-signature-type tsd-kind-class">AuthService</a></div>
 <div class="tsd-comment tsd-typography"><p>the AuthService: session or 2FA step, like the password login</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in src/face-recognition/face-login.service.ts:88</li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/9a9f6cb011626c2fe7cb3f48f3698140d5cafffe/api-nest/src/face-recognition/face-login.service.ts#L121">src/face-recognition/face-login.service.ts:121</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="usersrepository"><code class="tsd-tag">Private</code> <code class="tsd-tag">Readonly</code><span>users<wbr/>Repository</span><a href="#usersrepository" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">usersRepository</span><span class="tsd-signature-symbol">:</span> <a href="users_users.repository.UsersRepository.html" class="tsd-signature-type tsd-kind-class">UsersRepository</a></div>
 <div class="tsd-comment tsd-typography"><p>the UsersRepository (injected by Nest)</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in src/face-recognition/face-login.service.ts:89</li></ul></aside></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/9a9f6cb011626c2fe7cb3f48f3698140d5cafffe/api-nest/src/face-recognition/face-login.service.ts#L122">src/face-recognition/face-login.service.ts:122</a></li></ul></aside></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="jwtservice"><code class="tsd-tag">Private</code> <code class="tsd-tag">Readonly</code><span>jwt<wbr/>Service</span><a href="#jwtservice" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <div class="tsd-signature"><span class="tsd-kind-property">jwtService</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">JwtService</span></div>
 <div class="tsd-comment tsd-typography"><p>signs and checks the challenge tokens (same key as the sessions)</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in src/face-recognition/face-login.service.ts:90</li></ul></aside></section></section></details>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/9a9f6cb011626c2fe7cb3f48f3698140d5cafffe/api-nest/src/face-recognition/face-login.service.ts#L123">src/face-recognition/face-login.service.ts:123</a></li></ul></aside></section></section></details>
 <details class="tsd-panel-group tsd-member-group tsd-accordion" open><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>
 <h2 class="tsd-anchor-link" id="methods-1">Methods<a href="#methods-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h2></summary>
 <section>
@@ -148,7 +166,7 @@ still applies, and every failure answers the same generic message.</li>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/face-recognition_face-login.service.FaceLoginChallenge.html" class="tsd-signature-type tsd-kind-interface">FaceLoginChallenge</a><span class="tsd-signature-symbol">&gt;</span></h4><p>a signed token (2 minutes, one use) and the direction</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in src/face-recognition/face-login.service.ts:97</li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/9a9f6cb011626c2fe7cb3f48f3698140d5cafffe/api-nest/src/face-recognition/face-login.service.ts#L133">src/face-recognition/face-login.service.ts:133</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="login"><span>login</span><a href="#login" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -189,7 +207,7 @@ like &quot;No face found in the photo&quot; doesn't depend on the account);</li>
 <h4 class="tsd-anchor-link" id="throws-3">Throws<a href="#throws-3" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>DatabaseError EM429 → TOO_MANY_REQUESTS while the email is locked</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in src/face-recognition/face-login.service.ts:131</li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/9a9f6cb011626c2fe7cb3f48f3698140d5cafffe/api-nest/src/face-recognition/face-login.service.ts#L167">src/face-recognition/face-login.service.ts:167</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member">
 <h3 class="tsd-anchor-link" id="setfacelogin"><span>set<wbr/>Face<wbr/>Login</span><a href="#setfacelogin" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures">
@@ -223,7 +241,34 @@ per-email lockout like a login.</p>
 <h4 class="tsd-anchor-link" id="throws-6">Throws<a href="#throws-6" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h4><p>DatabaseError EM429 → TOO_MANY_REQUESTS while the email is locked</p>
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in src/face-recognition/face-login.service.ts:181</li></ul></aside></div></li></ul></section>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/9a9f6cb011626c2fe7cb3f48f3698140d5cafffe/api-nest/src/face-recognition/face-login.service.ts#L227">src/face-recognition/face-login.service.ts:227</a></li></ul></aside></div></li></ul></section>
+<section class="tsd-panel tsd-member tsd-is-private">
+<h3 class="tsd-anchor-link" id="lognomatch"><code class="tsd-tag">Private</code><span>log<wbr/>No<wbr/>Match</span><a href="#lognomatch" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
+<ul class="tsd-signatures tsd-is-private">
+<li class="">
+<div class="tsd-signature tsd-anchor-link" id="lognomatch-1"><span class="tsd-kind-call-signature">logNoMatch</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">email</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">string</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">frontEmbedding</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">turnedEmbedding</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">[]</span><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span><a href="#lognomatch-1" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
+<div class="tsd-description">
+<div class="tsd-comment tsd-typography"><p>Server-side log of an account-related refusal. The client only ever gets
+the generic message; with FACE_LOGIN_DEBUG=true the log also shows the
+distances to the enrolled face (never the email: only whether a face
+profile with face sign-in on was found), to tune the thresholds.</p>
+</div>
+<div class="tsd-parameters">
+<h4 class="tsd-parameters-title">Parameters</h4>
+<ul class="tsd-parameter-list">
+<li><span><span class="tsd-kind-parameter">email</span>: <span class="tsd-signature-type">string</span></span>
+<div class="tsd-comment tsd-typography"><p>the typed email</p>
+</div></li>
+<li><span><span class="tsd-kind-parameter">frontEmbedding</span>: <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">[]</span></span>
+<div class="tsd-comment tsd-typography"><p>the embedding of photo 1</p>
+</div></li>
+<li><span><span class="tsd-kind-parameter">turnedEmbedding</span>: <span class="tsd-signature-type">number</span><span class="tsd-signature-symbol">[]</span></span>
+<div class="tsd-comment tsd-typography"><p>the embedding of photo 2</p>
+</div></li></ul></div>
+<h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><span class="tsd-signature-type">void</span><span class="tsd-signature-symbol">&gt;</span></h4><p>when the log is written</p>
+<aside class="tsd-sources">
+<ul>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/9a9f6cb011626c2fe7cb3f48f3698140d5cafffe/api-nest/src/face-recognition/face-login.service.ts#L274">src/face-recognition/face-login.service.ts:274</a></li></ul></aside></div></li></ul></section>
 <section class="tsd-panel tsd-member tsd-is-private">
 <h3 class="tsd-anchor-link" id="usechallenge"><code class="tsd-tag">Private</code><span>use<wbr/>Challenge</span><a href="#usechallenge" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></h3>
 <ul class="tsd-signatures tsd-is-private">
@@ -241,7 +286,7 @@ per-email lockout like a login.</p>
 <h4 class="tsd-returns-title">Returns <span class="tsd-signature-type">Promise</span><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/face-recognition_face-login.service.FaceChallengePayload.html" class="tsd-signature-type tsd-kind-interface">FaceChallengePayload</a> <span class="tsd-signature-symbol">|</span> <span class="tsd-signature-type">null</span><span class="tsd-signature-symbol">&gt;</span></h4><p>its payload, or null when it is invalid, expired, not a challenge, or already used</p>
 <aside class="tsd-sources">
 <ul>
-<li>Defined in src/face-recognition/face-login.service.ts:223</li></ul></aside></div></li></ul></section></section></details></div>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/9a9f6cb011626c2fe7cb3f48f3698140d5cafffe/api-nest/src/face-recognition/face-login.service.ts#L304">src/face-recognition/face-login.service.ts:304</a></li></ul></aside></div></li></ul></section></section></details></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
@@ -260,9 +305,9 @@ per-email lockout like a login.</p>
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Constructors"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Constructors</summary>
 <div><a href="#constructor"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Constructor"><use href="../assets/icons.svg#icon-512"></use></svg><span>constructor</span></a></div></details>
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Properties"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Properties</summary>
-<div><a href="#faceserviceclient" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>face<wbr/>Service<wbr/>Client</span></a><a href="#faceprofilesrepository" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>face<wbr/>Profiles<wbr/>Repository</span></a><a href="#loginattempts" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>login<wbr/>Attempts</span></a><a href="#authservice" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>auth<wbr/>Service</span></a><a href="#usersrepository" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>users<wbr/>Repository</span></a><a href="#jwtservice" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>jwt<wbr/>Service</span></a></div></details>
+<div><a href="#logger" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>logger</span></a><a href="#debug" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>debug</span></a><a href="#faceserviceclient" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>face<wbr/>Service<wbr/>Client</span></a><a href="#faceprofilesrepository" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>face<wbr/>Profiles<wbr/>Repository</span></a><a href="#loginattempts" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>login<wbr/>Attempts</span></a><a href="#authservice" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>auth<wbr/>Service</span></a><a href="#usersrepository" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>users<wbr/>Repository</span></a><a href="#jwtservice" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Property"><use href="../assets/icons.svg#icon-1024"></use></svg><span>jwt<wbr/>Service</span></a></div></details>
 <details open class="tsd-accordion tsd-page-navigation-section"><summary class="tsd-accordion-summary" data-key="section-Methods"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="../assets/icons.svg#icon-chevronDown"></use></svg>Methods</summary>
-<div><a href="#challenge"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>challenge</span></a><a href="#login"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>login</span></a><a href="#setfacelogin"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Face<wbr/>Login</span></a><a href="#usechallenge" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>use<wbr/>Challenge</span></a></div></details></div></details></div>
+<div><a href="#challenge"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>challenge</span></a><a href="#login"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>login</span></a><a href="#setfacelogin"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>set<wbr/>Face<wbr/>Login</span></a><a href="#lognomatch" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>log<wbr/>No<wbr/>Match</span></a><a href="#usechallenge" class="tsd-is-private"><svg class="tsd-kind-icon" viewBox="0 0 24 24" aria-label="Method"><use href="../assets/icons.svg#icon-2048"></use></svg><span>use<wbr/>Challenge</span></a></div></details></div></details></div>
 <div class="site-menu">
 <nav class="tsd-navigation"><a href="../modules.html">EventFlow API (api-nest) – technical documentation</a>
 <ul class="tsd-small-nested-navigation" id="tsd-nav-container">

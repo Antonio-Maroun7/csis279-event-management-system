@@ -11,11 +11,14 @@
 <li><a href="../modules/face-recognition_face-login.service.html">face-recognition/face-login.service</a></li>
 <li><a href="" aria-current="page">FACE_LOGIN_MAX_DISTANCE</a></li></ul>
 <h1>Variable FACE_LOGIN_MAX_DISTANCE<code class="tsd-tag">Const</code></h1></div>
-<div class="tsd-signature"><span class="tsd-kind-variable">FACE_LOGIN_MAX_DISTANCE</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">0.3</span></div>
-<div class="tsd-comment tsd-typography"><p>Largest cosine distance for the frontal photo: stricter than the door (0.40).</p>
+<div class="tsd-signature"><span class="tsd-kind-variable">FACE_LOGIN_MAX_DISTANCE</span><span class="tsd-signature-symbol">:</span> <span class="tsd-signature-type">0.35</span></div>
+<div class="tsd-comment tsd-typography"><p>Largest cosine distance for the frontal photo. Webcam photos taken on
+another day, in another light, of the same person are often 0.25–0.35 from
+the enrolled one with FaceNet, so 0.30 refused real users; 0.35 is still
+stricter than the door check-in (0.40).</p>
 </div><aside class="tsd-sources">
 <ul>
-<li>Defined in src/face-recognition/face-login.service.ts:25</li></ul></aside></div>
+<li>Defined in <a href="https://github.com/Antonio-Maroun7/csis279-event-management-system/blob/9a9f6cb011626c2fe7cb3f48f3698140d5cafffe/api-nest/src/face-recognition/face-login.service.ts#L44">src/face-recognition/face-login.service.ts:44</a></li></ul></aside></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">
