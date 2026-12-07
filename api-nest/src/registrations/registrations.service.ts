@@ -165,7 +165,18 @@ export class RegistrationsService {
       input.eventId,
       input.ticketCode,
     );
-    const registration = (await this.registrationsRepository.findById(id))!;
+    return this.describeCheckIn(id);
+  }
+
+  /**
+   * What the door shows after a check-in (by ticket code or by face).
+   * Used by the face-recognition module too, so both answers look the same.
+   * @param registrationId the registration that was just checked in
+   * @returns "<First> <Last> checked in" and the registration with its ticket
+   */
+  async describeCheckIn(registrationId: number): Promise<CheckInResult> {
+    const registration =
+      (await this.registrationsRepository.findById(registrationId))!;
     return {
       message: `${registration.firstName} ${registration.lastName} checked in`,
       registration,

@@ -8,7 +8,8 @@ const AuthLayout = ({ eyebrow, title, text, features = [], children }) => {
   return (
     <div className="auth-shell">
       <section className="auth-art">
-        <BrandLogo to="/login" />
+        {/* the public events list: visitors can browse without an account */}
+        <BrandLogo to="/" />
 
         <div className="auth-copy">
           <div className="eyebrow auth-eyebrow">{eyebrow}</div>

@@ -23,6 +23,7 @@ export const NAV_ITEMS = {
   attendee: [
     { to: "/events", label: "Events", icon: "⌂" },
     { to: "/my-tickets", label: "My tickets", icon: "▤" },
+    { to: "/face-check-in", label: "Face check-in", icon: "☺" },
     { to: "/profile", label: "Profile", icon: "◉" },
   ], // navigation items for attendee role
   organizer: [
@@ -32,6 +33,7 @@ export const NAV_ITEMS = {
     { to: "/profile", label: "Profile", icon: "◉" },
   ], // navigation items for organizer role
   admin: [
+    { to: "/admin/dashboard", label: "Dashboard", icon: "▦" },
     { to: "/admin/users", label: "Users", icon: "◎" },
     { to: "/admin/roles", label: "Roles", icon: "✦" },
     { to: "/admin/venues", label: "Venues", icon: "⌂" },
@@ -67,7 +69,7 @@ export const getNavItems = (role) => NAV_ITEMS[role] || [];
  * @returns {string} the path of the role's home page
  */
 export const getHomePath = (role) => {
-  if (role === "admin") return "/admin/users";
+  if (role === "admin") return "/admin/dashboard";
   if (role === "organizer") return "/organizer/dashboard";
   return "/events";
 };

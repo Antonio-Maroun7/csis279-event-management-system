@@ -1,4 +1,5 @@
 import graphqlFetch from "../../../shared/api/graphqlFetch";
+import { getGraphqlWsClient } from "../../../shared/api/graphqlWsClient";
 
 // every field the event pages show; shared by all the queries and mutations
 // below so a returned event always has the same shape
@@ -148,3 +149,32 @@ export const deleteEvent = async (id) => {
   );
   return data.deleteEvent;
 };
+
+/**
+ * subscription eventSeatsChanged over the WebSocket: the seats of one event,
+ * each time a registration or the event changes. Public: works for visitors
+ * (no token), drafts are never sent.
+ * @param {number} eventId the event shown on the page
+ * @param {(seats: { eventId: number, seatsTaken: number, seatsLeft: number,
+ *   status: string }) => void} onSeats called with each change
+ * @returns {() => void} a function that stops the subscription
+ */
+export const subscribeToEventSeats = (eventId, onSeats) =>
+  getGraphqlWsClient().subscribe(
+    {
+      query: `subscription EventSeats($eventId: Int!) {
+        eventSeatsChanged(eventId: $eventId) { eventId seatsTaken seatsLeft status }
+      }`,
+      variables: { eventId },
+    },
+    {
+      next: (result) => {
+        if (result.data?.eventSeatsChanged) {
+          onSeats(result.data.eventSeatsChanged);
+        }
+      },
+      // the socket failed: the page keeps the seats of its last load
+      error: () => {},
+      complete: () => {},
+    },
+  );

@@ -2,6 +2,49 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+"""
+Platform statistics, computed by the database (migration 014, function admin_dashboard_stats)
+"""
+type AdminDashboard {
+  """Cancelled registrations"""
+  cancelledRegistrations: Int!
+
+  """
+  Checked-in tickets / confirmed registrations of the events that are over (not cancelled), 0-100
+  """
+  checkInRate: Float!
+
+  """Confirmed registrations"""
+  confirmedRegistrations: Int!
+
+  """Events per status (every status listed, 0 when none)"""
+  eventsByStatus: [StatusCount!]!
+
+  """When the numbers were computed"""
+  generatedAt: DateTime!
+
+  """Accounts created in the last 30 days"""
+  newUsersLast30Days: Int!
+
+  """Registrations per day, the last 30 days, oldest first, zeros included"""
+  registrationsPerDay: [DayCount!]!
+
+  """Top 5 categories by confirmed registrations"""
+  topCategories: [RankedCategory!]!
+
+  """Top 5 venues by confirmed registrations"""
+  topVenues: [RankedVenue!]!
+
+  """All the accounts"""
+  totalUsers: Int!
+
+  """Published events starting in the next 7 days"""
+  upcomingNext7Days: Int!
+
+  """Users per role (a user with two roles counts in both)"""
+  usersByRole: [RoleCount!]!
+}
+
 type Attendee {
   cancelledAt: DateTime
   email: String!
@@ -113,6 +156,17 @@ input ChangePasswordInput {
   newPassword: String!
 }
 
+"""A photo of an attendee taken at the door of an event"""
+input CheckInByFaceInput {
+  """The event the attendee is entering"""
+  eventId: Int!
+
+  """
+  The photo: JPEG / PNG / WebP as base64 or a data URL, at most 6,000,000 characters
+  """
+  image: String!
+}
+
 input CheckInInput {
   eventId: Int!
 
@@ -161,6 +215,28 @@ input CreateUserInput {
 A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
 """
 scalar DateTime
+
+"""Registrations made on one day"""
+type DayCount {
+  """Registrations made that day (any status)"""
+  count: Int!
+
+  """The day, YYYY-MM-DD (time zone of the database)"""
+  day: String!
+}
+
+"""A photo of the logged-in user, to turn face check-in on"""
+input EnrollFaceInput {
+  """
+  Must be true: the user agrees that an embedding of their face is stored for check-in
+  """
+  consent: Boolean!
+
+  """
+  The photo: JPEG / PNG / WebP as base64 or a data URL (data:image/jpeg;base64,...), at most 6,000,000 characters
+  """
+  image: String!
+}
 
 type Event {
   capacity: Int!
@@ -253,12 +329,60 @@ type EventPage {
   totalPages: Int!
 }
 
+"""
+The seat numbers of an event, pushed live when a registration or the event changes
+"""
+type EventSeats {
+  """The event"""
+  eventId: Int!
+
+  """Capacity minus seatsTaken (never below 0)"""
+  seatsLeft: Int!
+
+  """Confirmed registrations"""
+  seatsTaken: Int!
+
+  """The status now (e.g. CANCELLED when the event was cancelled)"""
+  status: EventStatus!
+}
+
 """DRAFT: only the organizer sees it. PUBLISHED: open to attendees."""
 enum EventStatus {
   CANCELLED
   COMPLETED
   DRAFT
   PUBLISHED
+}
+
+"""A successful check-in by face"""
+type FaceCheckInResult {
+  """
+  e.g. "Sara Haddad checked in"
+  """
+  message: String!
+  registration: Attendee!
+
+  """
+  How similar the face is to the enrolled one, 0-100: (1 - cosine distance) × 100
+  """
+  similarity: Float!
+}
+
+"""
+Face check-in of the logged-in user. Only an embedding (512 numbers) is stored, never the photo
+"""
+type FaceProfile {
+  """When the user agreed to the use of their face"""
+  consentedAt: DateTime!
+
+  """When face check-in was first turned on"""
+  createdAt: DateTime!
+
+  """The model that computed the embedding (inceptionresnetv1-vggface2)"""
+  model: String!
+
+  """When the photo was last replaced"""
+  updatedAt: DateTime!
 }
 
 """Tells whether the API and the database are running"""
@@ -315,6 +439,11 @@ type Mutation {
   Change the password. Every other device is logged out: use the new token
   """
   changeMyPassword(input: ChangePasswordInput!): AuthPayload!
+
+  """
+  Check in the attendee whose face is in the photo (organizer of the event, or events:manage_any). NOT_FOUND: nobody matches; CONFLICT: lookalikes or already checked in; SERVICE_UNAVAILABLE: use the ticket code
+  """
+  checkInByFace(input: CheckInByFaceInput!): FaceCheckInResult!
   checkInTicket(input: CheckInInput!): CheckInResult!
   createCategory(input: CategoryInput!): Category!
   createEvent(input: CreateEventInput!): Event!
@@ -325,6 +454,9 @@ type Mutation {
 
   """Only drafts; cancel a published event instead"""
   deleteEvent(id: Int!): Boolean!
+
+  """Turn face check-in off and delete the stored embedding"""
+  deleteMyFace: Boolean!
   deleteRole(id: Int!): Boolean!
   deleteUser(id: Int!): Boolean!
   deleteVenue(id: Int!): Boolean!
@@ -334,6 +466,11 @@ type Mutation {
 
   """Step 2: confirm a code to turn 2FA on"""
   enableTwoFactor(input: TwoFactorCodeInput!): TwoFactorEnabled!
+
+  """
+  Turn face check-in on, or replace the photo. Needs consent: true and exactly one clear face. Only the embedding is stored
+  """
+  enrollMyFace(input: EnrollFaceInput!): FaceProfile!
 
   """Log in with email and password"""
   login(input: LoginInput!): AuthPayload!
@@ -460,6 +597,9 @@ input ProfileInput {
 }
 
 type Query {
+  """Platform statistics for the admin dashboard (needs dashboard:read)"""
+  adminDashboard: AdminDashboard!
+
   """
   Categories sorted by name; hidden ones only for users who manage categories
   """
@@ -479,6 +619,9 @@ type Query {
 
   """Organizer / admin events page"""
   myEvents(filter: ManagedEventFilterInput): ManagedEventPage!
+
+  """Face check-in of the logged-in user, or null when it is off"""
+  myFaceProfile: FaceProfile
 
   """The bell, newest first"""
   myNotifications(filter: NotificationFilterInput): NotificationPage!
@@ -510,6 +653,33 @@ type Query {
 
   """Venues sorted by city, then name"""
   venues(filter: VenueFilterInput): [Venue!]!
+}
+
+"""A category ranked by confirmed registrations"""
+type RankedCategory {
+  """Confirmed registrations to its events"""
+  count: Int!
+
+  """The category id"""
+  id: Int!
+
+  """The category name"""
+  name: String!
+}
+
+"""A venue ranked by confirmed registrations"""
+type RankedVenue {
+  """Its city"""
+  city: String!
+
+  """Confirmed registrations to its events"""
+  count: Int!
+
+  """The venue id"""
+  id: Int!
+
+  """The venue name"""
+  name: String!
 }
 
 input RegisterInput {
@@ -561,6 +731,17 @@ type Role {
   userCount: Int!
 }
 
+"""Users having one role"""
+type RoleCount {
+  """Users with this role"""
+  count: Int!
+
+  """
+  The role name, e.g. "attendee"
+  """
+  role: String!
+}
+
 input RoleInput {
   description: String
 
@@ -594,7 +775,21 @@ type SessionUser {
   updatedAt: DateTime!
 }
 
+"""Events in one status"""
+type StatusCount {
+  """Events in this status"""
+  count: Int!
+
+  """The status"""
+  status: EventStatus!
+}
+
 type Subscription {
+  """
+  The seats of one event, each time a registration or the event changes (public; drafts are never sent)
+  """
+  eventSeatsChanged(eventId: Int!): EventSeats!
+
   """Each new notification of the logged-in user, as it happens"""
   notificationAdded: Notification!
 }

@@ -13,6 +13,7 @@ import { RegistrationsService } from './registrations.service.js';
  * Registrations & tickets feature. Uses EventsService (who manages an event)
  * and EventsLoader (the event of each registration) from the events module.
  * The permission guard comes from the global PermissionsGuard.
+ * Exports RegistrationsService for the face-recognition module (describeCheckIn).
  */
 @Module({
   imports: [SequelizeModule.forFeature([Registration]), EventsModule],
@@ -22,5 +23,6 @@ import { RegistrationsService } from './registrations.service.js';
     RegistrationsResolver,
     AttendeesResolver,
   ],
+  exports: [RegistrationsService],
 })
 export class RegistrationsModule {}

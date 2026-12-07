@@ -1,4 +1,8 @@
 import { Module } from '@nestjs/common';
+import { RealtimeModule } from '../realtime/realtime.module.js';
+import { EventSeatsListener } from './event-seats.listener.js';
+import { eventSeatsPubSubProvider } from './event-seats.pubsub.js';
+import { EventSeatsResolver } from './graphql/event-seats.resolver.js';
 import { SequelizeModule } from '@nestjs/sequelize';
 import { CategoriesModule } from '../categories/categories.module.js';
 import { PermissionsModule } from '../permissions/permissions.module.js';
@@ -14,6 +18,8 @@ import { EventsLoader } from './graphql/events.loader.js';
 /**
  * Events feature. Uses the loaders of categories, venues and users to resolve
  * each event's category, venue and organizer without one query per event.
+ * Live seats: EventSeatsListener (pg_notify event_seats_changed, migration 013)
+ * and the public subscription eventSeatsChanged.
  */
 @Module({
   imports: [
@@ -22,6 +28,7 @@ import { EventsLoader } from './graphql/events.loader.js';
     VenuesModule,
     UsersModule,
     PermissionsModule,
+    RealtimeModule,
   ],
   providers: [
     EventsService,
@@ -29,6 +36,9 @@ import { EventsLoader } from './graphql/events.loader.js';
     EventsResolver,
     EventsScheduler,
     EventsLoader,
+    EventSeatsListener,
+    EventSeatsResolver,
+    eventSeatsPubSubProvider,
   ],
 
   /**

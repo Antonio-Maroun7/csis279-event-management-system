@@ -4,10 +4,12 @@ import Button from "../../../shared/components/ui/Button";
 import { formatDateTime, formatTime } from "../../../shared/utils/format";
 import { getCategoryColor } from "../../categories/categoryColors";
 import { formatPrice, isOpenForRegistration } from "../../events/eventFormat";
+import TicketQr from "./TicketQr";
 
 /**
- * One ticket of "My tickets": event, date, venue, the big ticket code, the
- * checked-in / cancelled badge, and "Cancel registration" while it is allowed.
+ * One ticket of "My tickets": event, date, venue, the big ticket code, its QR
+ * code with "Download ticket" (valid tickets only), the checked-in / cancelled
+ * badge, and "Cancel registration" while it is allowed.
  * @param {Object} props
  * @param {Object} props.registration a registration with its `event` and `ticket` (camelCase)
  * @param {boolean} props.busy true while a cancel request runs (button disabled)
@@ -22,7 +24,9 @@ const TicketCard = ({ registration, busy, onCancel }) => {
 
   return (
     <article className="card ticket-card">
-      <div className={`ticket-side cover-${getCategoryColor(event.categoryId)}`} />
+      <div
+        className={`ticket-side cover-${getCategoryColor(event.categoryId)}`}
+      />
 
       <div className="ticket-body">
         <div className="badge-row">
@@ -54,6 +58,9 @@ const TicketCard = ({ registration, busy, onCancel }) => {
         <div className={`ticket-code ${cancelled ? "is-void" : ""}`}>
           {ticket.code}
         </div>
+        {!cancelled && event.status !== "CANCELLED" && (
+          <TicketQr code={ticket.code} event={event} size={140} />
+        )}
         {canCancel && (
           <Button
             variant="danger"

@@ -12,6 +12,13 @@ import StatCard from "../../../shared/components/ui/StatCard";
 import { toastAdded } from "../../../shared/store/toastsSlice";
 import { formatDateTime } from "../../../shared/utils/format";
 import { fetchEvent, selectEventEntry } from "../../events/store/eventsSlice";
+import forSession from "../../../shared/api/forSession";
+import {
+  buildAttendeesCsv,
+  csvFileName,
+  downloadTextFile,
+} from "../attendeesCsv";
+import { getEventAttendees } from "../services/registrationService";
 import AttendeesTable from "../components/AttendeesTable";
 import CheckInBox from "../components/CheckInBox";
 import {
@@ -23,6 +30,9 @@ import {
 
 const PAGE_SIZE = 10;
 
+// rows per request when exporting (the API's maximum page size)
+const EXPORT_PAGE_SIZE = 50;
+
 // the checkedIn filter of the API (true / false / missing) as a URL value
 const CHECKED_IN_PARAM = { true: true, false: false };
 
@@ -30,7 +40,8 @@ const CHECKED_IN_PARAM = { true: true, false: false };
  * Attendees & check-in (/organizer/events/:id/attendees, events:create; the
  * API also checks the event belongs to the user): the event's numbers, the
  * "Check in by ticket code" box and the attendee table with a search and an
- * all / checked in / not yet filter (?search=&checkedIn=&page=).
+ * all / checked in / not yet filter (?search=&checkedIn=&page=), and
+ * "Export CSV" (every page, with the current filters).
  * @returns {JSX.Element}
  */
 const AttendeesView = () => {
@@ -51,6 +62,7 @@ const AttendeesView = () => {
 
   const [busyCode, setBusyCode] = useState(null);
   const [error, setError] = useState("");
+  const [exporting, setExporting] = useState(false);
 
   useEffect(() => {
     if (validId) {
@@ -69,6 +81,49 @@ const AttendeesView = () => {
       );
     }
   }, [dispatch, validId, eventId, search, checkedIn, page, attendees.stale]);
+
+  /**
+   * "Export CSV": loads EVERY page of the list with the current filters (50
+   * rows per request) and downloads it as a UTF-8 CSV that Excel opens.
+   * @returns {Promise<void>}
+   */
+  const handleExport = async () => {
+    setError("");
+    setExporting(true);
+    try {
+      const rows = [];
+      let page = 1;
+      let totalPages = 1;
+      do {
+        const result = await forSession(() =>
+          getEventAttendees(eventId, {
+            search,
+            checkedIn,
+            page,
+            limit: EXPORT_PAGE_SIZE,
+          }),
+        );
+        rows.push(...result.items);
+        totalPages = result.totalPages;
+        page += 1;
+      } while (page <= totalPages);
+
+      downloadTextFile(
+        buildAttendeesCsv(rows),
+        csvFileName(event?.title ?? `event-${eventId}`),
+      );
+      dispatch(
+        toastAdded(
+          `Exported ${rows.length} attendee${rows.length === 1 ? "" : "s"}.`,
+          "success",
+        ),
+      );
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   /**
    * Checks a ticket in and toasts "<Name> checked in". It throws the API's
@@ -140,9 +195,16 @@ const AttendeesView = () => {
         subtitle={event ? formatDateTime(event.startTime) : undefined}
         actions={
           event && (
-            <Button variant="secondary" to={`/events/${event.id}`}>
-              View event
-            </Button>
+            <>
+              <Button variant="secondary" to={`/events/${event.id}`}>
+                View event
+              </Button>
+              {event.status === "PUBLISHED" && (
+                <Button to={`/organizer/events/${event.id}/check-in`}>
+                  Door check-in
+                </Button>
+              )}
+            </>
           )
         }
       />
@@ -199,6 +261,14 @@ const AttendeesView = () => {
               <option value="true">Checked in</option>
               <option value="false">Not yet</option>
             </select>
+            <Button
+              variant="secondary"
+              onClick={handleExport}
+              loading={exporting}
+              disabled={exporting || attendees.total === 0}
+            >
+              Export CSV
+            </Button>
           </div>
         </div>
 

@@ -14,6 +14,7 @@ import {
   selectVenueCities,
 } from "../../venues/store/venuesSlice";
 import EventCard from "../components/EventCard";
+import useEventSeats from "../hooks/useEventSeats";
 import EventFilters from "../components/EventFilters";
 import EventsHero from "../components/EventsHero";
 import {
@@ -40,6 +41,8 @@ const EventsView = () => {
   const categories = useSelector(selectCategories);
   const cities = useSelector(selectVenueCities);
   const list = useSelector(selectEventsList);
+  // the seats of the cards on screen stay live (one shared WebSocket)
+  useEventSeats(list.items.map((event) => event.id));
   const loading = useSelector(selectEventsListLoading);
 
   // options of the two filters; the filters still work if they fail to load

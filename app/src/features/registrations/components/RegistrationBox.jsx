@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
+import { useLocation } from "react-router-dom";
 import useAuth from "../../auth/context/useAuth";
 import Alert from "../../../shared/components/ui/Alert";
 import Badge from "../../../shared/components/ui/Badge";
@@ -9,6 +10,7 @@ import Spinner from "../../../shared/components/ui/Spinner";
 import { toastAdded } from "../../../shared/store/toastsSlice";
 import { formatDateTime } from "../../../shared/utils/format";
 import { isOpenForRegistration } from "../../events/eventFormat";
+import TicketQr from "./TicketQr";
 import {
   cancelRegistration,
   fetchMyRegistration,
@@ -17,7 +19,10 @@ import {
 } from "../store/registrationsSlice";
 
 /**
- * The registration box of Event Details (for users with registrations:create):
+ * The registration box of Event Details:
+ * - visitor (not logged in): "Sign in to register", which comes back here
+ *   after login / register / 2FA
+ * For users with registrations:create:
  * - not registered: "Register" while the event is open and has seats left
  * - registered: "You're registered" with the ticket code and "Cancel registration"
  * The API's CONFLICT messages ("This event is sold out", "Registration is
@@ -25,11 +30,12 @@ import {
  * event's seats refresh by themselves (the slice invalidates the events).
  * @param {Object} props
  * @param {Object} props.event the event shown on the page (camelCase)
- * @returns {JSX.Element|null} null when the user can't register
+ * @returns {JSX.Element|null} null when a logged-in user can't register
  */
 const RegistrationBox = ({ event }) => {
   const dispatch = useDispatch();
-  const { can } = useAuth();
+  const { user, can } = useAuth();
+  const location = useLocation();
   const canRegister = can("registrations:create");
   const entry = useSelector((state) => selectMyRegistration(state, event.id));
 
@@ -44,12 +50,32 @@ const RegistrationBox = ({ event }) => {
     }
   }, [dispatch, canRegister, event.id, entry?.stale]);
 
+  const open = isOpenForRegistration(event);
+
+  // a visitor: nothing that needs a token runs, they are invited to sign in
+  if (!user) {
+    return (
+      <div className="mt-3">
+        {open && event.seatsLeft === 0 ? (
+          <Button full disabled>
+            Sold out
+          </Button>
+        ) : open ? (
+          <Button full to="/login" state={{ from: location }}>
+            Sign in to register
+          </Button>
+        ) : (
+          <div className="small">Registration is closed for this event.</div>
+        )}
+      </div>
+    );
+  }
+
   if (!canRegister) {
     return null;
   }
 
   const registration = entry?.registration;
-  const open = isOpenForRegistration(event);
 
   /**
    * Takes a seat and toasts the result, or shows the API's message.
@@ -106,6 +132,7 @@ const RegistrationBox = ({ event }) => {
           <div className="ticket-code-box mt-3">
             <div className="small">Your ticket code</div>
             <div className="ticket-code">{registration.ticket.code}</div>
+            <TicketQr code={registration.ticket.code} event={event} />
             {registration.ticket.checkedInAt && (
               <Badge color="green">
                 Checked in · {formatDateTime(registration.ticket.checkedInAt)}

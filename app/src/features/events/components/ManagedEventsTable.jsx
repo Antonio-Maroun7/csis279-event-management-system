@@ -8,7 +8,7 @@ import EventStatusBadge from "./EventStatusBadge";
  * Organizer dashboard table: date, seats, status and the actions allowed
  * for each status:
  * - draft: Edit, Publish, Delete
- * - published (not ended): Edit, Attendees, Cancel
+ * - published (not ended): Edit, Attendees, Door check-in, Cancel
  * - cancelled / ended: View, Attendees
  * @param {Object} props
  * @param {Object[]} props.events the page of events (camelCase, as sent by the API)
@@ -96,6 +96,15 @@ const ManagedEventsTable = ({
                         to={`/organizer/events/${event.id}/attendees`}
                       >
                         Attendees
+                      </Button>
+                    )}
+                    {event.status === EventStatus.PUBLISHED && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        to={`/organizer/events/${event.id}/check-in`}
+                      >
+                        Door check-in
                       </Button>
                     )}
                     {event.status === EventStatus.DRAFT && editable && (

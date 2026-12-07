@@ -56,10 +56,17 @@ export function formatGraphqlError(
       extensions: { code: 'INTERNAL_SERVER_ERROR' },
     };
   }
+  // a query the schema refuses (unknown field, too deep, too many fields...):
+  // the client sent something wrong, so it is a BAD_REQUEST like any bad input
+  const code =
+    formatted.extensions?.code === 'GRAPHQL_VALIDATION_FAILED' ||
+    formatted.extensions?.code === 'GRAPHQL_PARSE_FAILED'
+      ? 'BAD_REQUEST'
+      : formatted.extensions?.code;
   return {
     message: formatted.message,
     path,
     locations,
-    extensions: { code: formatted.extensions?.code },
+    extensions: { code },
   };
 }

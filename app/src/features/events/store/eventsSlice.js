@@ -117,6 +117,21 @@ const eventsSlice = createSlice({
         entry.stale = true;
       });
     },
+    /**
+     * Live seat numbers (subscription eventSeatsChanged) for one event: the
+     * cached details and the card of the list are updated in place, no reload.
+     * payload: { eventId, seatsTaken, seatsLeft, status }
+     */
+    seatsChanged: (state, action) => {
+      const { eventId, seatsTaken, seatsLeft, status } = action.payload;
+      const apply = (event) => {
+        if (event?.id === eventId) {
+          Object.assign(event, { seatsTaken, seatsLeft, status });
+        }
+      };
+      apply(state.details[eventId]?.event);
+      state.list.items.forEach(apply);
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -205,7 +220,7 @@ const eventsSlice = createSlice({
   },
 });
 
-export const { eventsInvalidated } = eventsSlice.actions;
+export const { eventsInvalidated, seatsChanged } = eventsSlice.actions;
 
 // ── Selectors ────────────────────────────────────────────────
 

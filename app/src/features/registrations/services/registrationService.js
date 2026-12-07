@@ -10,7 +10,7 @@ const REGISTRATION_FIELDS = `
 `;
 
 // one row of the organizer's attendee table (the event is already known there)
-const ATTENDEE_FIELDS = `
+export const ATTENDEE_FIELDS = `
   id eventId userId status firstName lastName email registeredAt cancelledAt
   ticket { code checkedInAt }
 `;

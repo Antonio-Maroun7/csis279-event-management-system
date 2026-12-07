@@ -9,6 +9,8 @@ import notificationsReducer from "../features/notifications/store/notificationsS
 import venuesReducer from "../features/venues/store/venuesSlice";
 import rolesReducer from "../features/roles/store/rolesSlice";
 import usersReducer from "../features/users/store/usersSlice";
+import faceReducer from "../features/faceRecognition/store/faceSlice";
+import dashboardReducer from "../features/dashboard/store/dashboardSlice";
 import toastsReducer from "../shared/store/toastsSlice";
 
 /**
@@ -27,6 +29,8 @@ export const reducer = {
   venues: venuesReducer,
   roles: rolesReducer,
   users: usersReducer,
+  face: faceReducer,
+  dashboard: dashboardReducer,
   toasts: toastsReducer,
 };
 

@@ -2389,3 +2389,340 @@ textarea {
     grid-template-columns: 1fr;
   }
 }
+
+/* ── Error boundary (shared/components/ErrorBoundary.jsx) ── */
+.error-boundary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ── Face check-in: camera (shared/components/ui/CameraView.jsx) ── */
+.camera {
+  display: grid;
+  gap: 10px;
+}
+.camera-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--navy);
+}
+.camera-video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+/* the front camera works like a mirror (the captured photo is not mirrored) */
+.camera-video.is-mirrored {
+  transform: scaleX(-1);
+}
+.camera-guide {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46%;
+  height: 72%;
+  transform: translate(-50%, -50%);
+  border: 3px dashed rgba(255, 255, 255, 0.85);
+  border-radius: 50%;
+  box-shadow: 0 0 0 9999px rgba(13, 19, 37, 0.35);
+  pointer-events: none;
+}
+.camera-placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: #cbd5e1;
+  font-size: 14px;
+}
+.face-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.face-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.face-card-text {
+  flex: 1 1 320px;
+}
+
+/* ── Door check-in (features/faceRecognition/views/DoorCheckInView.jsx) ── */
+.door-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 18px;
+  align-items: start;
+}
+.door-side {
+  display: grid;
+  gap: 18px;
+}
+.door-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.door-scan {
+  min-height: 52px;
+  font-size: 16px;
+}
+.door-modes {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 12px;
+  background: var(--bg);
+}
+.scan-result {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 16px;
+  border-radius: 14px;
+  border: 1px solid transparent;
+}
+.scan-result-icon {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+}
+.scan-result-title {
+  font-weight: 800;
+  font-size: 17px;
+}
+.scan-result-detail {
+  color: var(--muted);
+  font-size: 14px;
+}
+.scan-result-success {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+.scan-result-success .scan-result-icon {
+  background: var(--success);
+}
+.scan-result-warning {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+.scan-result-warning .scan-result-icon {
+  background: var(--warning);
+}
+.scan-result-danger {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+.scan-result-danger .scan-result-icon {
+  background: var(--danger);
+}
+.recent-checkins {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.recent-checkins li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.recent-checkins li:last-child {
+  border-bottom: 0;
+}
+.recent-checkins-name {
+  flex: 1;
+  font-weight: 700;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 900px) {
+  .door-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Public layout: visitors (shared/components/layout/PublicLayout.jsx) ── */
+.public-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+@media (max-width: 520px) {
+  /* the bottom bar has "Sign in"; keep only "Create account" at the top */
+  .public-actions .btn-ghost {
+    display: none;
+  }
+}
+
+/* ── QR tickets (shared/components/ui/QrCode.jsx, TicketQr.jsx) ── */
+.qr-code {
+  background: #fff;
+  border-radius: 10px;
+  max-width: 100%;
+}
+.qr-code img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+.ticket-qr {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+/* the square where the QR code goes (door page, QR mode) */
+.qr-frame {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 55%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  border-radius: 14px;
+  box-shadow: 0 0 0 9999px rgba(13, 19, 37, 0.35);
+  pointer-events: none;
+}
+
+/* ── Admin dashboard charts (features/dashboard) ── */
+.chart-card {
+  min-width: 0;
+}
+.chart-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.chart-wrap {
+  position: relative;
+}
+.chart-svg {
+  display: block;
+  overflow: visible;
+}
+/* recessive: one step off the surface, hairline, solid */
+.chart-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+.chart-tick {
+  fill: var(--muted);
+  font-size: 11px;
+}
+.chart-label {
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+}
+.chart-bar {
+  fill: var(--brand);
+}
+.chart-bar.is-active {
+  fill: var(--brand2);
+}
+.chart-hit {
+  fill: transparent;
+  cursor: default;
+  outline: none;
+}
+.chart-hit:focus-visible {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+.chart-tooltip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 10px));
+  background: var(--navy);
+  color: #fff;
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 12px;
+  display: grid;
+  gap: 2px;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--shadow-soft);
+}
+.chart-table summary {
+  cursor: pointer;
+  color: var(--muted);
+  font-size: 13px;
+}
+.chart-table table {
+  margin-top: 8px;
+}
+.bar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.bar-row {
+  display: grid;
+  grid-template-columns: minmax(90px, 38%) 1fr auto;
+  align-items: center;
+  gap: 10px;
+}
+.bar-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 14px;
+}
+.bar-track {
+  height: 12px;
+  border-radius: 0 4px 4px 0;
+}
+.bar-fill {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: var(--brand);
+  /* 4px rounded data-end, square at the baseline */
+  border-radius: 0 4px 4px 0;
+}
+.bar-value {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  font-size: 14px;
+  min-width: 2ch;
+  text-align: right;
+}
+/* tooltip near the right / left edge of the chart: opens towards the middle */
+.chart-tooltip.is-left {
+  transform: translate(calc(-100% + 12px), calc(-100% - 10px));
+}
+.chart-tooltip.is-right {
+  transform: translate(-12px, calc(-100% - 10px));
+}

@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import useForm from "../../../shared/hooks/useForm";
 import Alert from "../../../shared/components/ui/Alert";
 import Button from "../../../shared/components/ui/Button";
@@ -9,6 +9,8 @@ import { validateLogin } from "../authValidation";
  * Email + password form. onSubmit(values) does the API call.
  */
 const LoginForm = ({ onSubmit, notice }) => {
+  // passed on to /register, so a new account also comes back to that page
+  const { state } = useLocation();
   const {
     values,
     errors,
@@ -71,7 +73,7 @@ const LoginForm = ({ onSubmit, notice }) => {
       <div className="divider">or</div>
       <p className="auth-switch">
         New to EventFlow?{" "}
-        <Link to="/register" className="link">
+        <Link to="/register" state={state} className="link">
           Create account
         </Link>
       </p>

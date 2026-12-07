@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import useForm from "../../../shared/hooks/useForm";
 import Alert from "../../../shared/components/ui/Alert";
 import Button from "../../../shared/components/ui/Button";
@@ -17,6 +17,8 @@ const INITIAL_VALUES = {
  * Sign-up form. onSubmit(values) does the API call.
  */
 const RegisterForm = ({ onSubmit }) => {
+  // passed on to /login: "where to go after signing in" is kept
+  const { state } = useLocation();
   const {
     values,
     errors,
@@ -98,7 +100,7 @@ const RegisterForm = ({ onSubmit }) => {
 
       <p className="auth-switch mt-3">
         Already have an account?{" "}
-        <Link to="/login" className="link">
+        <Link to="/login" state={state} className="link">
           Sign in
         </Link>
       </p>

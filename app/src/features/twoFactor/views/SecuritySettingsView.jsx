@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { useLocation } from "react-router-dom";
 import useAuth from "../../auth/context/useAuth";
 import forSession from "../../../shared/api/forSession";
@@ -15,6 +15,12 @@ import AuthenticatorInfoCard from "../components/AuthenticatorInfoCard";
 import BackupCodesCard from "../components/BackupCodesCard";
 import BackupCodesModal from "../components/BackupCodesModal";
 import CodeConfirmModal from "../components/CodeConfirmModal";
+import FaceCheckInCard from "../../faceRecognition/components/FaceCheckInCard";
+import {
+  fetchMyFaceProfile,
+  selectFaceProfile,
+  selectFaceStatus,
+} from "../../faceRecognition/store/faceSlice";
 import {
   disableTwoFactor,
   enableTwoFactor,
@@ -45,6 +51,13 @@ const SecuritySettingsView = () => {
   // shown after signing in with a backup code (sent by TwoFactorVerifyView)
   const usedBackupCode = location.state?.usedBackupCode;
   const backupCodesLeft = location.state?.backupCodesLeft;
+
+  // the face check-in card (its own slice, shared with /face-check-in)
+  const faceProfile = useSelector(selectFaceProfile);
+  const faceStatus = useSelector(selectFaceStatus);
+  useEffect(() => {
+    dispatch(fetchMyFaceProfile());
+  }, [dispatch]);
 
   useEffect(() => {
     let cancelled = false;
@@ -99,7 +112,9 @@ const SecuritySettingsView = () => {
     setStatus({ enabled: true, backupCodesLeft: result.backupCodes.length });
     updateUser({ twoFactorEnabled: true });
     setBackupCodes(result.backupCodes);
-    dispatch(toastAdded("Two-factor authentication is now enabled.", "success"));
+    dispatch(
+      toastAdded("Two-factor authentication is now enabled.", "success"),
+    );
   };
 
   /**
@@ -113,7 +128,9 @@ const SecuritySettingsView = () => {
       await disableTwoFactor(code);
       updateUser({ twoFactorEnabled: false });
       setStatus({ enabled: false, backupCodesLeft: 0 });
-      dispatch(toastAdded("Two-factor authentication was turned off.", "success"));
+      dispatch(
+        toastAdded("Two-factor authentication was turned off.", "success"),
+      );
     } else {
       const codes = await regenerateBackupCodes(code);
       setStatus({ enabled: true, backupCodesLeft: codes.length });
@@ -193,6 +210,11 @@ const SecuritySettingsView = () => {
           </>
         )
       )}
+
+      <FaceCheckInCard
+        profile={faceProfile}
+        loading={faceStatus === "idle" || faceStatus === "loading"}
+      />
 
       <BackupCodesModal
         codes={backupCodes}

@@ -1,0 +1,60 @@
+# EventFlow – the services the API needs (run from the repo root):
+#
+#   docker compose up -d --build
+#
+# db    the MAIN database (event_management_system): PostgreSQL 18 + pgvector,
+#       on localhost:5433 (5432 is left to a PostgreSQL installed on the machine).
+#       Users, events, registrations, tickets, notifications AND face_profiles
+#       live here, so face matching joins them with real foreign keys.
+# face  the face service (FastAPI + facenet-pytorch: MTCNN + InceptionResnetV1
+#       with VGGFace2 weights), on localhost:8000. It turns a photo into a
+#       512-number embedding and stores nothing.
+#
+# The secrets come from the .env file next to this one (copy .env.example):
+# POSTGRES_PASSWORD and FACE_SERVICE_KEY. The same values go into api-nest/.env
+# as DB_PASSWORD and FACE_SERVICE_KEY.
+# Both ports are bound to 127.0.0.1: nothing is reachable from the network.
+
+services:
+  db:
+    image: pgvector/pgvector:pg18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: event_management_system
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (copy .env.example)}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      # PostgreSQL 18 images keep their data under /var/lib/postgresql
+      - eventflow-db:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d event_management_system"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  face:
+    build: ./face-service
+    restart: unless-stopped
+    environment:
+      FACE_SERVICE_KEY: ${FACE_SERVICE_KEY:?Set FACE_SERVICE_KEY in .env (copy .env.example)}
+      MIN_FACE_PROBABILITY: "0.95"
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      # the slim Python image has no curl: ask /health with the standard library
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=4)",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  eventflow-db:

@@ -1,13 +1,19 @@
-import { createAsyncThunk, createSlice } from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, isAnyOf } from "@reduxjs/toolkit";
 import forSession from "../../../shared/api/forSession";
 import { sessionEnded } from "../../auth/store/authSlice";
 import * as registrationService from "../services/registrationService";
+import { checkInByFace } from "../../faceRecognition/store/faceSlice";
 import { registrationsInvalidated } from "./registrationsSlice";
 
 // a cached answer is reused for this long; after it, the next visit reloads
 const FRESH_FOR_MS = 15_000;
 
-const EMPTY_STATS = { capacity: 0, registered: 0, checkedIn: 0, checkInRate: 0 };
+const EMPTY_STATS = {
+  capacity: 0,
+  registered: 0,
+  checkedIn: 0,
+  checkInRate: 0,
+};
 
 /**
  * The attendees of ONE event (the organizer's check-in page).
@@ -161,7 +167,14 @@ const attendeesSlice = createSlice({
       .addCase(registrationsInvalidated, (state) => {
         state.stale = true;
       })
-      .addCase(sessionEnded, emptyState);
+      .addCase(sessionEnded, emptyState)
+      // a check-in by face at the door (faceRecognition): the numbers changed
+      .addMatcher(
+        isAnyOf(checkInByFace.fulfilled, checkInByFace.rejected),
+        (state) => {
+          state.stale = true;
+        },
+      );
   },
 });
 

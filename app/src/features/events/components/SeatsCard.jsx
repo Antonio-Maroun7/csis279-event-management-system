@@ -8,7 +8,7 @@ import { EventStatus, formatPrice, getSeatsPercent } from "../eventFormat";
  * @param {Object} props
  * @param {Object} props.event an event as sent by the API (camelCase)
  * @param {boolean} [props.canManage] true for the event's organizer (or an admin):
- *   shows the Edit and Attendees buttons
+ *   shows the Edit, Attendees and Door check-in buttons
  * @param {React.ReactNode} [props.children] the registration box
  * @returns {JSX.Element}
  */
@@ -80,6 +80,16 @@ const SeatsCard = ({ event, canManage = false, children }) => {
               to={`/organizer/events/${event.id}/attendees`}
             >
               Attendees &amp; check-in
+            </Button>
+          )}
+          {event.status === EventStatus.PUBLISHED && (
+            <Button
+              variant="secondary"
+              full
+              className="mt-2"
+              to={`/organizer/events/${event.id}/check-in`}
+            >
+              Door check-in (face / QR)
             </Button>
           )}
           {!event.isPast &&

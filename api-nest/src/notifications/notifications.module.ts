@@ -7,6 +7,7 @@ import { notificationsPubSubProvider } from './notifications.pubsub.js';
 import { NotificationsRepository } from './notifications.repository.js';
 import { NotificationsScheduler } from './notifications.scheduler.js';
 import { NotificationsService } from './notifications.service.js';
+import { RealtimeModule } from '../realtime/realtime.module.js';
 
 /**
  * Notifications feature: the database writes them (migration 011),
@@ -14,7 +15,7 @@ import { NotificationsService } from './notifications.service.js';
  * `notificationAdded` GraphQL subscription pushes them to the browser.
  */
 @Module({
-  imports: [SequelizeModule.forFeature([Notification])],
+  imports: [SequelizeModule.forFeature([Notification]), RealtimeModule],
   providers: [
     NotificationsService,
     NotificationsRepository,

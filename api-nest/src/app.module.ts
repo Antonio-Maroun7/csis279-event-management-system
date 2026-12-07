@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import { AuthGuard } from './auth/auth.guard.js';
 import { AuthModule } from './auth/auth.module.js';
 import { formatGraphqlError } from './common/format-graphql-error.js';
+import { queryLimitsRule } from './common/query-limits.js';
 import { SequelizeExceptionFilter } from './common/sequelize-exception.filter.js';
 import { validateEnv } from './common/validate-env.js';
 import { DatabaseModule } from './database/database.module.js';
@@ -25,6 +26,8 @@ import { ScheduleModule } from '@nestjs/schedule';
 import { RegistrationsModule } from './registrations/registrations.module.js';
 import { graphqlContext } from './common/graphql-context.js';
 import { NotificationsModule } from './notifications/notifications.module.js';
+import { FaceRecognitionModule } from './face-recognition/face-recognition.module.js';
+import { DashboardModule } from './dashboard/dashboard.module.js';
 
 /**
  * Root module: wires configuration, the database, GraphQL and every feature module.
@@ -66,6 +69,9 @@ import { NotificationsModule } from './notifications/notifications.module.js';
       context: graphqlContext,
       // also run the guards on @ResolveField methods
       fieldResolverEnhancers: ['guards'],
+      // refuse queries nested deeper than 8 levels or selecting more than 300 fields
+      // before they run (code BAD_REQUEST), see common/query-limits.ts
+      validationRules: [queryLimitsRule()],
       formatError: formatGraphqlError,
     }),
     HealthModule,
@@ -80,6 +86,8 @@ import { NotificationsModule } from './notifications/notifications.module.js';
     EventsModule,
     RegistrationsModule,
     NotificationsModule,
+    FaceRecognitionModule,
+    DashboardModule,
   ],
   providers: [
     // global guards, in this order: who are you (UNAUTHENTICATED), then are you allowed (FORBIDDEN)

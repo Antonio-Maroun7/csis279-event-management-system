@@ -1,0 +1,14 @@
+# CPU wheels of PyTorch keep the image small (no CUDA libraries).
+# facenet-pytorch 2.6.0 needs torch 2.2.x / torchvision 0.17.x / numpy < 2.
+# facenet-pytorch itself is installed with --no-deps in the Dockerfile (it pins
+# Pillow < 10.3, which has a known security bug; it works with Pillow 11).
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.2.2+cpu
+torchvision==0.17.2+cpu
+numpy==1.26.4
+Pillow==11.3.0
+requests==2.32.4
+tqdm==4.67.1
+fastapi==0.115.12
+uvicorn==0.34.3
+python-multipart==0.0.20

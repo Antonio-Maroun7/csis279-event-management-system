@@ -1,0 +1,10 @@
+# only requirements.txt and app.py are needed in the image
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+.env.*
+tests/
+docs/
+*.md

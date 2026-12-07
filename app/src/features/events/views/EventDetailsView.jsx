@@ -8,6 +8,7 @@ import Spinner from "../../../shared/components/ui/Spinner";
 import RegistrationBox from "../../registrations/components/RegistrationBox";
 import EventInfo from "../components/EventInfo";
 import SeatsCard from "../components/SeatsCard";
+import useEventSeats from "../hooks/useEventSeats";
 import { fetchEvent, selectEventEntry } from "../store/eventsSlice";
 
 /**
@@ -25,6 +26,8 @@ const EventDetailsView = () => {
   const validId = /^\d+$/.test(id);
   const eventId = Number(id);
   const entry = useSelector((state) => selectEventEntry(state, eventId));
+  // live seats: the seats card and "Register" (sold out) update by themselves
+  useEventSeats(validId ? [eventId] : []);
 
   // `entry.stale` reloads the event after a registration or an organizer's
   // change, so the seats are always up to date
@@ -78,7 +81,7 @@ const EventDetailsView = () => {
 
   const canManage =
     can("events:create") &&
-    (event.organizerId === user.id || can("events:manage_any"));
+    (event.organizerId === user?.id || can("events:manage_any"));
 
   return (
     <>
