@@ -1,42 +1,9 @@
 import ApiError from "./ApiError";
 import handleResponse from "./handleResponse";
+import { getToken, setToken, SESSION_EXPIRED_EVENT } from "./tokenStorage";
 
-// set in app/.env (falls back to the default API address)
+// the old Express REST API: removed once every feature uses graphqlFetch
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
-const TOKEN_KEY = "token";
-
-// fired when the API rejects the token, so the app can send the user back to login
-export const SESSION_EXPIRED_EVENT = "auth:session-expired";
-
-// storage can be blocked (private mode, disabled cookies), so never let it throw
-const readToken = (storage) => {
-  try {
-    return storage.getItem(TOKEN_KEY);
-  } catch {
-    return null;
-  }
-};
-
-export const getToken = () =>
-  readToken(localStorage) || readToken(sessionStorage);
-
-/**
- * Saves the token.
- * remember = true  -> localStorage (stays after closing the browser)
- * remember = false -> sessionStorage (removed when the tab is closed)
- */
-export const setToken = (token, remember = true) => {
-  try {
-    localStorage.removeItem(TOKEN_KEY);
-    sessionStorage.removeItem(TOKEN_KEY);
-
-    if (token) {
-      (remember ? localStorage : sessionStorage).setItem(TOKEN_KEY, token);
-    }
-  } catch {
-    // the user just stays logged in for this page only
-  }
-};
 
 /**
  * fetch wrapper used by every service:
