@@ -11,11 +11,12 @@ const FEATURES = [
 const RegisterView = () => {
   const { register } = useAuth();
 
-  // the backend logs the new user in; GuestRoute then redirects
+  // the API logs the new user in; GuestRoute then redirects.
+  // The form uses snake_case names, the GraphQL API camelCase
   const handleRegister = async ({ first_name, last_name, email, password }) => {
     await register({
-      first_name: first_name.trim(),
-      last_name: last_name.trim(),
+      firstName: first_name.trim(),
+      lastName: last_name.trim(),
       email: email.trim(),
       password,
     });

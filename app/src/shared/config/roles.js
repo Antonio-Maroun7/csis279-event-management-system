@@ -38,6 +38,21 @@ export const NAV_ITEMS = {
   ], // navigation items for admin role
 };
 
+// highest first: a user with several roles gets the layout of the highest one
+const ROLE_ORDER = ["admin", "organizer", "attendee"];
+
+/**
+ * The main role decides the layout, the menu and the home page.
+ * A user can have several roles (and admins can create new ones), so the
+ * highest known one is used; any other role works like "attendee".
+ * @param {Array<{ name: string }>} roles the user's roles from the API
+ * @returns {"admin"|"organizer"|"attendee"}
+ */
+export const getMainRole = (roles = []) => {
+  const names = roles.map((role) => role.name.toLowerCase());
+  return ROLE_ORDER.find((role) => names.includes(role)) ?? "attendee";
+};
+
 export const getNavItems = (role) => NAV_ITEMS[role] || []; // returns navigation items for the given role
 
 // first page a user sees after logging in

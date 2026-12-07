@@ -549,6 +549,47 @@ textarea {
 .alert-close:hover {
   opacity: 1;
 }
+.notice-warning {
+  background: #fffaeb;
+  border: 1px solid #fedf89;
+  color: #b54708;
+}
+
+/* ---------- Toasts (state.toasts, shared/store/toastsSlice.js) ---------- */
+.toast-stack {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 110; /* above modals */
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: min(360px, calc(100vw - 40px));
+}
+
+.toast {
+  margin-bottom: 0;
+  font-size: 13px;
+  box-shadow: var(--shadow-soft);
+  animation: toast-in 0.2s ease-out;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .toast-stack {
+    bottom: 80px; /* above the mobile bottom navigation */
+  }
+}
 
 /* ---------- Loading ---------- */
 .spinner {

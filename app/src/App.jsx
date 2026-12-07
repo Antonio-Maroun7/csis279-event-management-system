@@ -1,6 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 import GuestRoute from "./shared/components/routing/GuestRoute";
 import ProtectedRoute from "./shared/components/routing/ProtectedRoute";
+import PermissionRoute from "./shared/components/routing/PermissionRoute";
 import HomeRedirect from "./shared/components/routing/HomeRedirect";
 import RoleLayout from "./shared/components/layout/RoleLayout";
 import NotFoundView from "./shared/views/NotFoundView";
@@ -36,8 +37,8 @@ function App() {
           <Route path="/events" element={<EventsView />} />
           <Route path="/events/:id" element={<EventDetailsView />} />
 
-          {/* organizers (and admins, who can manage every event) */}
-          <Route element={<ProtectedRoute roles={["organizer", "admin"]} />}>
+          {/* organizers (and admins: they have every permission) */}
+          <Route element={<PermissionRoute permission="events:create" />}>
             <Route
               path="/organizer/dashboard"
               element={<OrganizerDashboardView />}
@@ -49,10 +50,14 @@ function App() {
             />
           </Route>
 
-          {/* admin only */}
-          <Route element={<ProtectedRoute roles={["admin"]} />}>
+          {/* admin pages: each one needs its own permission */}
+          <Route element={<PermissionRoute permission="users:read" />}>
             <Route path="/admin/users" element={<AdminUsersView />} />
+          </Route>
+          <Route element={<PermissionRoute permission="categories:create" />}>
             <Route path="/admin/categories" element={<AdminCategoriesView />} />
+          </Route>
+          <Route element={<PermissionRoute permission="venues:create" />}>
             <Route path="/admin/venues" element={<AdminVenuesView />} />
           </Route>
         </Route>

@@ -22,12 +22,12 @@ const TwoFactorVerifyView = () => {
     const result = await verifyTwoFactor(code);
 
     // a backup code was used: send the user to the security page to fix their setup
-    if (result.used_backup_code) {
+    if (result.result.usedBackupCode) {
       navigate("/security", {
         replace: true,
         state: {
           usedBackupCode: true,
-          backupCodesLeft: result.backup_codes_left,
+          backupCodesLeft: result.result.backupCodesLeft,
         },
       });
     }
