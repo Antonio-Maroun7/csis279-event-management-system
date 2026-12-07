@@ -68,3 +68,17 @@ export const formatDateTime = (value) => {
  */
 export const formatNumber = (value) =>
   new Intl.NumberFormat("en-US").format(Number(value) || 0);
+
+/**
+ * Removes the empty values of a list filter before it is sent to the API:
+ * "" means "no filter" in the UI (e.g. "All statuses"), but the API would
+ * refuse "" for an enum (status) or a number (categoryId).
+ * @param {Object} [filter] the filter of a list page
+ * @returns {Object} the same filter without "", null and undefined values
+ */
+export const compactFilter = (filter = {}) =>
+  Object.fromEntries(
+    Object.entries(filter).filter(
+      ([, value]) => value !== "" && value !== null && value !== undefined,
+    ),
+  );

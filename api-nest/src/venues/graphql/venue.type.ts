@@ -3,16 +3,16 @@ import { Field, Int, ObjectType } from '@nestjs/graphql';
 /** GraphQL type `Venue`. */
 @ObjectType('Venue', { description: 'A place where events are held' })
 export class VenueType {
-  @Field(() => Int)
+  @Field(() => Int, { description: 'Unique id' })
   id: number;
 
-  @Field()
+  @Field({ description: 'Venue name (unique within its city)' })
   name: string;
 
-  @Field()
+  @Field({ description: 'Street address' })
   address: string;
 
-  @Field()
+  @Field({ description: 'City (e.g. Koura, Beirut)' })
   city: string;
 
   @Field(() => Int, { description: 'No event here can have more seats' })
@@ -21,9 +21,9 @@ export class VenueType {
   @Field(() => Int, { description: 'How many events are held here' })
   eventCount: number;
 
-  @Field()
+  @Field({ description: 'When it was created' })
   createdAt: Date;
 
-  @Field()
+  @Field({ description: 'When it was last changed' })
   updatedAt: Date;
 }

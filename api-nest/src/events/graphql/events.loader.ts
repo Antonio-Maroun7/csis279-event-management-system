@@ -10,6 +10,7 @@ import { EventRecord, EventsRepository } from '../events.repository.js';
 @Injectable({ scope: Scope.REQUEST })
 export class EventsLoader extends DataLoader<number, EventRecord | null> {
   /**
+   * Creates the EventsLoader; Nest provides the dependencies.
    * @param eventsRepository loads many events at once
    */
   constructor(eventsRepository: EventsRepository) {

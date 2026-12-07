@@ -150,7 +150,9 @@ const managedEventsSlice = createSlice({
   },
 });
 
-export const { managedEventsInvalidated } = managedEventsSlice.actions;
+/** Action: the organizer's list and counts are out of date (the dashboard reloads). */
+export const managedEventsInvalidated =
+  managedEventsSlice.actions.managedEventsInvalidated;
 
 // ── Selectors ────────────────────────────────────────────────
 

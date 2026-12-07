@@ -17,6 +17,10 @@ import {
  */
 @Resolver()
 export class AuthResolver {
+  /**
+   * Creates the AuthResolver; Nest provides the dependencies.
+   * @param authService the AuthService (injected by Nest)
+   */
   constructor(private readonly authService: AuthService) {}
 
   /**

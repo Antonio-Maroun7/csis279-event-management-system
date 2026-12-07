@@ -55,9 +55,7 @@ import { DashboardModule } from './dashboard/dashboard.module.js';
       // also go to /api/graphql: by default it sends them to /graphql (no prefix).
       // An explicit option overrides Apollo's "off in production", so check it here
       graphiql:
-        process.env.NODE_ENV === 'production'
-          ? false
-          : { url: '/api/graphql' },
+        process.env.NODE_ENV === 'production' ? false : { url: '/api/graphql' },
       // subscriptions (live notifications) over WebSocket at the same address:
       // ws://localhost:<PORT>/api/graphql, protocol graphql-ws.
       // The path is written WITHOUT /api: useGlobalPrefix also prefixes the

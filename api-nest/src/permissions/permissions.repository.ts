@@ -17,6 +17,7 @@ export interface PermissionRecord {
 @Injectable()
 export class PermissionsRepository {
   /**
+   * Creates the PermissionsRepository; Nest provides the dependencies.
    * @param permissionModel the Sequelize model of `permissions`
    * @param sequelize the connection, to call the SQL function user_permission_codes()
    */

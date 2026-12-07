@@ -5,9 +5,14 @@ import { RegistrationTab } from '../registration-status.enum.js';
 /**
  * GraphQL input `MyRegistrationFilterInput` for the attendee's "My tickets" page.
  */
-@InputType('MyRegistrationFilterInput')
+@InputType('MyRegistrationFilterInput', {
+  description: "Filters of the user's registrations (My tickets)",
+})
 export class MyRegistrationFilterDto {
-  @Field(() => RegistrationTab, { nullable: true })
+  @Field(() => RegistrationTab, {
+    description: 'UPCOMING (the default), PAST or CANCELLED',
+    nullable: true,
+  })
   @IsOptional()
   @IsEnum(RegistrationTab, { message: 'Unknown tab' })
   tab?: RegistrationTab | null;

@@ -27,6 +27,13 @@ export interface FaceCheckInResult extends CheckInResult {
  */
 @Injectable()
 export class FaceRecognitionService {
+  /**
+   * Creates the FaceRecognitionService; Nest provides the dependencies.
+   * @param faceProfilesRepository the FaceProfilesRepository (injected by Nest)
+   * @param faceServiceClient the FaceServiceClient (injected by Nest)
+   * @param eventsService the EventsService (injected by Nest)
+   * @param registrationsService the RegistrationsService (injected by Nest)
+   */
   constructor(
     private readonly faceProfilesRepository: FaceProfilesRepository,
     private readonly faceServiceClient: FaceServiceClient,

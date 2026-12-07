@@ -62,13 +62,21 @@ const useForm = (initialValues, validate) => {
   };
 
   return {
+    /** the current values, by field name */
     values,
+    /** the message of each invalid field */
     errors,
+    /** the message of the whole form (the API's answer) */
     formError,
+    /** sets the message of the whole form */
     setFormError,
+    /** true while onSubmit runs (the submit button is disabled) */
     submitting,
+    /** the onChange of every input (checkboxes included) */
     handleChange,
+    /** handleSubmit(onSubmit): validates, then runs onSubmit and shows its error */
     handleSubmit,
+    /** puts the initial (or given) values back and clears the errors */
     reset,
   };
 };

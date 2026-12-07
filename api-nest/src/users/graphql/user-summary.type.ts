@@ -1,14 +1,16 @@
 import { Field, Int, ObjectType } from '@nestjs/graphql';
 
 /** GraphQL type `UserSummary`: a user's public name, e.g. an event's organizer. */
-@ObjectType('UserSummary')
+@ObjectType('UserSummary', {
+  description: "A user as other objects show it (e.g. an event's organizer)",
+})
 export class UserSummaryType {
-  @Field(() => Int)
+  @Field(() => Int, { description: 'Unique id' })
   id: number;
 
-  @Field()
+  @Field({ description: 'First name' })
   firstName: string;
 
-  @Field()
+  @Field({ description: 'Last name' })
   lastName: string;
 }

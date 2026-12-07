@@ -1,0 +1,15 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "EventFlow API (api-nest) – technical documentation",
+  "entryPoints": ["src"],
+  "entryPointStrategy": "expand",
+  "exclude": ["**/*.spec.ts", "src/schema.gql"],
+  "tsconfig": "tsconfig.build.json",
+  "out": "../docs/technical/api-nest",
+  "readme": "README.md",
+  "excludePrivate": false,
+  "excludeExternals": true,
+  "sort": ["source-order"],
+  "validation": { "notExported": false, "invalidLink": true, "notDocumented": true },
+  "requiredToBeDocumented": ["Class", "Function", "Method", "Interface", "Enum", "Variable", "Constructor"]
+}

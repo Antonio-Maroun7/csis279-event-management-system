@@ -43,6 +43,7 @@ export class PgListenerService
   private stopped = false;
 
   /**
+   * Creates the PgListenerService; Nest provides the dependencies.
    * @param config the DB_* settings of api-nest/.env
    */
   constructor(private readonly config: ConfigService) {}
@@ -149,6 +150,7 @@ export class PgListenerService
   }
 
   /**
+   * Forgets a lost connection and schedules a new one in 5 s (unless the app stops).
    * @param client the connection that was lost
    * @param reason why, for the log
    */

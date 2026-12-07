@@ -9,6 +9,7 @@ import { HealthType } from './graphql/health.type.js';
 @Injectable()
 export class HealthService {
   /**
+   * Creates the HealthService; Nest provides the dependencies.
    * @param sequelize the database connection created by DatabaseModule
    */
   constructor(private readonly sequelize: Sequelize) {}

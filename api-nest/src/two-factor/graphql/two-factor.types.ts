@@ -2,7 +2,9 @@ import { Field, Int, ObjectType } from '@nestjs/graphql';
 import { UserType } from '../../users/graphql/user.type.js';
 
 /** GraphQL type `TwoFactorStatus`. */
-@ObjectType('TwoFactorStatus')
+@ObjectType('TwoFactorStatus', {
+  description: 'Whether 2FA is on, and how many backup codes are left',
+})
 export class TwoFactorStatusType {
   @Field({ description: 'Whether login asks for a code' })
   enabled: boolean;
@@ -14,7 +16,9 @@ export class TwoFactorStatusType {
 }
 
 /** GraphQL type `TwoFactorSetup`: what the user needs to add the account to the app. */
-@ObjectType('TwoFactorSetup')
+@ObjectType('TwoFactorSetup', {
+  description: 'Step 1 of the 2FA setup: the secret and its QR code',
+})
 export class TwoFactorSetupType {
   @Field({
     description: 'The secret in base32, for typing into the app by hand',
@@ -31,9 +35,12 @@ export class TwoFactorSetupType {
 }
 
 /** GraphQL type `TwoFactorEnabled`: the answer of enableTwoFactor. */
-@ObjectType('TwoFactorEnabled')
+@ObjectType('TwoFactorEnabled', {
+  description:
+    'The answer of enableTwoFactor: the user and the backup codes (shown once)',
+})
 export class TwoFactorEnabledType {
-  @Field(() => UserType)
+  @Field(() => UserType, { description: 'The user, with 2FA now on' })
   user: UserType;
 
   @Field(() => [String], {

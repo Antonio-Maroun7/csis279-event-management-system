@@ -15,11 +15,7 @@ import CancelEventModal from "../components/CancelEventModal";
 import ManagedEventFilters from "../components/ManagedEventFilters";
 import ManagedEventsTable from "../components/ManagedEventsTable";
 import { formatNextEvent } from "../eventFormat";
-import {
-  cancelEvent,
-  deleteEvent,
-  publishEvent,
-} from "../store/eventThunks";
+import { cancelEvent, deleteEvent, publishEvent } from "../store/eventThunks";
 import {
   fetchManagedEvents,
   selectManagedEvents,

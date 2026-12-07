@@ -1,4 +1,5 @@
 import graphqlFetch from "../../../shared/api/graphqlFetch";
+import { compactFilter } from "../../../shared/utils/format";
 import { getGraphqlWsClient } from "../../../shared/api/graphqlWsClient";
 
 // the fields of a Notification the bell and the page show
@@ -22,7 +23,7 @@ export const getNotifications = async (filter = {}) => {
         page limit total totalPages unreadCount
       }
     }`,
-    { filter },
+    { filter: compactFilter(filter) },
   );
   return data.myNotifications;
 };

@@ -6,5 +6,5 @@ import { CreateUserDto } from '../../users/dto/create-user.dto.js';
  * with the same validation as CreateUserInput. The role is never chosen by the
  * user: the database gives new accounts the default role (attendee).
  */
-@InputType('RegisterInput')
+@InputType('RegisterInput', { description: 'A new attendee account' })
 export class RegisterDto extends CreateUserDto {}

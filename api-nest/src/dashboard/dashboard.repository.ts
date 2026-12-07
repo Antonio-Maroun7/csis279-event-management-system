@@ -24,6 +24,10 @@ export interface DashboardStatsRow {
  */
 @Injectable()
 export class DashboardRepository {
+  /**
+   * Creates the DashboardRepository; Nest provides the dependencies.
+   * @param sequelize the Sequelize (injected by Nest)
+   */
   constructor(private readonly sequelize: Sequelize) {}
 
   /**

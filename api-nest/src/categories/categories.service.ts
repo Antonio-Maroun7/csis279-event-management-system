@@ -35,6 +35,11 @@ const MANAGE_CODES = [
  */
 @Injectable()
 export class CategoriesService {
+  /**
+   * Creates the CategoriesService; Nest provides the dependencies.
+   * @param categoriesRepository the CategoriesRepository (injected by Nest)
+   * @param permissionsRepository the PermissionsRepository (injected by Nest)
+   */
   constructor(
     private readonly categoriesRepository: CategoriesRepository,
     private readonly permissionsRepository: PermissionsRepository,

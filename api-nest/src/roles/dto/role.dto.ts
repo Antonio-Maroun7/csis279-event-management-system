@@ -15,16 +15,16 @@ const PERMISSIONS_MESSAGE = 'Permissions must be a list of permission codes';
 /**
  * GraphQL input `RoleInput`, used by createRole and updateRole.
  */
-@InputType('RoleInput')
+@InputType('RoleInput', { description: 'The values of a role' })
 export class RoleDto {
-  @Field()
+  @Field({ description: 'Role name (unique, case ignored)' })
   @Transform(trim)
   @IsString({ message: 'Name is required' })
   @IsNotEmpty({ message: 'Name is required' })
   @MaxLength(50, { message: 'Name must be at most 50 characters' })
   name: string;
 
-  @Field(() => String, { nullable: true })
+  @Field(() => String, { description: 'What the role is for', nullable: true })
   @IsOptional()
   @Transform(trimToNull)
   @IsString({ message: 'Description must be text' })

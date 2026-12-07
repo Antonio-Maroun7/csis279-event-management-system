@@ -4,7 +4,10 @@ import {
   required,
 } from "../../shared/utils/validators";
 
+/** The most seats an event can have (the database CHECK says the same). */
 export const MAX_EVENT_CAPACITY = 100000;
+
+/** The highest ticket price (the database CHECK says the same). */
 export const MAX_PRICE = 100000;
 
 /**

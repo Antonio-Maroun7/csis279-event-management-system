@@ -5,7 +5,9 @@ import { EventDto } from './event.dto.js';
 /**
  * GraphQL input `CreateEventInput`: the event fields, and whether to publish it now.
  */
-@InputType('CreateEventInput')
+@InputType('CreateEventInput', {
+  description: 'A new event (the values of EventInput, plus publish)',
+})
 export class CreateEventDto extends EventDto {
   @Field(() => Boolean, {
     nullable: true,

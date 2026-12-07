@@ -20,6 +20,10 @@ import { ProfileService } from '../profile.service.js';
  */
 @Resolver()
 export class ProfileResolver {
+  /**
+   * Creates the ProfileResolver; Nest provides the dependencies.
+   * @param profileService the ProfileService (injected by Nest)
+   */
   constructor(private readonly profileService: ProfileService) {}
 
   /**

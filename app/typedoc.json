@@ -1,0 +1,43 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "name": "EventFlow web app (app) – technical documentation",
+  "entryPoints": [
+    "src"
+  ],
+  "entryPointStrategy": "expand",
+  "exclude": [
+    "**/*.test.js",
+    "**/*.test.jsx",
+    "src/test/**",
+    "src/main.jsx",
+    "**/*.css"
+  ],
+  "tsconfig": "tsconfig.typedoc.json",
+  "out": "../docs/technical/app",
+  "readme": "README.md",
+  "excludeExternals": true,
+  "sort": [
+    "source-order"
+  ],
+  "validation": {
+    "notExported": false,
+    "invalidLink": false,
+    "notDocumented": true
+  },
+  "requiredToBeDocumented": [
+    "Function",
+    "Class",
+    "Method",
+    "Variable"
+  ],
+  "suppressCommentWarningsInDeclarationFiles": true,
+  "intentionallyNotDocumented": [
+    "shared/hooks/useCamera.default.__type.start",
+    "shared/hooks/useCamera.default.__type.stop",
+    "shared/hooks/useCamera.default.__type.capture",
+    "shared/hooks/useCamera.default.__type.switchCamera",
+    "shared/hooks/useUrlFilters.default.__type.setSearchText",
+    "shared/hooks/useUrlFilters.default.__type.setFilter",
+    "shared/hooks/useUrlFilters.default.__type.setPage"
+  ]
+}

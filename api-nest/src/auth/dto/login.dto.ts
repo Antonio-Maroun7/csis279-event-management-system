@@ -6,15 +6,15 @@ import { trim } from '../../common/transforms.js';
 /**
  * GraphQL input `LoginInput`.
  */
-@InputType('LoginInput')
+@InputType('LoginInput', { description: 'Email and password' })
 export class LoginDto {
-  @Field()
+  @Field({ description: 'Email address of the account (case ignored)' })
   @Transform(trim)
   @IsString({ message: 'Email is required' })
   @IsNotEmpty({ message: 'Email is required' })
   email: string;
 
-  @Field()
+  @Field({ description: "The account's password" })
   @IsString({ message: 'Password is required' })
   @IsNotEmpty({ message: 'Password is required' })
   password: string;

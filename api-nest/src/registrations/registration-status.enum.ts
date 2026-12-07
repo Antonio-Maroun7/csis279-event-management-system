@@ -9,7 +9,11 @@ export enum RegistrationStatus {
   CANCELLED = 'cancelled',
 }
 
-registerEnumType(RegistrationStatus, { name: 'RegistrationStatus' });
+registerEnumType(RegistrationStatus, {
+  name: 'RegistrationStatus',
+  description:
+    'CONFIRMED (a seat is taken) or CANCELLED (the seat was given back)',
+});
 
 /**
  * The tabs of the attendee's "My tickets" page.

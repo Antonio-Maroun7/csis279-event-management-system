@@ -69,7 +69,20 @@ const useUrlFilters = () => {
 
   const page = Math.max(1, Number.parseInt(params.get("page"), 10) || 1);
 
-  return { params, page, searchText, setSearchText, setFilter, setPage };
+  return {
+    /** the URLSearchParams of the page */
+    params,
+    /** the page number of the URL (1 when absent) */
+    page,
+    /** what the search box shows (written to the URL after a pause) */
+    searchText,
+    /** sets the search box text */
+    setSearchText,
+    /** setFilter(name, value): writes a filter to the URL, back to page 1 */
+    setFilter,
+    /** setPage(page): writes the page number to the URL */
+    setPage,
+  };
 };
 
 export default useUrlFilters;

@@ -1,4 +1,8 @@
-import { createAsyncThunk, createSelector, createSlice } from "@reduxjs/toolkit";
+import {
+  createAsyncThunk,
+  createSelector,
+  createSlice,
+} from "@reduxjs/toolkit";
 import forSession from "../../../shared/api/forSession";
 import { sessionEnded } from "../../auth/store/authSlice";
 import * as categoryService from "../services/categoryService";
@@ -39,8 +43,9 @@ export const fetchCategories = createAsyncThunk(
  * @param {{ name: string, description?: string|null, isActive?: boolean }} category
  * @returns {Function} a thunk resolving to the new category (use .unwrap() to catch the API's message)
  */
-export const createCategory = createAsyncThunk("categories/create", (category) =>
-  forSession(() => categoryService.createCategory(category)),
+export const createCategory = createAsyncThunk(
+  "categories/create",
+  (category) => forSession(() => categoryService.createCategory(category)),
 );
 
 /**

@@ -15,6 +15,10 @@ import { VenueType } from './venue.type.js';
  */
 @Resolver(() => VenueType)
 export class VenuesResolver {
+  /**
+   * Creates the VenuesResolver; Nest provides the dependencies.
+   * @param venuesService the VenuesService (injected by Nest)
+   */
   constructor(private readonly venuesService: VenuesService) {}
 
   /**
@@ -44,7 +48,7 @@ export class VenuesResolver {
    * @returns the venue
    */
   @Public()
-  @Query(() => VenueType)
+  @Query(() => VenueType, { description: 'One venue' })
   venue(
     @Args('id', { type: () => Int }, ParseIdPipe) id: number,
   ): Promise<VenueRecord> {
@@ -55,7 +59,10 @@ export class VenuesResolver {
    * @param input name, address, city, maxCapacity
    * @returns the new venue – needs venues:create
    */
-  @Mutation(() => VenueType)
+  @Mutation(() => VenueType, {
+    description:
+      'Create a venue (venues:create). CONFLICT when the same name exists in the city',
+  })
   @RequirePermissions('venues:create')
   createVenue(@Args('input') input: VenueDto): Promise<VenueRecord> {
     return this.venuesService.create(input);
@@ -66,7 +73,10 @@ export class VenuesResolver {
    * @param input name, address, city, maxCapacity
    * @returns the updated venue – needs venues:update
    */
-  @Mutation(() => VenueType)
+  @Mutation(() => VenueType, {
+    description:
+      'Change a venue (venues:update). Its capacity cannot go below an event planned there',
+  })
   @RequirePermissions('venues:update')
   updateVenue(
     @Args('id', { type: () => Int }, ParseIdPipe) id: number,
@@ -79,7 +89,9 @@ export class VenuesResolver {
    * @param id the venue id
    * @returns true – needs venues:delete
    */
-  @Mutation(() => Boolean)
+  @Mutation(() => Boolean, {
+    description: 'Delete a venue (venues:delete). CONFLICT while events use it',
+  })
   @RequirePermissions('venues:delete')
   async deleteVenue(
     @Args('id', { type: () => Int }, ParseIdPipe) id: number,

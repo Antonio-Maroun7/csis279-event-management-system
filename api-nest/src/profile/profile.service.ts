@@ -13,6 +13,11 @@ import { ProfileDto } from './dto/profile.dto.js';
  */
 @Injectable()
 export class ProfileService {
+  /**
+   * Creates the ProfileService; Nest provides the dependencies.
+   * @param usersRepository the UsersRepository (injected by Nest)
+   * @param authService the AuthService (injected by Nest)
+   */
   constructor(
     private readonly usersRepository: UsersRepository,
     private readonly authService: AuthService,

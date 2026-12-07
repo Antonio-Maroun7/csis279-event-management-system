@@ -41,6 +41,13 @@ export class TwoFactorService {
   /** TWO_FACTOR_ENCRYPTION_KEY: encrypts the secrets saved in the database. */
   private readonly encryptionKey: string;
 
+  /**
+   * Creates the TwoFactorService; Nest provides the dependencies.
+   * @param twoFactorRepository the TwoFactorRepository (injected by Nest)
+   * @param usersRepository the UsersRepository (injected by Nest)
+   * @param authService the AuthService (injected by Nest)
+   * @param config the ConfigService (injected by Nest)
+   */
   constructor(
     private readonly twoFactorRepository: TwoFactorRepository,
     private readonly usersRepository: UsersRepository,

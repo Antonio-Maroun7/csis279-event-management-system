@@ -12,6 +12,7 @@ import { PermissionType } from './permission.type.js';
 @Resolver(() => PermissionType)
 export class PermissionsResolver {
   /**
+   * Creates the PermissionsResolver; Nest provides the dependencies.
    * @param permissionsRepository reads the permissions table
    */
   constructor(private readonly permissionsRepository: PermissionsRepository) {}

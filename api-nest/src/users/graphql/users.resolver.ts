@@ -16,6 +16,10 @@ import { UserType } from './user.type.js';
  */
 @Resolver(() => UserType)
 export class UsersResolver {
+  /**
+   * Creates the UsersResolver; Nest provides the dependencies.
+   * @param usersService the UsersService (injected by Nest)
+   */
   constructor(private readonly usersService: UsersService) {}
   /**
    * @param filter optional search, roleId, page and limit
@@ -36,7 +40,9 @@ export class UsersResolver {
    * @param id the user id
    * @returns the user – needs users:read
    */
-  @Query(() => UserType)
+  @Query(() => UserType, {
+    description: 'One user with their roles (users:read)',
+  })
   @RequirePermissions('users:read')
   user(
     @Args('id', { type: () => Int }, ParseIdPipe) id: number,
@@ -48,7 +54,10 @@ export class UsersResolver {
    * @param input profile fields and password
    * @returns the new user (with the default role) – needs users:create
    */
-  @Mutation(() => UserType)
+  @Mutation(() => UserType, {
+    description:
+      'Create an account (users:create); the database gives it the default role',
+  })
   @RequirePermissions('users:create')
   createUser(@Args('input') input: CreateUserDto): Promise<UserRecord> {
     return this.usersService.create(input);
@@ -59,7 +68,10 @@ export class UsersResolver {
    * @param input profile fields
    * @returns the updated user – needs users:update
    */
-  @Mutation(() => UserType)
+  @Mutation(() => UserType, {
+    description:
+      "Change a user's first name, last name and email (users:update)",
+  })
   @RequirePermissions('users:update')
   updateUser(
     @Args('id', { type: () => Int }, ParseIdPipe) id: number,
@@ -73,7 +85,10 @@ export class UsersResolver {
    * @param request the HTTP request (to know who is deleting)
    * @returns true – needs users:delete
    */
-  @Mutation(() => Boolean)
+  @Mutation(() => Boolean, {
+    description:
+      'Delete an account (users:delete). Not your own; CONFLICT while the user has events or registrations',
+  })
   @RequirePermissions('users:delete')
   async deleteUser(
     @Args('id', { type: () => Int }, ParseIdPipe) id: number,
@@ -90,7 +105,10 @@ export class UsersResolver {
    * @param request the HTTP request (to know who is changing roles)
    * @returns the user with the new roles – needs roles:manage
    */
-  @Mutation(() => UserType)
+  @Mutation(() => UserType, {
+    description:
+      'Replace all the roles of a user (roles:manage). Not your own roles; the last admin always remains',
+  })
   @RequirePermissions('roles:manage')
   updateUserRoles(
     @Args('id', { type: () => Int }, ParseIdPipe) id: number,

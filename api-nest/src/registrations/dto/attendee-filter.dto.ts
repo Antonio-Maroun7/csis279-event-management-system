@@ -14,7 +14,9 @@ import { trimToNull } from '../../common/transforms.js';
 /**
  * GraphQL input `AttendeeFilterInput` for the attendee list of an event.
  */
-@InputType('AttendeeFilterInput')
+@InputType('AttendeeFilterInput', {
+  description: 'Filters of the attendee list',
+})
 export class AttendeeFilterDto {
   @Field(() => String, {
     nullable: true,

@@ -16,6 +16,7 @@ export class CategoriesLoader extends DataLoader<
   CategoryRecord | null
 > {
   /**
+   * Creates the CategoriesLoader; Nest provides the dependencies.
    * @param categoriesRepository loads many categories at once
    */
   constructor(categoriesRepository: CategoriesRepository) {

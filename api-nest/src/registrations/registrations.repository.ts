@@ -142,6 +142,11 @@ const containsPattern = (text: string) =>
  */
 @Injectable()
 export class RegistrationsRepository {
+  /**
+   * Creates the RegistrationsRepository; Nest provides the dependencies.
+   * @param registrationModel the typeof Registration (injected by Nest)
+   * @param sequelize the Sequelize (injected by Nest)
+   */
   constructor(
     @InjectModel(Registration)
     private readonly registrationModel: typeof Registration,

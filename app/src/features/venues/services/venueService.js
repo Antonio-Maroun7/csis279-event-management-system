@@ -1,4 +1,5 @@
 import graphqlFetch from "../../../shared/api/graphqlFetch";
+import { compactFilter } from "../../../shared/utils/format";
 
 // every operation returns the same fields, so the slice can swap a venue
 // for the one the API sends back
@@ -16,7 +17,7 @@ export const getVenues = async (filter = {}) => {
     `query Venues($filter: VenueFilterInput) {
       venues(filter: $filter) { ${VENUE} }
     }`,
-    { filter },
+    { filter: compactFilter(filter) },
   );
   return data.venues;
 };

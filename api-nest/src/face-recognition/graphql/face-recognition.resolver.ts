@@ -21,6 +21,10 @@ import { FaceCheckInResultType, FaceProfileType } from './face-profile.type.js';
  */
 @Resolver()
 export class FaceRecognitionResolver {
+  /**
+   * Creates the FaceRecognitionResolver; Nest provides the dependencies.
+   * @param faceRecognitionService the FaceRecognitionService (injected by Nest)
+   */
   constructor(
     private readonly faceRecognitionService: FaceRecognitionService,
   ) {}

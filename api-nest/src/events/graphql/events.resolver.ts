@@ -34,6 +34,7 @@ import { EventType } from './event.type.js';
 @Resolver(() => EventType)
 export class EventsResolver {
   /**
+   * Creates the EventsResolver; Nest provides the dependencies.
    * @param eventsService the business rules
    * @param categoriesLoader batches the categories of all events in one query
    * @param venuesLoader batches the venues
@@ -70,7 +71,10 @@ export class EventsResolver {
    * @returns the event
    */
   @Public()
-  @Query(() => EventType)
+  @Query(() => EventType, {
+    description:
+      'One event. Public; a draft only for its organizer (NOT_FOUND for anybody else)',
+  })
   event(
     @Args('id', { type: () => Int }, ParseIdPipe) id: number,
     @Context('req') request: AuthenticatedRequest,
@@ -102,7 +106,10 @@ export class EventsResolver {
    * @param request the HTTP request (the user becomes the organizer)
    * @returns the new event
    */
-  @Mutation(() => EventType)
+  @Mutation(() => EventType, {
+    description:
+      'Create an event, as a draft or published at once with publish: true (events:create). CONFLICT on double booking',
+  })
   @RequirePermissions('events:create')
   createEvent(
     @Args('input') input: CreateEventDto,
@@ -117,7 +124,10 @@ export class EventsResolver {
    * @param request the HTTP request
    * @returns the updated event
    */
-  @Mutation(() => EventType)
+  @Mutation(() => EventType, {
+    description:
+      'Change an event (its organizer, or events:manage_any). The database checks the times, the venue and the seats already taken',
+  })
   @RequirePermissions('events:create')
   updateEvent(
     @Args('id', { type: () => Int }, ParseIdPipe) id: number,
@@ -132,7 +142,10 @@ export class EventsResolver {
    * @param request the HTTP request
    * @returns the published event
    */
-  @Mutation(() => EventType)
+  @Mutation(() => EventType, {
+    description:
+      'Publish a draft (its organizer, or events:manage_any): it becomes public and open for registration',
+  })
   @RequirePermissions('events:create')
   publishEvent(
     @Args('id', { type: () => Int }, ParseIdPipe) id: number,
@@ -146,7 +159,10 @@ export class EventsResolver {
    * @param request the HTTP request
    * @returns the cancelled event
    */
-  @Mutation(() => EventType)
+  @Mutation(() => EventType, {
+    description:
+      'Cancel an event (its organizer, or events:manage_any). Confirmed attendees are notified; registrations stay in the history',
+  })
   @RequirePermissions('events:create')
   cancelEvent(
     @Args('id', { type: () => Int }, ParseIdPipe) id: number,

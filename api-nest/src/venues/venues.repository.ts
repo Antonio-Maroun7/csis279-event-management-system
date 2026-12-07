@@ -61,6 +61,11 @@ const toRow = (venue: VenueDto) => ({
  */
 @Injectable()
 export class VenuesRepository {
+  /**
+   * Creates the VenuesRepository; Nest provides the dependencies.
+   * @param venueModel the typeof Venue (injected by Nest)
+   * @param sequelize the Sequelize (injected by Nest)
+   */
   constructor(
     @InjectModel(Venue) private readonly venueModel: typeof Venue,
     private readonly sequelize: Sequelize,

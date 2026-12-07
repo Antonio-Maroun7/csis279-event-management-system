@@ -220,7 +220,11 @@ const eventsSlice = createSlice({
   },
 });
 
-export const { eventsInvalidated, seatsChanged } = eventsSlice.actions;
+/** Action: every cached event is out of date; the pages that show them reload. */
+export const eventsInvalidated = eventsSlice.actions.eventsInvalidated;
+
+/** Action: live seat numbers of one event. payload: { eventId, seatsTaken, seatsLeft, status }. */
+export const seatsChanged = eventsSlice.actions.seatsChanged;
 
 // ── Selectors ────────────────────────────────────────────────
 

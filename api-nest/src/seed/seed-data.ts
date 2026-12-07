@@ -53,6 +53,7 @@ export interface SeedEvent {
 /** The time zone offset of the local times below (Lebanon, winter time). */
 export const LOCAL_OFFSET = '+02:00';
 
+/** The demo categories (one hidden on purpose). */
 export const SEED_CATEGORIES: SeedCategory[] = [
   {
     name: 'Technology',
@@ -102,6 +103,7 @@ export const SEED_CATEGORIES: SeedCategory[] = [
   },
 ];
 
+/** The demo venues, in several Lebanese cities (40 to 800 seats). */
 export const SEED_VENUES: SeedVenue[] = [
   {
     name: 'Innovation Hall',
@@ -161,6 +163,10 @@ export const SEED_VENUES: SeedVenue[] = [
 
 const KOURA = (name: string) => ({ name, city: 'Koura' });
 
+/**
+ * The demo events: mostly published, a few drafts, two cancelled, one with
+ * 3 seats (sold out with --with-registrations), one starting within 24 hours.
+ */
 export const SEED_EVENTS: SeedEvent[] = [
   {
     title: 'AI & The Future of Software',

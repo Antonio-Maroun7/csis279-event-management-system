@@ -58,13 +58,23 @@ const authSlice = createSlice({
   },
 });
 
-export const {
-  sessionStarted,
-  sessionEnded,
-  userUpdated,
-  twoFactorRequired,
-  twoFactorCancelled,
-} = authSlice.actions;
+/** Action: a session starts (login, 2FA, register, refresh). payload: the session user. */
+export const sessionStarted = authSlice.actions.sessionStarted;
+
+/**
+ * Action: the session ends; EVERY slice resets on it.
+ * Call it as sessionEnded(reason): "logout" | "expired" | "unreachable" | "switched".
+ */
+export const sessionEnded = authSlice.actions.sessionEnded;
+
+/** Action: some fields of the session user changed (name, 2FA). payload: the new values. */
+export const userUpdated = authSlice.actions.userUpdated;
+
+/** Action: login needs the 2FA step. payload: { twoFactorToken, remember }. */
+export const twoFactorRequired = authSlice.actions.twoFactorRequired;
+
+/** Action: "Back to sign in" on the 2FA page: forgets the half-finished login. */
+export const twoFactorCancelled = authSlice.actions.twoFactorCancelled;
 
 // ── Selectors ────────────────────────────────────────────────
 

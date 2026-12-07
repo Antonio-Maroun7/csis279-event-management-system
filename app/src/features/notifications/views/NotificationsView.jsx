@@ -135,7 +135,10 @@ const NotificationsView = () => {
         </div>
       ) : (
         <>
-          <div className="card notif-page-list" aria-busy={status === "loading"}>
+          <div
+            className="card notif-page-list"
+            aria-busy={status === "loading"}
+          >
             <ul className="notif-list">
               {items.map((notification) => (
                 <NotificationItem

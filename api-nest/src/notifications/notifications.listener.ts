@@ -25,6 +25,7 @@ export class NotificationsListener implements OnModuleInit {
   private readonly logger = new Logger(NotificationsListener.name);
 
   /**
+   * Creates the NotificationsListener; Nest provides the dependencies.
    * @param pgListener the shared LISTEN connection
    * @param notificationsRepository reads the new notification
    * @param pubSub delivers it to the subscriptions

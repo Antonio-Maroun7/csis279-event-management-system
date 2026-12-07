@@ -1,8 +1,11 @@
 import graphqlFetch from "../../../shared/api/graphqlFetch";
+import { compactFilter } from "../../../shared/utils/format";
 import { getGraphqlWsClient } from "../../../shared/api/graphqlWsClient";
 
-// every field the event pages show; shared by all the queries and mutations
-// below so a returned event always has the same shape
+/**
+ * Every field the event pages show; shared by all the queries and mutations
+ * so a returned event always has the same shape.
+ */
 export const EVENT_FIELDS = `
   id title description startTime endTime capacity price status
   seatsTaken seatsLeft isPast categoryId venueId organizerId
@@ -30,7 +33,7 @@ export const getEvents = async (filter = {}) => {
     `query Events($filter: EventFilterInput) {
       events(filter: $filter) { ${PAGE_FIELDS} items { ${EVENT_FIELDS} } }
     }`,
-    { filter },
+    { filter: compactFilter(filter) },
   );
   return data.events;
 };
@@ -67,7 +70,7 @@ export const getManagedEvents = async (filter = {}) => {
         items { ${EVENT_FIELDS} }
       }
     }`,
-    { filter },
+    { filter: compactFilter(filter) },
   );
   return data.myEvents;
 };

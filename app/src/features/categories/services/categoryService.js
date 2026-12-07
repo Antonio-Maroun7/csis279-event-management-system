@@ -1,4 +1,5 @@
 import graphqlFetch from "../../../shared/api/graphqlFetch";
+import { compactFilter } from "../../../shared/utils/format";
 
 // every operation returns the same fields, so the slice can swap a category
 // for the one the API sends back
@@ -16,7 +17,7 @@ export const getCategories = async (filter = {}) => {
     `query Categories($filter: CategoryFilterInput) {
       categories(filter: $filter) { ${CATEGORY} }
     }`,
-    { filter },
+    { filter: compactFilter(filter) },
   );
   return data.categories;
 };

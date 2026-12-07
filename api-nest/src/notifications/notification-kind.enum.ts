@@ -19,4 +19,8 @@ export enum NotificationKind {
   SOLD_OUT = 'sold_out',
 }
 
-registerEnumType(NotificationKind, { name: 'NotificationKind' });
+registerEnumType(NotificationKind, {
+  name: 'NotificationKind',
+  description:
+    'What a notification is about: REGISTERED, CHECKED_IN, UPDATED, CANCELLED, SOLD_OUT or REMINDER',
+});

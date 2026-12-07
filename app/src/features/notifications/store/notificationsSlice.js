@@ -7,10 +7,10 @@ import forSession from "../../../shared/api/forSession";
 import { sessionEnded } from "../../auth/store/authSlice";
 import * as notificationService from "../services/notificationService";
 
-// how many notifications the bell dropdown shows
+/** How many notifications the bell dropdown shows. */
 export const RECENT_LIMIT = 5;
 
-// notifications per page on /notifications
+/** Notifications per page on /notifications. */
 export const PAGE_SIZE = 10;
 
 /**
@@ -292,7 +292,12 @@ const notificationsSlice = createSlice({
   },
 });
 
-export const { notificationReceived } = notificationsSlice.actions;
+/**
+ * Action: a notification arrived over the WebSocket (prepended, badge + 1, no duplicates).
+ * payload: { id, eventId, eventTitle, type, message, isRead, createdAt }
+ */
+export const notificationReceived =
+  notificationsSlice.actions.notificationReceived;
 
 // ── Selectors ────────────────────────────────────────────────
 

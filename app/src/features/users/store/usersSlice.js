@@ -81,8 +81,9 @@ export const updateUserRoles = createAsyncThunk(
  * @param {number} id
  * @returns the thunk action; resolves to the updated user
  */
-export const resetUserTwoFactor = createAsyncThunk("users/resetTwoFactor", (id) =>
-  forSession(() => userService.resetUserTwoFactor(id)),
+export const resetUserTwoFactor = createAsyncThunk(
+  "users/resetTwoFactor",
+  (id) => forSession(() => userService.resetUserTwoFactor(id)),
 );
 
 const initialState = {

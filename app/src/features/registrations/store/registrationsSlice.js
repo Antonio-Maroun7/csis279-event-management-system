@@ -1,8 +1,4 @@
-import {
-  createAsyncThunk,
-  createSlice,
-  isAnyOf,
-} from "@reduxjs/toolkit";
+import { createAsyncThunk, createSlice, isAnyOf } from "@reduxjs/toolkit";
 import forSession from "../../../shared/api/forSession";
 import { sessionEnded } from "../../auth/store/authSlice";
 import { eventMutations } from "../../events/store/eventThunks";
@@ -72,7 +68,8 @@ export const fetchMyRegistrations = createAsyncThunk(
   },
   {
     condition: (filter, { getState }) => {
-      const { status, key, stale, fetchedAt } = getState().registrations.tickets;
+      const { status, key, stale, fetchedAt } =
+        getState().registrations.tickets;
       if (key !== toFilterKey(filter)) return true;
       // loading: only start another request if something changed meanwhile
       if (status === "loading") return stale;
@@ -203,7 +200,10 @@ const registrationsSlice = createSlice({
       })
       .addCase(fetchMyRegistration.pending, (state, action) => {
         const eventId = action.meta.arg;
-        const entry = state.mine[eventId] ?? { registration: null, fetchedAt: 0 };
+        const entry = state.mine[eventId] ?? {
+          registration: null,
+          fetchedAt: 0,
+        };
         Object.assign(entry, {
           status: "loading",
           error: null,
@@ -274,7 +274,9 @@ const registrationsSlice = createSlice({
   },
 });
 
-export const { registrationsInvalidated } = registrationsSlice.actions;
+/** Action: every cached registration is out of date (My tickets and the registration box reload). */
+export const registrationsInvalidated =
+  registrationsSlice.actions.registrationsInvalidated;
 
 // ── Selectors ────────────────────────────────────────────────
 

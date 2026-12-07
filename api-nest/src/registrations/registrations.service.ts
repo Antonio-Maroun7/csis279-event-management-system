@@ -47,6 +47,11 @@ export interface CheckInResult {
  */
 @Injectable()
 export class RegistrationsService {
+  /**
+   * Creates the RegistrationsService; Nest provides the dependencies.
+   * @param registrationsRepository the RegistrationsRepository (injected by Nest)
+   * @param eventsService the EventsService (injected by Nest)
+   */
   constructor(
     private readonly registrationsRepository: RegistrationsRepository,
     private readonly eventsService: EventsService,

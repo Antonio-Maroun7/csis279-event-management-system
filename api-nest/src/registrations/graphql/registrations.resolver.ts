@@ -39,6 +39,7 @@ import { AttendeeType, RegistrationType } from './registration.type.js';
 @Resolver(() => RegistrationType)
 export class RegistrationsResolver {
   /**
+   * Creates the RegistrationsResolver; Nest provides the dependencies.
    * @param registrationsService the business rules
    * @param eventsLoader batches the events of all registrations in one query
    */
@@ -86,7 +87,10 @@ export class RegistrationsResolver {
    * @param request the HTTP request
    * @returns the new registration and its ticket – needs registrations:create
    */
-  @Mutation(() => RegistrationType)
+  @Mutation(() => RegistrationType, {
+    description:
+      'Take a seat at an event (registrations:create). CONFLICT: sold out, already registered or registration closed',
+  })
   @RequirePermissions('registrations:create')
   registerForEvent(
     @Args('eventId', { type: () => Int }, ParseIdPipe) eventId: number,
@@ -100,7 +104,10 @@ export class RegistrationsResolver {
    * @param request the HTTP request
    * @returns the cancelled registration – needs registrations:create
    */
-  @Mutation(() => RegistrationType)
+  @Mutation(() => RegistrationType, {
+    description:
+      'Cancel your own registration before the event starts: the seat is given back',
+  })
   @RequirePermissions('registrations:create')
   cancelRegistration(
     @Args('id', { type: () => Int }, ParseIdPipe) id: number,
@@ -117,7 +124,10 @@ export class RegistrationsResolver {
    * @param request the HTTP request
    * @returns one page of confirmed attendees and the check-in numbers
    */
-  @Query(() => AttendeePageType)
+  @Query(() => AttendeePageType, {
+    description:
+      'The attendees of an event with the check-in numbers (organizer of the event, or events:manage_any)',
+  })
   @RequirePermissions('events:create')
   eventAttendees(
     @Args('eventId', { type: () => Int }, ParseIdPipe) eventId: number,
@@ -137,7 +147,10 @@ export class RegistrationsResolver {
    * @param request the HTTP request
    * @returns "<Name> checked in" and the registration
    */
-  @Mutation(() => CheckInResultType)
+  @Mutation(() => CheckInResultType, {
+    description:
+      'Check in a ticket at the door by its code (organizer of the event, or events:manage_any). CONFLICT when already checked in or cancelled',
+  })
   @RequirePermissions('events:create')
   checkInTicket(
     @Args('input') input: CheckInDto,
@@ -169,6 +182,7 @@ export class RegistrationsResolver {
 @Resolver(() => AttendeeType)
 export class AttendeesResolver {
   /**
+   * Creates the AttendeesResolver; Nest provides the dependencies.
    * @param eventsLoader batches the events
    */
   constructor(private readonly eventsLoader: EventsLoader) {}

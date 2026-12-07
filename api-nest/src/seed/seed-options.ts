@@ -21,6 +21,7 @@ export interface SeedUser {
 /** The seed refuses to go on (bad option, no possible organizer...). */
 export class SeedError extends Error {
   /**
+   * Creates the SeedError; Nest provides the dependencies.
    * @param message what to tell the person who ran the seed
    */
   constructor(message: string) {

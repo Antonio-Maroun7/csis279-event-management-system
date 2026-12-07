@@ -1,4 +1,8 @@
-import { collectErrors, maxLength, required } from "../../shared/utils/validators";
+import {
+  collectErrors,
+  maxLength,
+  required,
+} from "../../shared/utils/validators";
 
 /**
  * @param {{ name: string, description: string }} values the role form

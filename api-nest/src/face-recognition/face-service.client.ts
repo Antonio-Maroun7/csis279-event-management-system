@@ -35,6 +35,10 @@ interface EmbeddingAnswer {
 export class FaceServiceClient {
   private readonly logger = new Logger(FaceServiceClient.name);
 
+  /**
+   * Creates the FaceServiceClient; Nest provides the dependencies.
+   * @param config the ConfigService (injected by Nest)
+   */
   constructor(private readonly config: ConfigService) {}
 
   /**

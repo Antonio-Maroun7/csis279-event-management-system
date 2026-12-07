@@ -16,6 +16,7 @@ import { EventSeatsType } from './event-seats.type.js';
 @Resolver()
 export class EventSeatsResolver {
   /**
+   * Creates the EventSeatsResolver; Nest provides the dependencies.
    * @param pubSub the seat changes forwarded by EventSeatsListener
    */
   constructor(@Inject(EVENT_SEATS_PUB_SUB) private readonly pubSub: PubSub) {}

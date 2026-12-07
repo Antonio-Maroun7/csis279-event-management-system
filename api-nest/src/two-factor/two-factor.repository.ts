@@ -19,6 +19,11 @@ export interface TwoFactorUser {
  */
 @Injectable()
 export class TwoFactorRepository {
+  /**
+   * Creates the TwoFactorRepository; Nest provides the dependencies.
+   * @param userModel the typeof User (injected by Nest)
+   * @param sequelize the Sequelize (injected by Nest)
+   */
   constructor(
     @InjectModel(User) private readonly userModel: typeof User,
     private readonly sequelize: Sequelize,

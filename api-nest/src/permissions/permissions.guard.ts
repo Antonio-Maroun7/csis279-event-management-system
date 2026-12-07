@@ -18,6 +18,7 @@ import { PERMISSIONS_KEY } from './require-permissions.decorator.js';
 @Injectable()
 export class PermissionsGuard implements CanActivate {
   /**
+   * Creates the PermissionsGuard; Nest provides the dependencies.
    * @param reflector reads the @RequirePermissions() metadata
    * @param permissionsRepository loads the user's permission codes
    */

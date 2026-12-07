@@ -13,16 +13,22 @@ import { trim, trimToNull } from '../../common/transforms.js';
  * GraphQL input `CategoryInput`, used by createCategory and updateCategory.
  * The limits match the database (varchar(100), CHECK on description).
  */
-@InputType('CategoryInput')
+@InputType('CategoryInput', { description: 'The values of a category' })
 export class CategoryDto {
-  @Field()
+  @Field({
+    description: 'Category name (unique, case ignored, at most 100 characters)',
+  })
   @Transform(trim)
   @IsString({ message: 'Name is required' })
   @IsNotEmpty({ message: 'Name is required' })
   @MaxLength(100, { message: 'Name must be at most 100 characters' })
   name: string;
 
-  @Field(() => String, { nullable: true })
+  @Field(() => String, {
+    description:
+      'What kind of events belong here (optional, at most 500 characters)',
+    nullable: true,
+  })
   @IsOptional()
   @Transform(trimToNull)
   @IsString({ message: 'Description must be text' })

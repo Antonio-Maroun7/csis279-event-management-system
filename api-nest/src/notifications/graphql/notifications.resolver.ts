@@ -28,6 +28,7 @@ import { NotificationPageType, NotificationType } from './notification.type.js';
 @Resolver(() => NotificationType)
 export class NotificationsResolver {
   /**
+   * Creates the NotificationsResolver; Nest provides the dependencies.
    * @param notificationsService the rules
    * @param pubSub where NotificationsListener publishes new notifications
    */
@@ -54,7 +55,10 @@ export class NotificationsResolver {
    * @param request the HTTP request
    * @returns the number on the bell
    */
-  @Query(() => Int)
+  @Query(() => Int, {
+    description:
+      'Number of unread notifications of the logged-in user (the bell badge)',
+  })
   unreadNotificationCount(
     @Context('req') request: AuthenticatedRequest,
   ): Promise<number> {
@@ -66,7 +70,9 @@ export class NotificationsResolver {
    * @param request the HTTP request
    * @returns the notification, now read
    */
-  @Mutation(() => NotificationType)
+  @Mutation(() => NotificationType, {
+    description: 'Mark one of your notifications as read',
+  })
   markNotificationRead(
     @Args('id', { type: () => Int }, ParseIdPipe) id: number,
     @Context('req') request: AuthenticatedRequest,
@@ -78,7 +84,10 @@ export class NotificationsResolver {
    * @param request the HTTP request
    * @returns how many notifications were marked as read
    */
-  @Mutation(() => Int)
+  @Mutation(() => Int, {
+    description:
+      'Mark every notification of the logged-in user as read; returns how many changed',
+  })
   markAllNotificationsRead(
     @Context('req') request: AuthenticatedRequest,
   ): Promise<number> {

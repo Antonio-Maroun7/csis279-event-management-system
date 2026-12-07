@@ -3,11 +3,13 @@ const TOKEN_KEY = "token";
 /** The key under which the token is saved (also what the "storage" event reports). */
 export { TOKEN_KEY };
 
-// fired when the API rejects the token, so the app can send the user back to login
+/** Window event fired when the API rejects the token, so the app can send the user back to login. */
 export const SESSION_EXPIRED_EVENT = "auth:session-expired";
 
-// fired every time the saved token is replaced or removed (login, logout, new
-// token after a password change), so the WebSocket can reconnect as the right user
+/**
+ * Window event fired every time the saved token is replaced or removed (login,
+ * logout, new token after a password change), so the WebSocket reconnects as the right user.
+ */
 export const TOKEN_CHANGED_EVENT = "auth:token-changed";
 
 /**

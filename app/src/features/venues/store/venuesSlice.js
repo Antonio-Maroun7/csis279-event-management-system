@@ -1,4 +1,8 @@
-import { createAsyncThunk, createSelector, createSlice } from "@reduxjs/toolkit";
+import {
+  createAsyncThunk,
+  createSelector,
+  createSlice,
+} from "@reduxjs/toolkit";
 import forSession from "../../../shared/api/forSession";
 import { sessionEnded } from "../../auth/store/authSlice";
 import * as venueService from "../services/venueService";
@@ -144,7 +148,9 @@ const venuesSlice = createSlice({
         }
       })
       .addCase(deleteVenue.fulfilled, (state, action) => {
-        state.items = state.items.filter((venue) => venue.id !== action.meta.arg);
+        state.items = state.items.filter(
+          (venue) => venue.id !== action.meta.arg,
+        );
       })
       .addCase(sessionEnded, () => initialState);
   },

@@ -43,7 +43,12 @@ const AdminUsersView = () => {
   const dispatch = useDispatch();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const { items: users, page, total, totalPages } = useSelector(selectUsersPage);
+  const {
+    items: users,
+    page,
+    total,
+    totalPages,
+  } = useSelector(selectUsersPage);
   const loading = useSelector(selectUsersLoading);
   const error = useSelector(selectUsersError);
   const errorCode = useSelector(selectUsersErrorCode);
@@ -162,7 +167,9 @@ const AdminUsersView = () => {
       }
       notify(`${getFullName(updated)} was updated.`);
     } else {
-      const created = await dispatch(createUser({ ...input, password })).unwrap();
+      const created = await dispatch(
+        createUser({ ...input, password }),
+      ).unwrap();
       notify(`${getFullName(created)} was created.`);
       reload();
     }
@@ -256,7 +263,9 @@ const AdminUsersView = () => {
         subtitle="Create accounts, assign roles, reset two-factor authentication and remove inactive users."
         actions={
           can("users:create") && (
-            <Button onClick={() => setUserForm({ user: null })}>New user</Button>
+            <Button onClick={() => setUserForm({ user: null })}>
+              New user
+            </Button>
           )
         }
       />

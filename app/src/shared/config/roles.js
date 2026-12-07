@@ -6,18 +6,21 @@
 
 export const ROLES = ["attendee", "organizer", "admin"];
 
+/** The label shown for each main role. */
 export const ROLE_LABELS = {
   attendee: "Attendee",
   organizer: "Organizer",
   admin: "Administrator",
 };
 
+/** The Badge color of each main role. */
 export const ROLE_COLORS = {
   attendee: "blue",
   organizer: "purple",
   admin: "amber",
 };
 
+/** The navigation links (top bar, sidebar, phone bar) of each main role. */
 export const NAV_ITEMS = {
   // navigation items for each role
   attendee: [

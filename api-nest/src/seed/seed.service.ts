@@ -121,6 +121,10 @@ export const eventTimes = (
  */
 @Injectable()
 export class SeedService {
+  /**
+   * Creates the SeedService; Nest provides the dependencies.
+   * @param sequelize the Sequelize (injected by Nest)
+   */
   constructor(private readonly sequelize: Sequelize) {}
 
   /**

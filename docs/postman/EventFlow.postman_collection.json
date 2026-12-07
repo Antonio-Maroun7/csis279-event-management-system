@@ -1,0 +1,924 @@
+{
+  "info": {
+    "name": "EventFlow GraphQL API",
+    "description": "Every request goes to {{baseUrl}} (POST, GraphQL body). Run **Auth / Login** first: its test script saves the token in the collection variable {{token}}, sent as `Authorization: Bearer {{token}}` by every other request.\n\nErrors come back with HTTP 200 and `errors[0].extensions.code` (BAD_REQUEST, UNAUTHENTICATED, FORBIDDEN, NOT_FOUND, CONFLICT, TOO_MANY_REQUESTS, SERVICE_UNAVAILABLE). See docs/api-usage.md.\n\nSubscriptions (WebSocket, protocol graphql-ws) can't be stored in a v2.1 collection: in Postman use New → GraphQL, URL ws://localhost:3000/api/graphql, connection parameters {\"Authorization\": \"Bearer <token>\"}, and `subscription { notificationAdded { id type message eventId } }` or `subscription { eventSeatsChanged(eventId: 1) { seatsTaken seatsLeft status } }` (public).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/graphql"
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "eventId",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const token = body.data && body.data.login && body.data.login.token;",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "pm.test('no GraphQL error', () => pm.expect(body.errors).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation Login($input: LoginInput!) {\n  login(input: $input) {\n    token\n    requiresTwoFactor\n    twoFactorToken\n    user { id firstName lastName email roles { name } permissions }\n  }\n}",
+                "variables": "{\n  \"input\": {\n    \"email\": \"attendee@eventflow.com\",\n    \"password\": \"Attendee123\"\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            },
+            "description": "Saves the session token in {{token}}. With 2FA on, use Verify 2FA with the twoFactorToken."
+          },
+          "response": []
+        },
+        {
+          "name": "Verify 2FA (second step)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const token = body.data && body.data.verifyTwoFactorLogin && body.data.verifyTwoFactorLogin.token;",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "pm.test('no GraphQL error', () => pm.expect(body.errors).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation Verify($input: VerifyTwoFactorLoginInput!) {\n  verifyTwoFactorLogin(input: $input) { token usedBackupCode backupCodesLeft user { id email } }\n}",
+                "variables": "{\n  \"input\": {\n    \"twoFactorToken\": \"<from Login>\",\n    \"code\": \"123456\"\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Register (attendee)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const token = body.data && body.data.register && body.data.register.token;",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "pm.test('no GraphQL error', () => pm.expect(body.errors).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation Register($input: RegisterInput!) {\n  register(input: $input) { token user { id email permissions } }\n}",
+                "variables": "{\n  \"input\": {\n    \"firstName\": \"New\",\n    \"lastName\": \"User\",\n    \"email\": \"new.user@example.com\",\n    \"password\": \"Newuser123\"\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query Me {\n  me { id firstName lastName email twoFactorEnabled roles { name } permissions }\n}",
+                "variables": "{}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Change my password (new token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const token = body.data && body.data.changeMyPassword && body.data.changeMyPassword.token;",
+                  "if (token) { pm.collectionVariables.set('token', token); }",
+                  "pm.test('no GraphQL error', () => pm.expect(body.errors).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation ChangeMyPassword($input: ChangePasswordInput!) {\n  changeMyPassword(input: $input) { token user { id } }\n}",
+                "variables": "{\n  \"input\": {\n    \"currentPassword\": \"Attendee123\",\n    \"newPassword\": \"Attendee456\"\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            },
+            "description": "The old tokens stop working: the new one is saved in {{token}}."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Events (public)",
+      "item": [
+        {
+          "name": "Events (filters, page)",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query Events($filter: EventFilterInput) {\n  events(filter: $filter) {\n    total totalPages page\n    items { id title startTime price seatsLeft status category { name } venue { name city } }\n  }\n}",
+                "variables": "{\n  \"filter\": {\n    \"search\": \"\",\n    \"page\": 1,\n    \"limit\": 9\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Event",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query Event($id: Int!) {\n  event(id: $id) { id title description startTime endTime capacity seatsTaken seatsLeft price status venue { name city } organizer { firstName lastName } }\n}",
+                "variables": "{\n  \"id\": 1\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Categories",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query { categories { id name isActive } }",
+                "variables": "{}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Venues and cities",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "noauth"
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query { venues { id name city maxCapacity } venueCities }",
+                "variables": "{}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Organizer",
+      "item": [
+        {
+          "name": "My events (counts)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query MyEvents($filter: ManagedEventFilterInput) {\n  myEvents(filter: $filter) {\n    counts { total draft published upcoming completed cancelled nextStartTime }\n    items { id title status startTime capacity seatsTaken }\n  }\n}",
+                "variables": "{\n  \"filter\": {\n    \"page\": 1,\n    \"limit\": 10\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create event (published)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation CreateEvent($input: CreateEventInput!) {\n  createEvent(input: $input) { id title status }\n}",
+                "variables": "{\n  \"input\": {\n    \"title\": \"Postman Meetup\",\n    \"description\": \"Created from Postman\",\n    \"categoryId\": 1,\n    \"venueId\": 1,\n    \"capacity\": 50,\n    \"price\": 0,\n    \"startTime\": \"2027-06-20T18:00:00+03:00\",\n    \"endTime\": \"2027-06-20T20:00:00+03:00\",\n    \"publish\": true\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            },
+            "description": "Run it twice: the second answers CONFLICT, the venue is already booked at that time (EXCLUDE constraint)."
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation CancelEvent($id: Int!) {\n  cancelEvent(id: $id) { id status }\n}",
+                "variables": "{\n  \"id\": 1\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Attendees and stats",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query Attendees($eventId: Int!, $filter: AttendeeFilterInput) {\n  eventAttendees(eventId: $eventId, filter: $filter) {\n    stats { capacity registered checkedIn checkInRate }\n    items { id firstName lastName email ticket { code checkedInAt } }\n  }\n}",
+                "variables": "{\n  \"eventId\": 1,\n  \"filter\": {\n    \"page\": 1,\n    \"limit\": 50\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check in by ticket code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation CheckIn($input: CheckInInput!) {\n  checkInTicket(input: $input) { message }\n}",
+                "variables": "{\n  \"input\": {\n    \"eventId\": 1,\n    \"ticketCode\": \"EVT-XXXXXXX\"\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Check in by face",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation CheckInByFace($input: CheckInByFaceInput!) {\n  checkInByFace(input: $input) { message similarity registration { firstName lastName } }\n}",
+                "variables": "{\n  \"input\": {\n    \"eventId\": 1,\n    \"image\": \"data:image/jpeg;base64,<photo>\"\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            },
+            "description": "image: a base64 JPEG/PNG/WebP (data URL accepted), at most 6,000,000 characters. Needs the face service (docker compose)."
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Attendee",
+      "item": [
+        {
+          "name": "Register for an event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation Register($eventId: Int!) {\n  registerForEvent(eventId: $eventId) { id status ticket { code } }\n}",
+                "variables": "{\n  \"eventId\": 1\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "My registration for an event",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query Mine($eventId: Int!) {\n  myRegistration(eventId: $eventId) { id status ticket { code checkedInAt } }\n}",
+                "variables": "{\n  \"eventId\": 1\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "My tickets",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query MyTickets($filter: MyRegistrationFilterInput) {\n  myRegistrations(filter: $filter) {\n    counts { upcoming past cancelled }\n    items { id status ticket { code checkedInAt } event { title startTime venue { name } } }\n  }\n}",
+                "variables": "{\n  \"filter\": {\n    \"tab\": \"UPCOMING\"\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel my registration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation Cancel($id: Int!) {\n  cancelRegistration(id: $id) { id status }\n}",
+                "variables": "{\n  \"id\": 1\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Enroll my face (consent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation Enroll($input: EnrollFaceInput!) {\n  enrollMyFace(input: $input) { model consentedAt }\n}",
+                "variables": "{\n  \"input\": {\n    \"image\": \"data:image/jpeg;base64,<photo>\",\n    \"consent\": true\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "My face profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query { myFaceProfile { model consentedAt updatedAt } }",
+                "variables": "{}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Delete my face",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation { deleteMyFace }",
+                "variables": "{}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Notifications",
+      "item": [
+        {
+          "name": "My notifications",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query Notifications($filter: NotificationFilterInput) {\n  myNotifications(filter: $filter) { unreadCount total items { id type message eventTitle isRead createdAt } }\n}",
+                "variables": "{\n  \"filter\": {\n    \"unreadOnly\": false,\n    \"page\": 1,\n    \"limit\": 10\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Unread count",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query { unreadNotificationCount }",
+                "variables": "{}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mark all as read",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation { markAllNotificationsRead }",
+                "variables": "{}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Dashboard",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query {\n  adminDashboard {\n    totalUsers newUsersLast30Days upcomingNext7Days confirmedRegistrations checkInRate\n    usersByRole { role count } eventsByStatus { status count }\n    registrationsPerDay { day count } topCategories { name count } topVenues { name city count }\n  }\n}",
+                "variables": "{}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Users",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query Users($filter: UserFilterInput) {\n  users(filter: $filter) { total items { id firstName lastName email roles { name } } }\n}",
+                "variables": "{\n  \"filter\": {\n    \"search\": \"\",\n    \"page\": 1,\n    \"limit\": 10\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Roles and permissions",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "query { roles { id name isSystem isDefault userCount permissions } permissions { code description } }",
+                "variables": "{}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create category",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation CreateCategory($input: CategoryInput!) {\n  createCategory(input: $input) { id name isActive }\n}",
+                "variables": "{\n  \"input\": {\n    \"name\": \"Postman\",\n    \"description\": \"Created from Postman\"\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Create venue",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation CreateVenue($input: VenueInput!) {\n  createVenue(input: $input) { id name city maxCapacity }\n}",
+                "variables": "{\n  \"input\": {\n    \"name\": \"Postman Hall\",\n    \"address\": \"Street 1\",\n    \"city\": \"Koura\",\n    \"maxCapacity\": 100\n  }\n}"
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}",
+              "host": [
+                "{{baseUrl}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

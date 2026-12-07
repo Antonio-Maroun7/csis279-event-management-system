@@ -12,7 +12,9 @@ const TOTP_OR_BACKUP_CODE = /^(\d{6}|[A-Za-z0-9]{4}-?[A-Za-z0-9]{4})$/;
  * GraphQL input `TwoFactorCodeInput`: only an authenticator code.
  * Used by enableTwoFactor and regenerateBackupCodes.
  */
-@InputType('TwoFactorCodeInput')
+@InputType('TwoFactorCodeInput', {
+  description: 'A 6-digit code from the authenticator app',
+})
 export class TwoFactorCodeDto {
   @Field({ description: 'The 6-digit code shown in the authenticator app' })
   @Transform(trim)
@@ -25,7 +27,9 @@ export class TwoFactorCodeDto {
  * GraphQL input `TwoFactorCodeOrBackupInput`: an authenticator code or a backup code.
  * Used by disableTwoFactor.
  */
-@InputType('TwoFactorCodeOrBackupInput')
+@InputType('TwoFactorCodeOrBackupInput', {
+  description: 'A 6-digit code, or one of the backup codes',
+})
 export class TwoFactorCodeOrBackupDto {
   @Field({
     description:
@@ -42,7 +46,9 @@ export class TwoFactorCodeOrBackupDto {
 /**
  * GraphQL input `VerifyTwoFactorLoginInput`: second step of the login.
  */
-@InputType('VerifyTwoFactorLoginInput')
+@InputType('VerifyTwoFactorLoginInput', {
+  description: 'Step 2 of a 2FA login',
+})
 export class VerifyTwoFactorLoginDto extends TwoFactorCodeOrBackupDto {
   @Field({ description: 'The twoFactorToken returned by login' })
   @IsString({ message: 'twoFactorToken is required' })

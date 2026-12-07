@@ -138,9 +138,7 @@ const EventFormView = () => {
       <div className="card">
         <EmptyState
           icon="▦"
-          title={
-            notFound ? "Event not found" : "This event cannot be opened"
-          }
+          title={notFound ? "Event not found" : "This event cannot be opened"}
           text={
             notFound
               ? "It does not exist, or you cannot see it."

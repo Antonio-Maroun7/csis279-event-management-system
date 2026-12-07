@@ -16,6 +16,10 @@ import { CategoryType } from './category.type.js';
  */
 @Resolver(() => CategoryType)
 export class CategoriesResolver {
+  /**
+   * Creates the CategoriesResolver; Nest provides the dependencies.
+   * @param categoriesService the CategoriesService (injected by Nest)
+   */
   constructor(private readonly categoriesService: CategoriesService) {}
 
   /**
@@ -42,7 +46,10 @@ export class CategoriesResolver {
    * @returns the category (a hidden one only for category managers)
    */
   @Public()
-  @Query(() => CategoryType)
+  @Query(() => CategoryType, {
+    description:
+      'One category (a hidden one only for users who manage categories)',
+  })
   category(
     @Args('id', { type: () => Int }, ParseIdPipe) id: number,
     @Context('req') request: AuthenticatedRequest,
@@ -54,7 +61,10 @@ export class CategoriesResolver {
    * @param input name, description, isActive
    * @returns the new category – needs categories:create
    */
-  @Mutation(() => CategoryType)
+  @Mutation(() => CategoryType, {
+    description:
+      'Create a category (categories:create). CONFLICT when the name already exists',
+  })
   @RequirePermissions('categories:create')
   createCategory(@Args('input') input: CategoryDto): Promise<CategoryRecord> {
     return this.categoriesService.create(input);
@@ -65,7 +75,10 @@ export class CategoriesResolver {
    * @param input name, description, isActive
    * @returns the updated category – needs categories:update
    */
-  @Mutation(() => CategoryType)
+  @Mutation(() => CategoryType, {
+    description:
+      'Rename, describe, hide or show a category (categories:update)',
+  })
   @RequirePermissions('categories:update')
   updateCategory(
     @Args('id', { type: () => Int }, ParseIdPipe) id: number,
@@ -78,7 +91,10 @@ export class CategoriesResolver {
    * @param id the category id
    * @returns true – needs categories:delete
    */
-  @Mutation(() => Boolean)
+  @Mutation(() => Boolean, {
+    description:
+      'Delete a category (categories:delete). CONFLICT while events use it: hide it instead',
+  })
   @RequirePermissions('categories:delete')
   async deleteCategory(
     @Args('id', { type: () => Int }, ParseIdPipe) id: number,

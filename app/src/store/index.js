@@ -34,6 +34,7 @@ export const reducer = {
   toasts: toastsReducer,
 };
 
+/** The one Redux store of the app (main.jsx gives it to the Provider). */
 const store = configureStore({ reducer });
 
 export default store;

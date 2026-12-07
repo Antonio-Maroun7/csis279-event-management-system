@@ -26,6 +26,10 @@ const toConflict = (error: unknown) =>
  */
 @Injectable()
 export class UsersService {
+  /**
+   * Creates the UsersService; Nest provides the dependencies.
+   * @param usersRepository the UsersRepository (injected by Nest)
+   */
   constructor(private readonly usersRepository: UsersRepository) {}
 
   /**

@@ -1,4 +1,5 @@
 import graphqlFetch from "../../../shared/api/graphqlFetch";
+import { compactFilter } from "../../../shared/utils/format";
 
 // a user as the admin pages show it
 const USER_FIELDS = `
@@ -61,7 +62,7 @@ export const getUsers = async (filter = {}) => {
         page limit total totalPages
       }
     }`,
-    { filter },
+    { filter: compactFilter(filter) },
   );
   return data.users;
 };

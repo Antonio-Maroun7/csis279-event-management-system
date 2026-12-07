@@ -1,4 +1,5 @@
 import graphqlFetch from "../../../shared/api/graphqlFetch";
+import { compactFilter } from "../../../shared/utils/format";
 import { EVENT_FIELDS } from "../../events/services/eventService";
 
 // what a registration shows: its status, the ticket and the whole event
@@ -9,7 +10,7 @@ const REGISTRATION_FIELDS = `
   event { ${EVENT_FIELDS} }
 `;
 
-// one row of the organizer's attendee table (the event is already known there)
+/** One row of the organizer's attendee table (the event is already known there). */
 export const ATTENDEE_FIELDS = `
   id eventId userId status firstName lastName email registeredAt cancelledAt
   ticket { code checkedInAt }
@@ -30,7 +31,7 @@ export const getMyRegistrations = async (filter = {}) => {
         items { ${REGISTRATION_FIELDS} }
       }
     }`,
-    { filter },
+    { filter: compactFilter(filter) },
   );
   return data.myRegistrations;
 };
@@ -102,7 +103,7 @@ export const getEventAttendees = async (eventId, filter = {}) => {
         items { ${ATTENDEE_FIELDS} }
       }
     }`,
-    { eventId, filter },
+    { eventId, filter: compactFilter(filter) },
   );
   return data.eventAttendees;
 };

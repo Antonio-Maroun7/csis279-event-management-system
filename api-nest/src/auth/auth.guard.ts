@@ -19,6 +19,7 @@ import { UsersRepository } from '../users/users.repository.js';
 @Injectable()
 export class AuthGuard implements CanActivate {
   /**
+   * Creates the AuthGuard; Nest provides the dependencies.
    * @param reflector reads the @Public() metadata
    * @param jwtService verifies the token with JWT_SECRET
    * @param usersRepository checks that the account still exists and when its password changed

@@ -12,6 +12,7 @@ export class NotificationsScheduler {
   private readonly logger = new Logger(NotificationsScheduler.name);
 
   /**
+   * Creates the NotificationsScheduler; Nest provides the dependencies.
    * @param notificationsRepository calls the SQL function
    */
   constructor(

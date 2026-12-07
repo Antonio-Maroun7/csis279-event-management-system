@@ -12,3 +12,12 @@ dist/
 
 # TypeScript incremental build cache
 *.tsbuildinfo
+# database backups (pg_dump): never commit them
+*.dump
+
+# Python (face-service)
+__pycache__/
+*.pyc
+
+# test coverage reports (npm run test:cov)
+coverage/

@@ -6,7 +6,7 @@ import { trimToNull } from '../../common/transforms.js';
 /**
  * GraphQL input `VenueFilterInput`. Every field is optional.
  */
-@InputType('VenueFilterInput')
+@InputType('VenueFilterInput', { description: 'Filters of the venue list' })
 export class VenueFilterDto {
   @Field(() => String, {
     nullable: true,

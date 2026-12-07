@@ -22,28 +22,32 @@ const PRICE_MESSAGE = 'Price must be a number between 0 and 100000';
  * Rules that need other rows (venue capacity, double booking, hidden category,
  * start in the future) are checked by the database trigger.
  */
-@InputType('EventInput')
+@InputType('EventInput', { description: 'The values of an event' })
 export class EventDto {
-  @Field()
+  @Field({ description: 'Event title (at most 120 characters)' })
   @Transform(trim)
   @IsString({ message: 'Event title is required' })
   @IsNotEmpty({ message: 'Event title is required' })
   @MaxLength(120, { message: 'Event title must be at most 120 characters' })
   title: string;
 
-  @Field(() => String, { nullable: true })
+  @Field(() => String, {
+    description:
+      'What attendees will see and learn (optional, at most 5000 characters)',
+    nullable: true,
+  })
   @IsOptional()
   @Transform(trimToNull)
   @IsString({ message: 'Description must be text' })
   @MaxLength(5000, { message: 'Description must be at most 5000 characters' })
   description?: string | null;
 
-  @Field(() => Int)
+  @Field(() => Int, { description: 'Id of the category' })
   @IsInt({ message: 'Category is required' })
   @Min(1, { message: 'Category is required' })
   categoryId: number;
 
-  @Field(() => Int)
+  @Field(() => Int, { description: 'Id of the venue' })
   @IsInt({ message: 'Venue is required' })
   @Min(1, { message: 'Venue is required' })
   venueId: number;
@@ -56,7 +60,9 @@ export class EventDto {
   @IsDate({ message: 'End time must be a valid date and time' })
   endTime: Date;
 
-  @Field(() => Int)
+  @Field(() => Int, {
+    description: "Number of seats (at most the venue's capacity)",
+  })
   @IsInt({ message: CAPACITY_MESSAGE })
   @Min(1, { message: CAPACITY_MESSAGE })
   @Max(100000, { message: CAPACITY_MESSAGE })

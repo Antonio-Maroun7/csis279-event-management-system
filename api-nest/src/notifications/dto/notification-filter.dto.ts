@@ -4,7 +4,9 @@ import { IsBoolean, IsInt, IsOptional, Max, Min } from 'class-validator';
 /**
  * GraphQL input `NotificationFilterInput` for the notifications list (the bell).
  */
-@InputType('NotificationFilterInput')
+@InputType('NotificationFilterInput', {
+  description: 'Filters of the notification list',
+})
 export class NotificationFilterDto {
   // explicit type: "boolean | null" can't be guessed by GraphQL (UndefinedTypeError)
   @Field(() => Boolean, {

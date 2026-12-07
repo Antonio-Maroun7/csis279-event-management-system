@@ -124,13 +124,21 @@ const useCamera = ({ facingMode: initialFacingMode = "user" } = {}) => {
   useEffect(() => stop, [stop]);
 
   return {
+    /** the ref to give to the video element */
     videoRef,
+    /** true once the camera shows a picture */
     ready,
+    /** why the camera could not start ("" when fine) */
     error,
+    /** "user" (front) or "environment" (back) */
     facingMode,
+    /** asks for the camera and shows it in the video */
     start,
+    /** stops every track: the camera light goes off */
     stop,
+    /** the current frame as a JPEG data URL, or null */
     capture,
+    /** front or back camera */
     switchCamera,
   };
 };

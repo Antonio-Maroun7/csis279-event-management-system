@@ -37,6 +37,10 @@ import {
  */
 @Resolver()
 export class TwoFactorResolver {
+  /**
+   * Creates the TwoFactorResolver; Nest provides the dependencies.
+   * @param twoFactorService the TwoFactorService (injected by Nest)
+   */
   constructor(private readonly twoFactorService: TwoFactorService) {}
 
   /**

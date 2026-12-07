@@ -6,7 +6,9 @@ const MESSAGE = 'roleIds must be a list of role ids';
 /**
  * GraphQL input `UserRolesInput`, used by updateUserRoles.
  */
-@InputType('UserRolesInput')
+@InputType('UserRolesInput', {
+  description: 'The complete list of roles of a user',
+})
 export class UserRolesDto {
   @Field(() => [Int], {
     description: "The user's new roles (replaces the old list)",

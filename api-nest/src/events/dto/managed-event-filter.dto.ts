@@ -15,9 +15,14 @@ import { EventStatus } from '../event-status.enum.js';
 /**
  * GraphQL input `ManagedEventFilterInput` for the organizer / admin events page.
  */
-@InputType('ManagedEventFilterInput')
+@InputType('ManagedEventFilterInput', {
+  description: "Filters of the organizer's event list",
+})
 export class ManagedEventFilterDto {
-  @Field(() => EventStatus, { nullable: true })
+  @Field(() => EventStatus, {
+    description: 'Only the events in this status',
+    nullable: true,
+  })
   @IsOptional()
   @IsEnum(EventStatus, { message: 'Unknown status' })
   status?: EventStatus | null;

@@ -11,6 +11,10 @@ import { RoleType } from './role.type.js';
  */
 @Resolver(() => RoleType)
 export class RolesResolver {
+  /**
+   * Creates the RolesResolver; Nest provides the dependencies.
+   * @param rolesService the RolesService (injected by Nest)
+   */
   constructor(private readonly rolesService: RolesService) {}
 
   /**
@@ -26,7 +30,9 @@ export class RolesResolver {
    * @param id the role id
    * @returns the role – needs roles:read
    */
-  @Query(() => RoleType)
+  @Query(() => RoleType, {
+    description: 'One role with its permissions (roles:read)',
+  })
   @RequirePermissions('roles:read')
   role(
     @Args('id', { type: () => Int }, ParseIdPipe) id: number,
@@ -38,7 +44,9 @@ export class RolesResolver {
    * @param input name, description, isDefault, permissions
    * @returns the new role – needs roles:manage
    */
-  @Mutation(() => RoleType)
+  @Mutation(() => RoleType, {
+    description: 'Create a role with its permissions (roles:manage)',
+  })
   @RequirePermissions('roles:manage')
   createRole(@Args('input') input: RoleDto): Promise<RoleRecord> {
     return this.rolesService.create(input);
@@ -49,7 +57,10 @@ export class RolesResolver {
    * @param input name, description, isDefault, permissions (replaces the old list)
    * @returns the updated role – needs roles:manage
    */
-  @Mutation(() => RoleType)
+  @Mutation(() => RoleType, {
+    description:
+      "Change a role's name, description, default flag and permissions (roles:manage). System roles are read-only",
+  })
   @RequirePermissions('roles:manage')
   updateRole(
     @Args('id', { type: () => Int }, ParseIdPipe) id: number,
@@ -62,7 +73,10 @@ export class RolesResolver {
    * @param id the role id
    * @returns true – needs roles:manage
    */
-  @Mutation(() => Boolean)
+  @Mutation(() => Boolean, {
+    description:
+      'Delete a role (roles:manage). System roles and roles still assigned to users cannot be deleted',
+  })
   @RequirePermissions('roles:manage')
   async deleteRole(
     @Args('id', { type: () => Int }, ParseIdPipe) id: number,

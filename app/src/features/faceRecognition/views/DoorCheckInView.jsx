@@ -58,6 +58,9 @@ const DoorCheckInView = () => {
   const [scan, setScan] = useState(null);
   const [recent, setRecent] = useState([]);
   const idRef = useRef(0);
+  // tickets checked in from this page: their QR code, still in front of the
+  // camera, must not turn the green result into "already checked in"
+  const checkedCodesRef = useRef(new Set());
 
   useEffect(() => {
     if (validId) {
@@ -127,7 +130,8 @@ const DoorCheckInView = () => {
 
   /**
    * A QR code was read: if it holds a ticket code, check it in (one request
-   * at a time; useQrScanner already ignores the same code for 3 seconds).
+   * at a time; useQrScanner already ignores the same code for 3 seconds, and
+   * a code checked in from this page is not sent again).
    * @param {string} text the text of the QR code
    * @returns {Promise<void>}
    */
@@ -141,11 +145,13 @@ const DoorCheckInView = () => {
       });
       return;
     }
+    if (checkedCodesRef.current.has(ticketCode)) return;
     setScanning(true);
     try {
       const result = await dispatch(
         checkInTicket({ eventId, ticketCode }),
       ).unwrap();
+      checkedCodesRef.current.add(ticketCode);
       setScan(describeScan(result, null));
       remember(result, "qr");
     } catch (error) {

@@ -10,6 +10,7 @@ import { UserSummary, UsersRepository } from '../users.repository.js';
 @Injectable({ scope: Scope.REQUEST })
 export class UsersLoader extends DataLoader<number, UserSummary | null> {
   /**
+   * Creates the UsersLoader; Nest provides the dependencies.
    * @param usersRepository loads many users at once
    */
   constructor(usersRepository: UsersRepository) {

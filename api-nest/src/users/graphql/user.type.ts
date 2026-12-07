@@ -1,12 +1,14 @@
 import { Field, Int, ObjectType } from '@nestjs/graphql';
 
 /** GraphQL type `RoleSummary`: a role as shown on a user. */
-@ObjectType('RoleSummary')
+@ObjectType('RoleSummary', {
+  description: "A role as it appears in a user's role list",
+})
 export class RoleSummaryType {
-  @Field(() => Int)
+  @Field(() => Int, { description: 'Unique id' })
   id: number;
 
-  @Field()
+  @Field({ description: 'Role name' })
   name: string;
 }
 
@@ -15,27 +17,27 @@ export class RoleSummaryType {
   description: 'An account (attendee, organizer or admin)',
 })
 export class UserType {
-  @Field(() => Int)
+  @Field(() => Int, { description: 'Unique id' })
   id: number;
 
-  @Field()
+  @Field({ description: 'First name' })
   firstName: string;
 
-  @Field()
+  @Field({ description: 'Last name' })
   lastName: string;
 
-  @Field()
+  @Field({ description: 'Email address (unique, case ignored)' })
   email: string;
 
   @Field({ description: 'Whether login asks for a 2FA code' })
   twoFactorEnabled: boolean;
 
-  @Field()
+  @Field({ description: 'When it was created' })
   createdAt: Date;
 
-  @Field()
+  @Field({ description: 'When it was last changed' })
   updatedAt: Date;
 
-  @Field(() => [RoleSummaryType])
+  @Field(() => [RoleSummaryType], { description: "The user's roles" })
   roles: RoleSummaryType[];
 }

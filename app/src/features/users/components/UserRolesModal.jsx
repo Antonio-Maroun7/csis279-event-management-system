@@ -66,7 +66,9 @@ const UserRolesForm = ({ user, roles, onSubmit, onCancel }) => {
               />
               <b>{role.name}</b>
             </label>
-            {role.description && <div className="small">{role.description}</div>}
+            {role.description && (
+              <div className="small">{role.description}</div>
+            )}
           </div>
         ))}
       </fieldset>

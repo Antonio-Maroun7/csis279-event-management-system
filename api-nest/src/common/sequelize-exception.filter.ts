@@ -72,8 +72,7 @@ const toStatus = (error: BaseError): [number, string] => {
   if (code && clientErrors[code]) return clientErrors[code];
   // the full error holds the SQL and its values (password hashes...): log only what helps
   const parent = (error as DatabaseError).parent as
-    | { code?: string; message?: string }
-    | undefined;
+    { code?: string; message?: string } | undefined;
   logger.error(
     `${error.name}${parent?.code ? ` [${parent.code}]` : ''}: ${parent?.message ?? error.message}`,
   );

@@ -6,9 +6,11 @@ import { IsInt, IsString, Matches, Min } from 'class-validator';
  * GraphQL input `CheckInInput`: the code the organizer typed or scanned at the door.
  * "  evt-x8k2p9t " is accepted and becomes "EVT-X8K2P9T".
  */
-@InputType('CheckInInput')
+@InputType('CheckInInput', {
+  description: 'The ticket code typed or scanned at the door',
+})
 export class CheckInDto {
-  @Field(() => Int)
+  @Field(() => Int, { description: 'Id of the event' })
   @IsInt({ message: 'eventId must be an event id' })
   @Min(1, { message: 'eventId must be an event id' })
   eventId: number;

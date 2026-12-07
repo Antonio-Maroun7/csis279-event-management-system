@@ -17,6 +17,10 @@ export interface MyNotificationPage extends NotificationPage {
  */
 @Injectable()
 export class NotificationsService {
+  /**
+   * Creates the NotificationsService; Nest provides the dependencies.
+   * @param notificationsRepository the NotificationsRepository (injected by Nest)
+   */
   constructor(
     private readonly notificationsRepository: NotificationsRepository,
   ) {}

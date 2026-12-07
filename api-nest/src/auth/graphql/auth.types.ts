@@ -7,12 +7,18 @@ import { UserType } from '../../users/graphql/user.type.js';
     'The logged-in user. The frontend uses `permissions` to hide what the user cannot do',
 })
 export class SessionUserType extends UserType {
-  @Field(() => [String])
+  @Field(() => [String], {
+    description:
+      'Every permission code the user has through their roles (e.g. events:create)',
+  })
   permissions: string[];
 }
 
 /** GraphQL type `AuthPayload`: the answer of register, login and verifyTwoFactorLogin. */
-@ObjectType('AuthPayload')
+@ObjectType('AuthPayload', {
+  description:
+    'The answer of login / register / verifyTwoFactorLogin: a session, or the 2FA step to do',
+})
 export class AuthPayloadType {
   @Field(() => String, {
     nullable: true,
@@ -20,7 +26,10 @@ export class AuthPayloadType {
   })
   token: string | null;
 
-  @Field(() => SessionUserType, { nullable: true })
+  @Field(() => SessionUserType, {
+    description: 'The logged-in user; null while the 2FA step is pending',
+    nullable: true,
+  })
   user: SessionUserType | null;
 
   @Field({

@@ -49,6 +49,11 @@ const FROM = `
  */
 @Injectable()
 export class NotificationsRepository {
+  /**
+   * Creates the NotificationsRepository; Nest provides the dependencies.
+   * @param notificationModel the typeof Notification (injected by Nest)
+   * @param sequelize the Sequelize (injected by Nest)
+   */
   constructor(
     @InjectModel(Notification)
     private readonly notificationModel: typeof Notification,
@@ -116,7 +121,9 @@ export class NotificationsRepository {
   }
 
   /**
+   * Marks one notification as read (the trigger allows only false -> true).
    * @param id the notification id
+   * @returns resolves once saved
    */
   async markRead(id: number): Promise<void> {
     await this.notificationModel.update(

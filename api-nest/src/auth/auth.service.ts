@@ -28,6 +28,13 @@ export interface AuthPayload {
  */
 @Injectable()
 export class AuthService {
+  /**
+   * Creates the AuthService; Nest provides the dependencies.
+   * @param usersService the UsersService (injected by Nest)
+   * @param usersRepository the UsersRepository (injected by Nest)
+   * @param permissionsRepository the PermissionsRepository (injected by Nest)
+   * @param jwtService the JwtService (injected by Nest)
+   */
   constructor(
     private readonly usersService: UsersService,
     private readonly usersRepository: UsersRepository,

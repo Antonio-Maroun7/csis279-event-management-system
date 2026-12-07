@@ -3,9 +3,24 @@
  * class suffix). The keys are the NotificationKind values of the API.
  */
 export const TYPE_STYLES = {
-  CANCELLED: { icon: "✕", label: "Cancelled", toast: "warning", tone: "danger" },
-  CHECKED_IN: { icon: "✓", label: "Checked in", toast: "success", tone: "success" },
-  REGISTERED: { icon: "◉", label: "Registered", toast: "success", tone: "brand" },
+  CANCELLED: {
+    icon: "✕",
+    label: "Cancelled",
+    toast: "warning",
+    tone: "danger",
+  },
+  CHECKED_IN: {
+    icon: "✓",
+    label: "Checked in",
+    toast: "success",
+    tone: "success",
+  },
+  REGISTERED: {
+    icon: "◉",
+    label: "Registered",
+    toast: "success",
+    tone: "brand",
+  },
   REMINDER: { icon: "◷", label: "Reminder", toast: "info", tone: "brand" },
   SOLD_OUT: { icon: "★", label: "Sold out", toast: "info", tone: "warning" },
   UPDATED: { icon: "↻", label: "Updated", toast: "info", tone: "warning" },

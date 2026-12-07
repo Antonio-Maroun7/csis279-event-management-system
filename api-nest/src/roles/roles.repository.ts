@@ -61,6 +61,13 @@ const toRecord = (role: Role): RoleRecord => {
  */
 @Injectable()
 export class RolesRepository {
+  /**
+   * Creates the RolesRepository; Nest provides the dependencies.
+   * @param roleModel the typeof Role (injected by Nest)
+   * @param permissionModel the typeof Permission (injected by Nest)
+   * @param rolePermissionModel the typeof RolePermission (injected by Nest)
+   * @param sequelize the Sequelize (injected by Nest)
+   */
   constructor(
     @InjectModel(Role) private readonly roleModel: typeof Role,
     @InjectModel(Permission)

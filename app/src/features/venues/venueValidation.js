@@ -4,6 +4,7 @@ import {
   required,
 } from "../../shared/utils/validators";
 
+/** The most seats a venue can have (the database CHECK says the same). */
 export const MAX_VENUE_CAPACITY = 100000;
 
 /**

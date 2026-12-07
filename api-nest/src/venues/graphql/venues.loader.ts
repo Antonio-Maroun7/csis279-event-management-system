@@ -10,6 +10,7 @@ import { VenueRecord, VenuesRepository } from '../venues.repository.js';
 @Injectable({ scope: Scope.REQUEST })
 export class VenuesLoader extends DataLoader<number, VenueRecord | null> {
   /**
+   * Creates the VenuesLoader; Nest provides the dependencies.
    * @param venuesRepository loads many venues at once
    */
   constructor(venuesRepository: VenuesRepository) {

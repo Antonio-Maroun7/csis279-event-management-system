@@ -45,20 +45,45 @@ type AdminDashboard {
   usersByRole: [RoleCount!]!
 }
 
+"""
+A registration as the organizer's attendee list shows it: the attendee, the status and the ticket
+"""
 type Attendee {
+  """When the registration was cancelled; null while confirmed"""
   cancelledAt: DateTime
+
+  """Email address (unique, case ignored)"""
   email: String!
+
+  """The event"""
   event: Event!
+
+  """Id of the event"""
   eventId: Int!
+
+  """First name"""
   firstName: String!
+
+  """Unique id"""
   id: Int!
+
+  """Last name"""
   lastName: String!
+
+  """When the registration was made"""
   registeredAt: DateTime!
+
+  """CONFIRMED or CANCELLED"""
   status: RegistrationStatus!
+
+  """The ticket of this registration (code and check-in time)"""
   ticket: Ticket!
+
+  """Id of the user"""
   userId: Int!
 }
 
+"""Filters of the attendee list"""
 input AttendeeFilterInput {
   """true: only checked in, false: only not yet, empty: everybody"""
   checkedIn: Boolean
@@ -73,9 +98,15 @@ input AttendeeFilterInput {
   search: String
 }
 
+"""One page of an event's attendees, with the check-in numbers"""
 type AttendeePage {
+  """The rows of this page"""
   items: [Attendee!]!
+
+  """Rows per page"""
   limit: Int!
+
+  """This page's number (the first is 1)"""
   page: Int!
 
   """Ignoring the filter"""
@@ -88,18 +119,24 @@ type AttendeePage {
   totalPages: Int!
 }
 
+"""The check-in numbers of an event"""
 type AttendeeStats {
   """The event's capacity"""
   capacity: Int!
 
   """checkedIn / registered, in percent"""
   checkInRate: Float!
+
+  """Tickets already checked in"""
   checkedIn: Int!
 
   """Confirmed registrations"""
   registered: Int!
 }
 
+"""
+The answer of login / register / verifyTwoFactorLogin: a session, or the 2FA step to do
+"""
 type AuthPayload {
   """After a backup code was used: how many are left"""
   backupCodesLeft: Int
@@ -117,24 +154,36 @@ type AuthPayload {
 
   """True when verifyTwoFactorLogin accepted a backup code"""
   usedBackupCode: Boolean!
+
+  """The logged-in user; null while the 2FA step is pending"""
   user: SessionUser
 }
 
 """A kind of event: Music, Tech Talks, Sports..."""
 type Category {
+  """When it was created"""
   createdAt: DateTime!
+
+  """What kind of events belong here (optional, at most 500 characters)"""
   description: String
 
   """How many events use this category"""
   eventCount: Int!
+
+  """Unique id"""
   id: Int!
 
   """false: hidden, new events cannot use it"""
   isActive: Boolean!
+
+  """Category name (unique, case ignored)"""
   name: String!
+
+  """When it was last changed"""
   updatedAt: DateTime!
 }
 
+"""Filters of the category list"""
 input CategoryFilterInput {
   """Also list hidden categories (default false)"""
   includeInactive: Boolean
@@ -143,16 +192,24 @@ input CategoryFilterInput {
   search: String
 }
 
+"""The values of a category"""
 input CategoryInput {
+  """What kind of events belong here (optional, at most 500 characters)"""
   description: String
 
   """false hides it from new events (defaults to true)"""
   isActive: Boolean
+
+  """Category name (unique, case ignored, at most 100 characters)"""
   name: String!
 }
 
+"""A password change of the logged-in user"""
 input ChangePasswordInput {
+  """The current password (checked before the change)"""
   currentPassword: String!
+
+  """The new password: 8 to 72 characters with a letter and a number"""
   newPassword: String!
 }
 
@@ -167,24 +224,35 @@ input CheckInByFaceInput {
   image: String!
 }
 
+"""The ticket code typed or scanned at the door"""
 input CheckInInput {
+  """Id of the event"""
   eventId: Int!
 
   """e.g. EVT-X8K2P9T"""
   ticketCode: String!
 }
 
+"""What the door shows after a successful check-in"""
 type CheckInResult {
   """
   e.g. "Sara Haddad checked in"
   """
   message: String!
+
+  """The registration that was checked in, with its attendee and ticket"""
   registration: Attendee!
 }
 
+"""A new event (the values of EventInput, plus publish)"""
 input CreateEventInput {
+  """Number of seats (at most the venue's capacity)"""
   capacity: Int!
+
+  """Id of the category"""
   categoryId: Int!
+
+  """What attendees will see and learn (optional, at most 5000 characters)"""
   description: String
 
   """Must be after startTime"""
@@ -200,14 +268,26 @@ input CreateEventInput {
   ISO date and time, e.g. "2026-12-20T18:00:00+02:00"
   """
   startTime: DateTime!
+
+  """Event title (at most 120 characters)"""
   title: String!
+
+  """Id of the venue"""
   venueId: Int!
 }
 
+"""A new account created by an administrator"""
 input CreateUserInput {
+  """Email address (unique, case ignored)"""
   email: String!
+
+  """First name"""
   firstName: String!
+
+  """Last name"""
   lastName: String!
+
+  """Password: 8 to 72 characters with a letter and a number"""
   password: String!
 }
 
@@ -238,18 +318,36 @@ input EnrollFaceInput {
   image: String!
 }
 
+"""An event: when, where, how many seats, and who organizes it"""
 type Event {
+  """Number of seats (at most the venue's capacity)"""
   capacity: Int!
+
+  """The event's category"""
   category: Category!
+
+  """Id of the category"""
   categoryId: Int!
+
+  """When it was created"""
   createdAt: DateTime!
+
+  """What attendees will see and learn (optional, at most 5000 characters)"""
   description: String
+
+  """When the event ends (after startTime)"""
   endTime: DateTime!
+
+  """Unique id"""
   id: Int!
 
   """true once the end time has passed"""
   isPast: Boolean!
+
+  """The user who organizes the event"""
   organizer: UserSummary!
+
+  """Id of the organizer"""
   organizerId: Int!
 
   """0 means free"""
@@ -260,29 +358,53 @@ type Event {
 
   """Confirmed registrations"""
   seatsTaken: Int!
+
+  """When the event starts (always in the future for a new event)"""
   startTime: DateTime!
+
+  """DRAFT, PUBLISHED, CANCELLED or COMPLETED"""
   status: EventStatus!
+
+  """Event title (at most 120 characters)"""
   title: String!
+
+  """When it was last changed"""
   updatedAt: DateTime!
+
+  """Where the event takes place"""
   venue: Venue!
+
+  """Id of the venue"""
   venueId: Int!
 }
 
+"""How many of the organizer's events are in each status"""
 type EventCounts {
+  """Cancelled events"""
   cancelled: Int!
+
+  """Events that are over"""
   completed: Int!
+
+  """Draft events (not public yet)"""
   draft: Int!
 
   """Start of the next upcoming event"""
   nextStartTime: DateTime
+
+  """Published events"""
   published: Int!
+
+  """All the organizer's events"""
   total: Int!
 
   """Published events that have not started yet"""
   upcoming: Int!
 }
 
+"""Filters of the public event list"""
 input EventFilterInput {
+  """Only the events of this category"""
   categoryId: Int
 
   """The venue's city, ignoring case"""
@@ -298,9 +420,15 @@ input EventFilterInput {
   search: String
 }
 
+"""The values of an event"""
 input EventInput {
+  """Number of seats (at most the venue's capacity)"""
   capacity: Int!
+
+  """Id of the category"""
   categoryId: Int!
+
+  """What attendees will see and learn (optional, at most 5000 characters)"""
   description: String
 
   """Must be after startTime"""
@@ -313,13 +441,23 @@ input EventInput {
   ISO date and time, e.g. "2026-12-20T18:00:00+02:00"
   """
   startTime: DateTime!
+
+  """Event title (at most 120 characters)"""
   title: String!
+
+  """Id of the venue"""
   venueId: Int!
 }
 
+"""One page of events"""
 type EventPage {
+  """The rows of this page"""
   items: [Event!]!
+
+  """Rows per page"""
   limit: Int!
+
+  """This page's number (the first is 1)"""
   page: Int!
 
   """Events matching the filter, on all pages"""
@@ -360,6 +498,8 @@ type FaceCheckInResult {
   e.g. "Sara Haddad checked in"
   """
   message: String!
+
+  """The registration that was checked in, with its attendee and ticket"""
   registration: Attendee!
 
   """
@@ -400,11 +540,16 @@ type Health {
   uptimeSeconds: Float!
 }
 
+"""Email and password"""
 input LoginInput {
+  """Email address of the account (case ignored)"""
   email: String!
+
+  """The account's password"""
   password: String!
 }
 
+"""Filters of the organizer's event list"""
 input ManagedEventFilterInput {
   """Events per page, 1 to 50 (default 10)"""
   limit: Int
@@ -414,14 +559,23 @@ input ManagedEventFilterInput {
 
   """Part of the title, ignoring case"""
   search: String
+
+  """Only the events in this status"""
   status: EventStatus
 }
 
+"""One page of the organizer's events, with the counts per status"""
 type ManagedEventPage {
   """Counted over every page, ignoring the filter"""
   counts: EventCounts!
+
+  """The rows of this page"""
   items: [Event!]!
+
+  """Rows per page"""
   limit: Int!
+
+  """This page's number (the first is 1)"""
   page: Int!
 
   """Events matching the filter, on all pages"""
@@ -432,7 +586,14 @@ type ManagedEventPage {
 }
 
 type Mutation {
+  """
+  Cancel an event (its organizer, or events:manage_any). Confirmed attendees are notified; registrations stay in the history
+  """
   cancelEvent(id: Int!): Event!
+
+  """
+  Cancel your own registration before the event starts: the seat is given back
+  """
   cancelRegistration(id: Int!): Registration!
 
   """
@@ -444,12 +605,38 @@ type Mutation {
   Check in the attendee whose face is in the photo (organizer of the event, or events:manage_any). NOT_FOUND: nobody matches; CONFLICT: lookalikes or already checked in; SERVICE_UNAVAILABLE: use the ticket code
   """
   checkInByFace(input: CheckInByFaceInput!): FaceCheckInResult!
+
+  """
+  Check in a ticket at the door by its code (organizer of the event, or events:manage_any). CONFLICT when already checked in or cancelled
+  """
   checkInTicket(input: CheckInInput!): CheckInResult!
+
+  """
+  Create a category (categories:create). CONFLICT when the name already exists
+  """
   createCategory(input: CategoryInput!): Category!
+
+  """
+  Create an event, as a draft or published at once with publish: true (events:create). CONFLICT on double booking
+  """
   createEvent(input: CreateEventInput!): Event!
+
+  """Create a role with its permissions (roles:manage)"""
   createRole(input: RoleInput!): Role!
+
+  """
+  Create an account (users:create); the database gives it the default role
+  """
   createUser(input: CreateUserInput!): User!
+
+  """
+  Create a venue (venues:create). CONFLICT when the same name exists in the city
+  """
   createVenue(input: VenueInput!): Venue!
+
+  """
+  Delete a category (categories:delete). CONFLICT while events use it: hide it instead
+  """
   deleteCategory(id: Int!): Boolean!
 
   """Only drafts; cancel a published event instead"""
@@ -457,8 +644,18 @@ type Mutation {
 
   """Turn face check-in off and delete the stored embedding"""
   deleteMyFace: Boolean!
+
+  """
+  Delete a role (roles:manage). System roles and roles still assigned to users cannot be deleted
+  """
   deleteRole(id: Int!): Boolean!
+
+  """
+  Delete an account (users:delete). Not your own; CONFLICT while the user has events or registrations
+  """
   deleteUser(id: Int!): Boolean!
+
+  """Delete a venue (venues:delete). CONFLICT while events use it"""
   deleteVenue(id: Int!): Boolean!
 
   """Turn 2FA off (needs a code)"""
@@ -474,8 +671,18 @@ type Mutation {
 
   """Log in with email and password"""
   login(input: LoginInput!): AuthPayload!
+
+  """
+  Mark every notification of the logged-in user as read; returns how many changed
+  """
   markAllNotificationsRead: Int!
+
+  """Mark one of your notifications as read"""
   markNotificationRead(id: Int!): Notification!
+
+  """
+  Publish a draft (its organizer, or events:manage_any): it becomes public and open for registration
+  """
   publishEvent(id: Int!): Event!
 
   """Replace all backup codes"""
@@ -483,6 +690,10 @@ type Mutation {
 
   """Create an account and log in"""
   register(input: RegisterInput!): AuthPayload!
+
+  """
+  Take a seat at an event (registrations:create). CONFLICT: sold out, already registered or registration closed
+  """
   registerForEvent(eventId: Int!): Registration!
 
   """Admin: turn off another user's 2FA"""
@@ -490,39 +701,76 @@ type Mutation {
 
   """Step 1: get a QR code for the authenticator app"""
   setupTwoFactor: TwoFactorSetup!
+
+  """Rename, describe, hide or show a category (categories:update)"""
   updateCategory(id: Int!, input: CategoryInput!): Category!
+
+  """
+  Change an event (its organizer, or events:manage_any). The database checks the times, the venue and the seats already taken
+  """
   updateEvent(id: Int!, input: EventInput!): Event!
 
   """Change the logged-in user's first and last name"""
   updateMyProfile(input: ProfileInput!): User!
+
+  """
+  Change a role's name, description, default flag and permissions (roles:manage). System roles are read-only
+  """
   updateRole(id: Int!, input: RoleInput!): Role!
+
+  """Change a user's first name, last name and email (users:update)"""
   updateUser(id: Int!, input: UserInput!): User!
+
+  """
+  Replace all the roles of a user (roles:manage). Not your own roles; the last admin always remains
+  """
   updateUserRoles(id: Int!, input: UserRolesInput!): User!
+
+  """
+  Change a venue (venues:update). Its capacity cannot go below an event planned there
+  """
   updateVenue(id: Int!, input: VenueInput!): Venue!
 
   """Second step of the login for accounts with 2FA"""
   verifyTwoFactorLogin(input: VerifyTwoFactorLoginInput!): AuthPayload!
 }
 
+"""How many of the user's registrations are in each tab"""
 type MyRegistrationCounts {
+  """Cancelled registrations, and registrations of cancelled events"""
   cancelled: Int!
+
+  """Registrations of events that are over"""
   past: Int!
+
+  """Confirmed registrations of events that are not over yet"""
   upcoming: Int!
 }
 
+"""Filters of the user's registrations (My tickets)"""
 input MyRegistrationFilterInput {
   """Registrations per page, 1 to 50 (default 10)"""
   limit: Int
 
   """Page number, from 1 (default 1)"""
   page: Int
+
+  """UPCOMING (the default), PAST or CANCELLED"""
   tab: RegistrationTab
 }
 
+"""One page of the user's registrations, with the counts per tab"""
 type MyRegistrationPage {
+  """How many registrations are in each tab"""
   counts: MyRegistrationCounts!
+
+  """The rows of this page"""
   items: [Registration!]!
+
+  """Rows per page"""
   limit: Int!
+
+  """This page's number (the first is 1)"""
   page: Int!
 
   """Registrations in this tab, on all pages"""
@@ -532,18 +780,35 @@ type MyRegistrationPage {
   totalPages: Int!
 }
 
+"""
+A notification written by the database (registration, check-in, event change, sold out, reminder)
+"""
 type Notification {
+  """When it was created"""
   createdAt: DateTime!
 
   """The event it is about (link target)"""
   eventId: Int!
+
+  """Title of the event the notification is about"""
   eventTitle: String!
+
+  """Unique id"""
   id: Int!
+
+  """true once the user opened it or marked it as read"""
   isRead: Boolean!
+
+  """The text shown to the user"""
   message: String!
+
+  """
+  What happened: REGISTERED, CHECKED_IN, UPDATED, CANCELLED, SOLD_OUT or REMINDER
+  """
   type: NotificationKind!
 }
 
+"""Filters of the notification list"""
 input NotificationFilterInput {
   """Notifications per page, 1 to 50 (default 10)"""
   limit: Int
@@ -555,6 +820,9 @@ input NotificationFilterInput {
   unreadOnly: Boolean
 }
 
+"""
+What a notification is about: REGISTERED, CHECKED_IN, UPDATED, CANCELLED, SOLD_OUT or REMINDER
+"""
 enum NotificationKind {
   CANCELLED
   CHECKED_IN
@@ -564,9 +832,15 @@ enum NotificationKind {
   UPDATED
 }
 
+"""One page of notifications, with the unread count"""
 type NotificationPage {
+  """The rows of this page"""
   items: [Notification!]!
+
+  """Rows per page"""
   limit: Int!
+
+  """This page's number (the first is 1)"""
   page: Int!
 
   """Notifications matching the filter"""
@@ -587,12 +861,20 @@ type Permission {
   "<resource>:<action>", e.g. "users:delete"
   """
   code: String!
+
+  """What the permission allows"""
   description: String
+
+  """Unique id"""
   id: Int!
 }
 
+"""The new name of the logged-in user"""
 input ProfileInput {
+  """First name"""
   firstName: String!
+
+  """Last name"""
   lastName: String!
 }
 
@@ -604,8 +886,18 @@ type Query {
   Categories sorted by name; hidden ones only for users who manage categories
   """
   categories(filter: CategoryFilterInput): [Category!]!
+
+  """One category (a hidden one only for users who manage categories)"""
   category(id: Int!): Category!
+
+  """
+  One event. Public; a draft only for its organizer (NOT_FOUND for anybody else)
+  """
   event(id: Int!): Event!
+
+  """
+  The attendees of an event with the check-in numbers (organizer of the event, or events:manage_any)
+  """
   eventAttendees(eventId: Int!, filter: AttendeeFilterInput): AttendeePage!
 
   """Public events page: published, not ended, soonest first"""
@@ -634,6 +926,8 @@ type Query {
 
   """Every permission a role can be given"""
   permissions: [Permission!]!
+
+  """One role with its permissions (roles:read)"""
   role(id: Int!): Role!
 
   """Every role, with its permissions"""
@@ -641,11 +935,17 @@ type Query {
 
   """The logged-in user's 2FA status"""
   twoFactorStatus: TwoFactorStatus!
+
+  """Number of unread notifications of the logged-in user (the bell badge)"""
   unreadNotificationCount: Int!
+
+  """One user with their roles (users:read)"""
   user(id: Int!): User!
 
   """Admin users list: search, filter by role, pages"""
   users(filter: UserFilterInput): UserPage!
+
+  """One venue"""
   venue(id: Int!): Venue!
 
   """Every city that has a venue, sorted"""
@@ -682,24 +982,49 @@ type RankedVenue {
   name: String!
 }
 
+"""A new attendee account"""
 input RegisterInput {
+  """Email address (unique, case ignored)"""
   email: String!
+
+  """First name"""
   firstName: String!
+
+  """Last name"""
   lastName: String!
+
+  """Password: 8 to 72 characters with a letter and a number"""
   password: String!
 }
 
+"""A seat taken by a user at an event, with its ticket"""
 type Registration {
+  """When the registration was cancelled; null while confirmed"""
   cancelledAt: DateTime
+
+  """The event"""
   event: Event!
+
+  """Id of the event"""
   eventId: Int!
+
+  """Unique id"""
   id: Int!
+
+  """When the registration was made"""
   registeredAt: DateTime!
+
+  """CONFIRMED or CANCELLED"""
   status: RegistrationStatus!
+
+  """The ticket of this registration (code and check-in time)"""
   ticket: Ticket!
+
+  """Id of the user"""
   userId: Int!
 }
 
+"""CONFIRMED (a seat is taken) or CANCELLED (the seat was given back)"""
 enum RegistrationStatus {
   CANCELLED
   CONFIRMED
@@ -714,7 +1039,10 @@ enum RegistrationTab {
 
 """A set of permissions given to users"""
 type Role {
+  """What the role is for"""
   description: String
+
+  """Unique id"""
   id: Int!
 
   """Given to newly registered accounts"""
@@ -722,6 +1050,8 @@ type Role {
 
   """Built-in roles (admin) can't be edited or deleted"""
   isSystem: Boolean!
+
+  """Role name (unique, case ignored)"""
   name: String!
 
   """Permission codes of this role"""
@@ -742,19 +1072,27 @@ type RoleCount {
   role: String!
 }
 
+"""The values of a role"""
 input RoleInput {
+  """What the role is for"""
   description: String
 
   """Give this role to new accounts (defaults to false)"""
   isDefault: Boolean
+
+  """Role name (unique, case ignored)"""
   name: String!
 
   """Permission codes, e.g. ["users:read"]"""
   permissions: [String!]!
 }
 
+"""A role as it appears in a user's role list"""
 type RoleSummary {
+  """Unique id"""
   id: Int!
+
+  """Role name"""
   name: String!
 }
 
@@ -762,16 +1100,33 @@ type RoleSummary {
 The logged-in user. The frontend uses `permissions` to hide what the user cannot do
 """
 type SessionUser {
+  """When it was created"""
   createdAt: DateTime!
+
+  """Email address (unique, case ignored)"""
   email: String!
+
+  """First name"""
   firstName: String!
+
+  """Unique id"""
   id: Int!
+
+  """Last name"""
   lastName: String!
+
+  """
+  Every permission code the user has through their roles (e.g. events:create)
+  """
   permissions: [String!]!
+
+  """The user's roles"""
   roles: [RoleSummary!]!
 
   """Whether login asks for a 2FA code"""
   twoFactorEnabled: Boolean!
+
+  """When it was last changed"""
   updatedAt: DateTime!
 }
 
@@ -794,6 +1149,9 @@ type Subscription {
   notificationAdded: Notification!
 }
 
+"""
+The ticket of a registration: its code (shown as a QR code) and when it was checked in
+"""
 type Ticket {
   """Set by the database at check-in"""
   checkedInAt: DateTime
@@ -802,22 +1160,30 @@ type Ticket {
   code: String!
 }
 
+"""A 6-digit code from the authenticator app"""
 input TwoFactorCodeInput {
   """The 6-digit code shown in the authenticator app"""
   code: String!
 }
 
+"""A 6-digit code, or one of the backup codes"""
 input TwoFactorCodeOrBackupInput {
   """The 6-digit code, or one of the backup codes (e.g. K7QF-M2XA)"""
   code: String!
 }
 
+"""
+The answer of enableTwoFactor: the user and the backup codes (shown once)
+"""
 type TwoFactorEnabled {
   """Shown only once: the user must save them"""
   backupCodes: [String!]!
+
+  """The user, with 2FA now on"""
   user: User!
 }
 
+"""Step 1 of the 2FA setup: the secret and its QR code"""
 type TwoFactorSetup {
   """otpauth:// URL, the content of the QR code"""
   otpauthUrl: String!
@@ -831,6 +1197,7 @@ type TwoFactorSetup {
   secret: String!
 }
 
+"""Whether 2FA is on, and how many backup codes are left"""
 type TwoFactorStatus {
   """Backup codes not used yet (0 when 2FA is off)"""
   backupCodesLeft: Int!
@@ -841,18 +1208,32 @@ type TwoFactorStatus {
 
 """An account (attendee, organizer or admin)"""
 type User {
+  """When it was created"""
   createdAt: DateTime!
+
+  """Email address (unique, case ignored)"""
   email: String!
+
+  """First name"""
   firstName: String!
+
+  """Unique id"""
   id: Int!
+
+  """Last name"""
   lastName: String!
+
+  """The user's roles"""
   roles: [RoleSummary!]!
 
   """Whether login asks for a 2FA code"""
   twoFactorEnabled: Boolean!
+
+  """When it was last changed"""
   updatedAt: DateTime!
 }
 
+"""Filters of the user list"""
 input UserFilterInput {
   """Users per page, 1 to 100 (default 10)"""
   limit: Int
@@ -867,15 +1248,27 @@ input UserFilterInput {
   search: String
 }
 
+"""The values of a user changed by an administrator"""
 input UserInput {
+  """Email address (unique, case ignored)"""
   email: String!
+
+  """First name"""
   firstName: String!
+
+  """Last name"""
   lastName: String!
 }
 
+"""One page of users"""
 type UserPage {
+  """The rows of this page"""
   items: [User!]!
+
+  """Rows per page"""
   limit: Int!
+
+  """This page's number (the first is 1)"""
   page: Int!
 
   """Users matching the filter, on all pages"""
@@ -885,33 +1278,52 @@ type UserPage {
   totalPages: Int!
 }
 
+"""The complete list of roles of a user"""
 input UserRolesInput {
   """The user's new roles (replaces the old list)"""
   roleIds: [Int!]!
 }
 
+"""A user as other objects show it (e.g. an event's organizer)"""
 type UserSummary {
+  """First name"""
   firstName: String!
+
+  """Unique id"""
   id: Int!
+
+  """Last name"""
   lastName: String!
 }
 
 """A place where events are held"""
 type Venue {
+  """Street address"""
   address: String!
+
+  """City (e.g. Koura, Beirut)"""
   city: String!
+
+  """When it was created"""
   createdAt: DateTime!
 
   """How many events are held here"""
   eventCount: Int!
+
+  """Unique id"""
   id: Int!
 
   """No event here can have more seats"""
   maxCapacity: Int!
+
+  """Venue name (unique within its city)"""
   name: String!
+
+  """When it was last changed"""
   updatedAt: DateTime!
 }
 
+"""Filters of the venue list"""
 input VenueFilterInput {
   """Exact city, ignoring case"""
   city: String
@@ -920,13 +1332,22 @@ input VenueFilterInput {
   search: String
 }
 
+"""The values of a venue"""
 input VenueInput {
+  """Street address"""
   address: String!
+
+  """City (e.g. Koura, Beirut)"""
   city: String!
+
+  """Largest number of seats (1 to 100000)"""
   maxCapacity: Int!
+
+  """Venue name (unique within its city)"""
   name: String!
 }
 
+"""Step 2 of a 2FA login"""
 input VerifyTwoFactorLoginInput {
   """The 6-digit code, or one of the backup codes (e.g. K7QF-M2XA)"""
   code: String!

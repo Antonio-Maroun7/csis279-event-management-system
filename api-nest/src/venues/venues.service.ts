@@ -27,6 +27,10 @@ const toConflict = (error: unknown, venue: VenueDto) =>
  */
 @Injectable()
 export class VenuesService {
+  /**
+   * Creates the VenuesService; Nest provides the dependencies.
+   * @param venuesRepository the VenuesRepository (injected by Nest)
+   */
   constructor(private readonly venuesRepository: VenuesRepository) {}
 
   /**

@@ -47,7 +47,14 @@ const toastsSlice = createSlice({
   },
 });
 
-export const { toastAdded, toastDismissed } = toastsSlice.actions;
+/**
+ * Action: shows a toast. Call it as toastAdded(message, variant), variant
+ * "success" (default) | "info" | "warning" | "danger".
+ */
+export const toastAdded = toastsSlice.actions.toastAdded;
+
+/** Action: removes a toast. payload: its id. */
+export const toastDismissed = toastsSlice.actions.toastDismissed;
 
 /**
  * @param {Object} state the Redux state

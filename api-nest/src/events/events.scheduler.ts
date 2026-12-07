@@ -11,6 +11,7 @@ export class EventsScheduler {
   private readonly logger = new Logger(EventsScheduler.name);
 
   /**
+   * Creates the EventsScheduler; Nest provides the dependencies.
    * @param eventsRepository calls the SQL function
    */
   constructor(private readonly eventsRepository: EventsRepository) {}

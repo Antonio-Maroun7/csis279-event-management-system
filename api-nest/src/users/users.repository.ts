@@ -78,6 +78,12 @@ const toRow = (user: UserDto) => ({
  */
 @Injectable()
 export class UsersRepository {
+  /**
+   * Creates the UsersRepository; Nest provides the dependencies.
+   * @param userModel the typeof User (injected by Nest)
+   * @param userRoleModel the typeof UserRole (injected by Nest)
+   * @param sequelize the Sequelize (injected by Nest)
+   */
   constructor(
     @InjectModel(User) private readonly userModel: typeof User,
     @InjectModel(UserRole) private readonly userRoleModel: typeof UserRole,

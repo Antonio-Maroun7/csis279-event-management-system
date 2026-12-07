@@ -5,13 +5,17 @@ import { Field, Int, ObjectType } from '@nestjs/graphql';
   description: 'A kind of event: Music, Tech Talks, Sports...',
 })
 export class CategoryType {
-  @Field(() => Int)
+  @Field(() => Int, { description: 'Unique id' })
   id: number;
 
-  @Field()
+  @Field({ description: 'Category name (unique, case ignored)' })
   name: string;
 
-  @Field(() => String, { nullable: true })
+  @Field(() => String, {
+    description:
+      'What kind of events belong here (optional, at most 500 characters)',
+    nullable: true,
+  })
   description: string | null;
 
   @Field({ description: 'false: hidden, new events cannot use it' })
@@ -20,9 +24,9 @@ export class CategoryType {
   @Field(() => Int, { description: 'How many events use this category' })
   eventCount: number;
 
-  @Field()
+  @Field({ description: 'When it was created' })
   createdAt: Date;
 
-  @Field()
+  @Field({ description: 'When it was last changed' })
   updatedAt: Date;
 }

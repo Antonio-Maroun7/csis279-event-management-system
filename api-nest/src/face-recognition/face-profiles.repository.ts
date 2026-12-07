@@ -35,6 +35,10 @@ export const toVectorLiteral = (embedding: number[]): string =>
  */
 @Injectable()
 export class FaceProfilesRepository {
+  /**
+   * Creates the FaceProfilesRepository; Nest provides the dependencies.
+   * @param sequelize the Sequelize (injected by Nest)
+   */
   constructor(private readonly sequelize: Sequelize) {}
 
   /**

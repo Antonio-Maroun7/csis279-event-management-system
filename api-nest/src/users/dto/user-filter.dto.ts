@@ -13,7 +13,7 @@ import { trimToNull } from '../../common/transforms.js';
 /**
  * GraphQL input `UserFilterInput` for the admin users list. Every field is optional.
  */
-@InputType('UserFilterInput')
+@InputType('UserFilterInput', { description: 'Filters of the user list' })
 export class UserFilterDto {
   @Field(() => String, {
     nullable: true,

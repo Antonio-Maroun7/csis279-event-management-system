@@ -58,7 +58,9 @@ const AdminRolesView = () => {
    */
   const handleSaveRole = async (input) => {
     const saved = roleForm.role
-      ? await dispatch(updateRole({ id: roleForm.role.id, role: input })).unwrap()
+      ? await dispatch(
+          updateRole({ id: roleForm.role.id, role: input }),
+        ).unwrap()
       : await dispatch(createRole(input)).unwrap();
     dispatch(
       toastAdded(
@@ -82,7 +84,9 @@ const AdminRolesView = () => {
     try {
       setBusy(true);
       await dispatch(deleteRole(roleToDelete.id)).unwrap();
-      dispatch(toastAdded(`The ${roleToDelete.name} role was deleted.`, "success"));
+      dispatch(
+        toastAdded(`The ${roleToDelete.name} role was deleted.`, "success"),
+      );
     } catch (err) {
       dispatch(toastAdded(err.message, "danger"));
     } finally {
@@ -116,7 +120,9 @@ const AdminRolesView = () => {
         subtitle="A role is a set of permissions. Give roles to users from the users page."
         actions={
           canManage && (
-            <Button onClick={() => setRoleForm({ role: null })}>New role</Button>
+            <Button onClick={() => setRoleForm({ role: null })}>
+              New role
+            </Button>
           )
         }
       />

@@ -128,6 +128,11 @@ const containsPattern = (text: string) =>
  */
 @Injectable()
 export class EventsRepository {
+  /**
+   * Creates the EventsRepository; Nest provides the dependencies.
+   * @param eventModel the typeof Event (injected by Nest)
+   * @param sequelize the Sequelize (injected by Nest)
+   */
   constructor(
     @InjectModel(Event) private readonly eventModel: typeof Event,
     private readonly sequelize: Sequelize,
@@ -314,8 +319,10 @@ export class EventsRepository {
   }
 
   /**
+   * Publishes, cancels or completes an event.
    * @param id the event id
    * @param status the new status (the trigger refuses moves that aren't allowed)
+   * @returns resolves once saved
    */
   async setStatus(id: number, status: EventStatus): Promise<void> {
     await this.eventModel.update({ status }, { where: { id } });

@@ -8,30 +8,42 @@ import { EventStatus } from '../event-status.enum.js';
  * GraphQL type `Event`. category, venue and organizer are resolved by
  * EventsResolver with DataLoaders, only when the query asks for them.
  */
-@ObjectType('Event')
+@ObjectType('Event', {
+  description: 'An event: when, where, how many seats, and who organizes it',
+})
 export class EventType {
-  @Field(() => Int)
+  @Field(() => Int, { description: 'Unique id' })
   id: number;
 
-  @Field()
+  @Field({ description: 'Event title (at most 120 characters)' })
   title: string;
 
-  @Field(() => String, { nullable: true })
+  @Field(() => String, {
+    description:
+      'What attendees will see and learn (optional, at most 5000 characters)',
+    nullable: true,
+  })
   description: string | null;
 
-  @Field()
+  @Field({
+    description: 'When the event starts (always in the future for a new event)',
+  })
   startTime: Date;
 
-  @Field()
+  @Field({ description: 'When the event ends (after startTime)' })
   endTime: Date;
 
-  @Field(() => Int)
+  @Field(() => Int, {
+    description: "Number of seats (at most the venue's capacity)",
+  })
   capacity: number;
 
   @Field(() => Float, { description: '0 means free' })
   price: number;
 
-  @Field(() => EventStatus)
+  @Field(() => EventStatus, {
+    description: 'DRAFT, PUBLISHED, CANCELLED or COMPLETED',
+  })
   status: EventStatus;
 
   @Field(() => Int, { description: 'Confirmed registrations' })
@@ -43,27 +55,29 @@ export class EventType {
   @Field({ description: 'true once the end time has passed' })
   isPast: boolean;
 
-  @Field(() => Int)
+  @Field(() => Int, { description: 'Id of the category' })
   categoryId: number;
 
-  @Field(() => Int)
+  @Field(() => Int, { description: 'Id of the venue' })
   venueId: number;
 
-  @Field(() => Int)
+  @Field(() => Int, { description: 'Id of the organizer' })
   organizerId: number;
 
-  @Field(() => CategoryType)
+  @Field(() => CategoryType, { description: "The event's category" })
   category: CategoryType;
 
-  @Field(() => VenueType)
+  @Field(() => VenueType, { description: 'Where the event takes place' })
   venue: VenueType;
 
-  @Field(() => UserSummaryType)
+  @Field(() => UserSummaryType, {
+    description: 'The user who organizes the event',
+  })
   organizer: UserSummaryType;
 
-  @Field()
+  @Field({ description: 'When it was created' })
   createdAt: Date;
 
-  @Field()
+  @Field({ description: 'When it was last changed' })
   updatedAt: Date;
 }

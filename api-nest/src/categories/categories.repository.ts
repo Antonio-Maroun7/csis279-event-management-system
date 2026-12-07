@@ -50,6 +50,10 @@ const toRow = (category: CategoryDto) => ({
  */
 @Injectable()
 export class CategoriesRepository {
+  /**
+   * Creates the CategoriesRepository; Nest provides the dependencies.
+   * @param categoryModel the typeof Category (injected by Nest)
+   */
   constructor(
     @InjectModel(Category) private readonly categoryModel: typeof Category,
   ) {}

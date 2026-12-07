@@ -6,11 +6,6 @@ import { getHomePath } from "../../config/roles";
 const GUEST_PAGES = ["/login", "/register", "/2fa"];
 
 /**
- * Login and register pages: once the user is logged in, send them to the page
- * they were trying to reach (remembered by ProtectedRoute), or to their home page.
- * @returns {JSX.Element|null} the nested routes for visitors, a redirect for users
- */
-/**
  * Only an internal page of the app may be a "come back here" target:
  * "/events/5" yes; "//evil.com", "https://..." or the guest pages themselves no.
  * @param {{ pathname?: string, search?: string, hash?: string }|undefined} from
@@ -29,6 +24,12 @@ const safeFrom = (from) => {
   return GUEST_PAGES.includes(path) ? null : from;
 };
 
+/**
+ * Login, register and 2FA pages: once the user is logged in, send them to the
+ * page they were trying to reach (remembered by ProtectedRoute, PublicLayout or
+ * the registration box), or to their home page.
+ * @returns {JSX.Element|null} the nested routes for visitors, a redirect for users
+ */
 const GuestRoute = () => {
   const { user, loading } = useAuth();
   const location = useLocation();

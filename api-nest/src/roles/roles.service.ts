@@ -24,6 +24,11 @@ const toConflict = (error: unknown) =>
  */
 @Injectable()
 export class RolesService {
+  /**
+   * Creates the RolesService; Nest provides the dependencies.
+   * @param rolesRepository the RolesRepository (injected by Nest)
+   * @param permissionsRepository the PermissionsRepository (injected by Nest)
+   */
   constructor(
     private readonly rolesRepository: RolesRepository,
     private readonly permissionsRepository: PermissionsRepository,

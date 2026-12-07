@@ -1,0 +1,152 @@
+<!DOCTYPE html><html class="default" lang="en" data-base="./"><head><meta charset="utf-8"/><meta http-equiv="x-ua-compatible" content="IE=edge"/><title>EventFlow API (api-nest) – technical documentation</title><meta name="description" content="Documentation for EventFlow API (api-nest) – technical documentation"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="stylesheet" href="assets/style.css"/><link rel="stylesheet" href="assets/highlight.css"/><script defer src="assets/main.js"></script><script async src="assets/icons.js" id="tsd-icons-script"></script><script async src="assets/search.js" id="tsd-search-script"></script><script async src="assets/navigation.js" id="tsd-nav-script"></script><script async src="assets/hierarchy.js" id="tsd-hierarchy-script"></script></head><body><script>document.documentElement.dataset.theme = localStorage.getItem("tsd-theme") || "os";document.body.style.display="none";setTimeout(() => window.app?app.showPage():document.body.style.removeProperty("display"),500)</script><header class="tsd-page-toolbar">
+<div class="tsd-toolbar-contents container"><a href="index.html" class="title">EventFlow API (api-nest) – technical documentation</a>
+<div id="tsd-toolbar-links"></div><button id="tsd-search-trigger" class="tsd-widget" aria-label="Search"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-search"></use></svg></button><dialog id="tsd-search" aria-label="Search"><input role="combobox" id="tsd-search-input" aria-controls="tsd-search-results" aria-autocomplete="list" aria-expanded="true" autocapitalize="off" autocomplete="off" placeholder="Search the docs" maxLength="100"/>
+<ul role="listbox" id="tsd-search-results"></ul>
+<div id="tsd-search-status" aria-live="polite" aria-atomic="true">
+<div>Preparing search index...</div></div></dialog><a href="#" class="tsd-widget menu" id="tsd-toolbar-menu-trigger" data-toggle="menu" aria-label="Menu"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-menu"></use></svg></a></div></header>
+<div class="container container-main">
+<div class="col-content">
+<div class="tsd-page-title">
+<h1>EventFlow API (api-nest) – technical documentation</h1></div>
+<div class="tsd-panel tsd-typography"><h1 id="eventflow-api-" class="tsd-anchor-link">EventFlow API (<code>api-nest</code>)<a href="#eventflow-api-" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h1>
+<p>The backend of EventFlow: <strong>NestJS 12</strong>, <strong>GraphQL only</strong> (Apollo, code first), Sequelize on <strong>PostgreSQL 18 + pgvector</strong>. It authenticates users, checks permissions and ownership (<em>who</em> may act), and lets the database enforce the business rules (<em>what</em> is allowed). Live updates come from PostgreSQL <code>LISTEN/NOTIFY</code> through GraphQL subscriptions.</p>
+<ul>
+<li>Endpoint: <code>http://localhost:3000/api/graphql</code> (GraphiQL in a browser, development only); subscriptions: <code>ws://localhost:3000/api/graphql</code> (graphql-ws).</li>
+<li>API reference: <a href="media/index.html">../docs/api/index.html</a> · usage guide: <a href="media/api-usage.md">../docs/api-usage.md</a> · technical docs: <a href="media/index-1.html">../docs/technical/api-nest/index.html</a></li>
+</ul>
+<h2 id="scripts" class="tsd-anchor-link">Scripts<a href="#scripts" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<table>
+<thead>
+<tr>
+<th>Script</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>npm run start:dev</code></td>
+<td>start with watch (port <code>PORT</code>, 3000)</td>
+</tr>
+<tr>
+<td><code>npm run build</code> / <code>npm run start:prod</code></td>
+<td>compile to <code>dist/</code> / run it</td>
+</tr>
+<tr>
+<td><code>npm run lint</code></td>
+<td>oxlint (type-aware) on <code>src/</code> and <code>test/</code></td>
+</tr>
+<tr>
+<td><code>npm test</code></td>
+<td>unit tests (Vitest, <code>src/**/*.spec.ts</code>)</td>
+</tr>
+<tr>
+<td><code>npm run test:e2e</code></td>
+<td>builds the test database (<code>scripts/setup-test-db.mjs</code>), then the e2e tests (<code>test/*.e2e-spec.ts</code>)</td>
+</tr>
+<tr>
+<td><code>npm run test:cov</code></td>
+<td>unit tests with coverage</td>
+</tr>
+<tr>
+<td><code>npm run seed</code></td>
+<td>demo catalog (categories, venues, events); never users. Options after <code>--</code>: <code>--dry-run</code>, <code>--with-registrations</code>, <code>--organizer=&lt;email&gt;</code></td>
+</tr>
+<tr>
+<td><code>npm run docs:api</code></td>
+<td>GraphQL reference with SpectaQL → <code>../docs/api/</code></td>
+</tr>
+<tr>
+<td><code>npm run docs:code</code></td>
+<td>TypeDoc → <code>../docs/technical/api-nest/</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="environment-see-" class="tsd-anchor-link">Environment (<code>.env</code>, see <code>.env.example</code>)<a href="#environment-see-" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Example</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>PORT</code></td>
+<td><code>3000</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>CLIENT_URL</code></td>
+<td><code>http://localhost:5173</code></td>
+<td>the only CORS origin</td>
+</tr>
+<tr>
+<td><code>DB_HOST</code>, <code>DB_PORT</code>, <code>DB_USER</code>, <code>DB_PASSWORD</code>, <code>DB_NAME</code></td>
+<td><code>localhost</code>, <code>5433</code>, <code>postgres</code>, …, <code>event_management_system</code></td>
+<td>the Docker database (<code>DB_PASSWORD</code> = <code>POSTGRES_PASSWORD</code> of the root <code>.env</code>)</td>
+</tr>
+<tr>
+<td><code>JWT_SECRET</code>, <code>JWT_EXPIRES_IN</code></td>
+<td>long random string, <code>1d</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>TWO_FACTOR_ENCRYPTION_KEY</code></td>
+<td>long random string</td>
+<td>encrypts the 2FA secrets; never change it once users have 2FA</td>
+</tr>
+<tr>
+<td><code>FACE_SERVICE_URL</code>, <code>FACE_SERVICE_KEY</code></td>
+<td><code>http://localhost:8000</code>, same key as the root <code>.env</code></td>
+<td>optional: without them only face operations fail (<code>SERVICE_UNAVAILABLE</code>)</td>
+</tr>
+<tr>
+<td><code>SEED_ORGANIZER_EMAIL</code></td>
+<td>empty</td>
+<td>optional owner of the seeded events</td>
+</tr>
+<tr>
+<td><code>NODE_ENV</code></td>
+<td><code>development</code></td>
+<td><code>production</code> turns GraphiQL off and tightens the CSP</td>
+</tr>
+</tbody>
+</table>
+<h2 id="structure" class="tsd-anchor-link">Structure<a href="#structure" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<pre><code><span class="hl-0">src</span><span class="hl-1">/</span><br/><span class="hl-1">├── </span><span class="hl-0">main</span><span class="hl-1">.</span><span class="hl-0">ts</span><span class="hl-1">, </span><span class="hl-0">setup</span><span class="hl-1">.</span><span class="hl-0">ts</span><span class="hl-1">, </span><span class="hl-0">app</span><span class="hl-1">.</span><span class="hl-0">module</span><span class="hl-1">.</span><span class="hl-0">ts</span><span class="hl-1">   </span><span class="hl-0">bootstrap</span><span class="hl-1">; </span><span class="hl-0">prefix</span><span class="hl-1"> /</span><span class="hl-0">api</span><span class="hl-1">, </span><span class="hl-0">helmet</span><span class="hl-1">, </span><span class="hl-2">CORS</span><span class="hl-1">, </span><span class="hl-0">validation</span><span class="hl-1">, </span><span class="hl-3">6</span><span class="hl-1"> </span><span class="hl-2">MB</span><span class="hl-1"> </span><span class="hl-2">JSON</span><span class="hl-1">; </span><span class="hl-0">GraphQL</span><span class="hl-1"> </span><span class="hl-4">config</span><span class="hl-1"> (</span><span class="hl-0">query</span><span class="hl-1"> </span><span class="hl-0">limits</span><span class="hl-1">, </span><span class="hl-0">subscriptions</span><span class="hl-1">)</span><br/><span class="hl-1">├── </span><span class="hl-0">common</span><span class="hl-1">/            </span><span class="hl-0">exception</span><span class="hl-1"> </span><span class="hl-4">filter</span><span class="hl-1"> (</span><span class="hl-2">SQLSTATE</span><span class="hl-1"> → </span><span class="hl-0">status</span><span class="hl-1">), </span><span class="hl-0">GraphQL</span><span class="hl-1"> </span><span class="hl-0">error</span><span class="hl-1"> </span><span class="hl-0">format</span><span class="hl-1">, </span><span class="hl-0">query</span><span class="hl-1"> </span><span class="hl-0">limits</span><span class="hl-1">, </span><span class="hl-0">passwords</span><span class="hl-1">, </span><span class="hl-0">env</span><span class="hl-1"> </span><span class="hl-0">validation</span><span class="hl-1">, </span><span class="hl-0">throttler</span><span class="hl-1"> </span><span class="hl-0">guard</span><br/><span class="hl-1">├── </span><span class="hl-0">database</span><span class="hl-1">/          </span><span class="hl-0">Sequelize</span><span class="hl-1"> </span><span class="hl-4">connection</span><span class="hl-1"> (</span><span class="hl-0">synchronize</span><span class="hl-1">: </span><span class="hl-5">false</span><span class="hl-1">: </span><span class="hl-0">the</span><span class="hl-1"> </span><span class="hl-0">schema</span><span class="hl-1"> </span><span class="hl-0">belongs</span><span class="hl-1"> </span><span class="hl-0">to</span><span class="hl-1"> </span><span class="hl-0">the</span><span class="hl-1"> </span><span class="hl-2">SQL</span><span class="hl-1"> </span><span class="hl-0">files</span><span class="hl-1">)</span><br/><span class="hl-1">├── </span><span class="hl-0">realtime</span><span class="hl-1">/          </span><span class="hl-6">PgListenerService</span><span class="hl-1">: </span><span class="hl-0">one</span><span class="hl-1"> </span><span class="hl-2">LISTEN</span><span class="hl-1"> </span><span class="hl-0">connection</span><span class="hl-1"> </span><span class="hl-0">for</span><span class="hl-1"> </span><span class="hl-0">every</span><span class="hl-1"> </span><span class="hl-0">pg_notify</span><span class="hl-1"> </span><span class="hl-0">channel</span><br/><span class="hl-1">├── </span><span class="hl-0">auth</span><span class="hl-1">/ </span><span class="hl-0">permissions</span><span class="hl-1">/ </span><span class="hl-0">roles</span><span class="hl-1">/ </span><span class="hl-0">users</span><span class="hl-1">/ </span><span class="hl-0">two</span><span class="hl-1">-</span><span class="hl-0">factor</span><span class="hl-1">/ </span><span class="hl-0">profile</span><span class="hl-1">/</span><br/><span class="hl-1">├── </span><span class="hl-0">categories</span><span class="hl-1">/ </span><span class="hl-0">venues</span><span class="hl-1">/ </span><span class="hl-0">events</span><span class="hl-1">/ </span><span class="hl-0">registrations</span><span class="hl-1">/ </span><span class="hl-0">notifications</span><span class="hl-1">/</span><br/><span class="hl-1">├── </span><span class="hl-0">face</span><span class="hl-1">-</span><span class="hl-0">recognition</span><span class="hl-1">/  </span><span class="hl-4">FaceServiceClient</span><span class="hl-1"> (</span><span class="hl-2">HTTP</span><span class="hl-1"> </span><span class="hl-0">to</span><span class="hl-1"> </span><span class="hl-0">face</span><span class="hl-1">-</span><span class="hl-0">service</span><span class="hl-1">), </span><span class="hl-4">repository</span><span class="hl-1"> (</span><span class="hl-0">pgvector</span><span class="hl-1"> </span><span class="hl-2">SQL</span><span class="hl-1">), </span><span class="hl-0">resolver</span><br/><span class="hl-1">├── </span><span class="hl-0">dashboard</span><span class="hl-1">/         </span><span class="hl-4">adminDashboard</span><span class="hl-1"> (</span><span class="hl-2">SQL</span><span class="hl-1"> </span><span class="hl-5">function</span><span class="hl-1"> </span><span class="hl-4">admin_dashboard_stats</span><span class="hl-1">)</span><br/><span class="hl-1">├── </span><span class="hl-4">seed</span><span class="hl-1">/              </span><span class="hl-4">npm</span><span class="hl-1"> </span><span class="hl-4">run</span><span class="hl-1"> </span><span class="hl-4">seed</span><span class="hl-1"> (</span><span class="hl-0">not</span><span class="hl-1"> </span><span class="hl-0">part</span><span class="hl-1"> </span><span class="hl-0">of</span><span class="hl-1"> </span><span class="hl-0">the</span><span class="hl-1"> </span><span class="hl-0">server</span><span class="hl-1">)</span><br/><span class="hl-1">└── </span><span class="hl-4">schema</span><span class="hl-1">.</span><span class="hl-4">gql</span><span class="hl-1">         </span><span class="hl-4">generated</span><span class="hl-1"> </span><span class="hl-4">GraphQL</span><span class="hl-1"> </span><span class="hl-4">schema</span><span class="hl-1"> (</span><span class="hl-0">with</span><span class="hl-1"> </span><span class="hl-0">every</span><span class="hl-1"> </span><span class="hl-0">description</span><span class="hl-1">)</span><br/><span class="hl-4">test</span><span class="hl-1">/                  </span><span class="hl-4">e2e</span><span class="hl-1"> </span><span class="hl-4">tests</span><span class="hl-1"> + </span><span class="hl-4">helpers</span><span class="hl-1"> (</span><span class="hl-0">real</span><span class="hl-1"> </span><span class="hl-0">app</span><span class="hl-1">, </span><span class="hl-0">test</span><span class="hl-1"> </span><span class="hl-0">database</span><span class="hl-1">, </span><span class="hl-0">supertest</span><span class="hl-1">, </span><span class="hl-0">graphql</span><span class="hl-1">-</span><span class="hl-0">ws</span><span class="hl-1">)</span><br/><span class="hl-4">scripts</span><span class="hl-1">/</span><span class="hl-4">setup</span><span class="hl-1">-</span><span class="hl-4">test</span><span class="hl-1">-</span><span class="hl-4">db</span><span class="hl-1">.</span><span class="hl-4">mjs</span>
+</code><button>Copy</button></pre>
+
+<p>Each feature module follows the same layout: <code>*.model.ts</code>, <code>dto/</code> (inputs with class-validator), <code>*.repository.ts</code> (SQL), <code>*.service.ts</code> (who may act), <code>graphql/</code> (<code>*.type.ts</code>, <code>*.resolver.ts</code>, <code>*.loader.ts</code>). Conventions: ESM with <code>.js</code> imports; <code>import type</code> for interfaces used as decorated parameter types; a <code>description</code> on every GraphQL type, field and operation; database rules answer with <code>P0001</code> / <code>EM404</code> / <code>EM409</code>.</p>
+<h2 id="tests" class="tsd-anchor-link">Tests<a href="#tests" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="assets/icons.svg#icon-anchor"></use></svg></a></h2>
+<ul>
+<li><strong>Unit</strong> (80 tests): services with mocked repositories, the SQLSTATE mapping, the auth guard (2FA token, password change, forged token), the face-service client (422, down, timeout), the real-time forwarding, query limits, seed options, dashboard mapping.</li>
+<li><strong>E2E</strong> (37 tests): the real app (<code>configureApp</code>) on <code>event_management_system_test</code>, rebuilt from the schema + every migration + fixtures by <code>scripts/setup-test-db.mjs</code> (it refuses any name not ending with <code>_test</code>). It uses the <code>DB_*</code> values of <code>.env</code> (or of the environment in CI); <code>TEST_DB_NAME</code> changes the name, <code>PSQL_PATH</code> the psql executable. Covers auth, permissions, catalog, double booking, the last-seat race, cancel and check-in rules, notifications and subscriptions over a real WebSocket, the dashboard, face matching (synthetic vectors + a stand-in face service) and the seed.</li>
+</ul>
+</div></div>
+<div class="col-sidebar">
+<div class="page-menu">
+<div class="tsd-navigation settings">
+<details class="tsd-accordion"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>Settings</h3></summary>
+<div class="tsd-accordion-details">
+<div class="tsd-filter-visibility"><span class="settings-label">Member Visibility</span>
+<ul id="tsd-filter-options">
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-protected" name="protected"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Protected</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-private" name="private"/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Private</span></label></li>
+<li class="tsd-filter-item"><label class="tsd-filter-input"><input type="checkbox" id="tsd-filter-inherited" name="inherited" checked/><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect class="tsd-checkbox-background" width="30" height="30" x="1" y="1" rx="6" fill="none"></rect><path class="tsd-checkbox-checkmark" d="M8.35422 16.8214L13.2143 21.75L24.6458 10.25" stroke="none" stroke-width="3.5" stroke-linejoin="round" fill="none"></path></svg><span>Inherited</span></label></li></ul></div>
+<div class="tsd-theme-toggle"><label class="settings-label" for="tsd-theme">Theme</label><select id="tsd-theme"><option value="os">OS</option><option value="light">Light</option><option value="dark">Dark</option></select></div></div></details></div>
+<details open class="tsd-accordion tsd-page-navigation"><summary class="tsd-accordion-summary"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><use href="assets/icons.svg#icon-chevronDown"></use></svg>
+<h3>On This Page</h3></summary>
+<div class="tsd-accordion-details"><a href="#eventflow-api-"><span>Event<wbr/>Flow <wbr/>API ()</span></a>
+<ul>
+<li><a href="#scripts"><span>Scripts</span></a></li>
+<li><a href="#environment-see-"><span>Environment (, see )</span></a></li>
+<li><a href="#structure"><span>Structure</span></a></li>
+<li><a href="#tests"><span>Tests</span></a></li></ul></div></details></div>
+<div class="site-menu">
+<nav class="tsd-navigation"><a href="modules.html">EventFlow API (api-nest) – technical documentation</a>
+<ul class="tsd-small-nested-navigation" id="tsd-nav-container">
+<li>Loading...</li></ul></nav></div></div></div><footer>
+<p class="tsd-generator">Generated using <a href="https://typedoc.org/" target="_blank">TypeDoc</a></p></footer>
+<div class="overlay"></div></body></html>

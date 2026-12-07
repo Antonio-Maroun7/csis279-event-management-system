@@ -13,7 +13,9 @@ import { trimToNull } from '../../common/transforms.js';
 /**
  * GraphQL input `EventFilterInput` for the public events page. Every field is optional.
  */
-@InputType('EventFilterInput')
+@InputType('EventFilterInput', {
+  description: 'Filters of the public event list',
+})
 export class EventFilterDto {
   @Field(() => String, {
     nullable: true,
@@ -25,7 +27,10 @@ export class EventFilterDto {
   @MaxLength(100, { message: 'Search must be at most 100 characters' })
   search?: string | null;
 
-  @Field(() => Int, { nullable: true })
+  @Field(() => Int, {
+    description: 'Only the events of this category',
+    nullable: true,
+  })
   @IsOptional()
   @IsInt({ message: 'categoryId must be a category id' })
   @Min(1, { message: 'categoryId must be a category id' })

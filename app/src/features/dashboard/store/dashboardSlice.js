@@ -3,7 +3,7 @@ import forSession from "../../../shared/api/forSession";
 import { sessionEnded } from "../../auth/store/authSlice";
 import * as dashboardService from "../services/dashboardService";
 
-// the numbers change slowly: a visit within 3 minutes reuses them
+/** How long the numbers are reused (ms): they change slowly, a visit within 3 minutes reuses them. */
 export const FRESH_FOR_MS = 3 * 60_000;
 
 /**

@@ -11,6 +11,7 @@ import { Public } from '../../auth/public.decorator.js';
 @Resolver(() => HealthType)
 export class HealthResolver {
   /**
+   * Creates the HealthResolver; Nest provides the dependencies.
    * @param healthService runs the actual check
    */
   constructor(private readonly healthService: HealthService) {}

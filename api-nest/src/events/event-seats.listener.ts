@@ -28,6 +28,7 @@ export class EventSeatsListener implements OnModuleInit {
   private readonly logger = new Logger(EventSeatsListener.name);
 
   /**
+   * Creates the EventSeatsListener; Nest provides the dependencies.
    * @param pgListener the shared LISTEN connection
    * @param pubSub delivers the change to the subscriptions of that event
    */

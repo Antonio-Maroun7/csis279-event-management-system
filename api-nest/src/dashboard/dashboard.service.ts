@@ -44,6 +44,10 @@ export const toAdminDashboard = (row: DashboardStatsRow): AdminDashboard => ({
  */
 @Injectable()
 export class DashboardService {
+  /**
+   * Creates the DashboardService; Nest provides the dependencies.
+   * @param dashboardRepository the DashboardRepository (injected by Nest)
+   */
   constructor(private readonly dashboardRepository: DashboardRepository) {}
 
   /**

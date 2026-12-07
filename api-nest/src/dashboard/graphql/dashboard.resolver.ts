@@ -6,6 +6,10 @@ import { AdminDashboardType } from './admin-dashboard.type.js';
 /** The admin dashboard (permission dashboard:read, admins only by default). */
 @Resolver()
 export class DashboardResolver {
+  /**
+   * Creates the DashboardResolver; Nest provides the dependencies.
+   * @param dashboardService the DashboardService (injected by Nest)
+   */
   constructor(private readonly dashboardService: DashboardService) {}
 
   /**

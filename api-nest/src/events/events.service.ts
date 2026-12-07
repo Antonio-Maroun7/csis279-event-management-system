@@ -36,6 +36,11 @@ export interface ManagedEventPage extends EventPage {
  */
 @Injectable()
 export class EventsService {
+  /**
+   * Creates the EventsService; Nest provides the dependencies.
+   * @param eventsRepository the EventsRepository (injected by Nest)
+   * @param permissionsRepository the PermissionsRepository (injected by Nest)
+   */
   constructor(
     private readonly eventsRepository: EventsRepository,
     private readonly permissionsRepository: PermissionsRepository,
