@@ -6,11 +6,16 @@ import { validateProfile } from "../userValidation";
 
 /**
  * Edit first / last name. The email and role cannot be changed here.
+ * @param {Object} props
+ * @param {{ firstName: string, lastName: string, email: string }} props.user the logged-in user
+ * @param {(values: { firstName: string, lastName: string }) => Promise<void>} props.onSave saves the form; may throw
+ * @param {() => void} props.onCancel leaves edit mode
+ * @returns {JSX.Element}
  */
 const ProfileForm = ({ user, onSave, onCancel }) => {
   const { values, errors, formError, submitting, handleChange, handleSubmit } =
     useForm(
-      { first_name: user.first_name, last_name: user.last_name },
+      { firstName: user.firstName, lastName: user.lastName },
       validateProfile,
     );
 
@@ -20,19 +25,19 @@ const ProfileForm = ({ user, onSave, onCancel }) => {
 
       <FormField
         label="First name"
-        name="first_name"
-        value={values.first_name}
+        name="firstName"
+        value={values.firstName}
         onChange={handleChange}
-        error={errors.first_name}
+        error={errors.firstName}
         maxLength={60}
         autoFocus
       />
       <FormField
         label="Last name"
-        name="last_name"
-        value={values.last_name}
+        name="lastName"
+        value={values.lastName}
         onChange={handleChange}
-        error={errors.last_name}
+        error={errors.lastName}
         maxLength={60}
       />
       <FormField

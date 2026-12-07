@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import useAuth from "../../../features/auth/context/useAuth";
 import { getNavItems, ROLE_LABELS } from "../../config/roles";
+import NotificationBell from "../../../features/notifications/components/NotificationBell";
 import { getFullName } from "../../utils/format";
 import BrandLogo from "../ui/BrandLogo";
 import MobileBottomNav from "./MobileBottomNav";
@@ -61,6 +62,7 @@ const DashboardLayout = () => {
             <span>Event Management System</span>
           </div>
           <div className="actions">
+            <NotificationBell />
             <UserMenu />
           </div>
         </header>

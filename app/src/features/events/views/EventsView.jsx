@@ -1,72 +1,75 @@
-import { useCallback, useEffect, useState } from "react";
-import useDebounce from "../../../shared/hooks/useDebounce";
-import useFetch from "../../../shared/hooks/useFetch";
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import useUrlFilters from "../../../shared/hooks/useUrlFilters";
 import Alert from "../../../shared/components/ui/Alert";
 import EmptyState from "../../../shared/components/ui/EmptyState";
 import Pagination from "../../../shared/components/ui/Pagination";
 import Spinner from "../../../shared/components/ui/Spinner";
-import { getCategories } from "../../categories/services/categoryService";
-import { getVenues } from "../../venues/services/venueService";
+import {
+  fetchCategories,
+  selectCategories,
+} from "../../categories/store/categoriesSlice";
+import {
+  fetchVenueCities,
+  selectVenueCities,
+} from "../../venues/store/venuesSlice";
 import EventCard from "../components/EventCard";
 import EventFilters from "../components/EventFilters";
 import EventsHero from "../components/EventsHero";
-import { getEvents } from "../services/eventService";
+import {
+  fetchEvents,
+  selectEventsList,
+  selectEventsListLoading,
+} from "../store/eventsSlice";
 
 const PAGE_SIZE = 9;
 
+/**
+ * Events Home (/events): the public list with search, category and city
+ * filters and pagination. The filters live in the URL (?search=&categoryId=&city=&page=).
+ * @returns {JSX.Element}
+ */
 const EventsView = () => {
-  const [search, setSearch] = useState("");
-  const [categoryId, setCategoryId] = useState("");
-  const [city, setCity] = useState("");
-  const [page, setPage] = useState(1);
-  const debouncedSearch = useDebounce(search.trim());
+  const dispatch = useDispatch();
+  const { params, page, searchText, setSearchText, setFilter, setPage } =
+    useUrlFilters();
+  const search = params.get("search") ?? "";
+  const categoryId = params.get("categoryId") ?? "";
+  const city = params.get("city") ?? "";
 
-  // options of the two filters (loaded once)
-  const [categories, setCategories] = useState([]);
-  const [cities, setCities] = useState([]);
+  const categories = useSelector(selectCategories);
+  const cities = useSelector(selectVenueCities);
+  const list = useSelector(selectEventsList);
+  const loading = useSelector(selectEventsListLoading);
 
+  // options of the two filters; the filters still work if they fail to load
   useEffect(() => {
-    let cancelled = false;
+    dispatch(fetchCategories());
+    dispatch(fetchVenueCities());
+  }, [dispatch]);
 
-    Promise.all([getCategories(), getVenues()])
-      .then(([categoryData, venueData]) => {
-        if (cancelled) return;
-        setCategories(categoryData.categories);
-        setCities(
-          [...new Set(venueData.venues.map((venue) => venue.city))].sort(),
-        );
-      })
-      .catch(() => {
-        // the filters stay empty; the events list still works
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  // the server filters and paginates the events
-  const fetchEvents = useCallback(
-    () =>
-      getEvents({
-        search: debouncedSearch,
-        category_id: categoryId,
+  // the server filters and paginates; `list.stale` reloads the page when an
+  // event changed (e.g. someone registered) while it is open
+  useEffect(() => {
+    dispatch(
+      fetchEvents({
+        search,
+        categoryId: categoryId ? Number(categoryId) : undefined,
         city,
         page,
         limit: PAGE_SIZE,
       }),
-    [debouncedSearch, categoryId, city, page],
-  );
-  const { data, loading, error } = useFetch(fetchEvents);
-  const events = data?.events ?? [];
+    );
+  }, [dispatch, search, categoryId, city, page, list.stale]);
 
-  // every filter change goes back to page 1
-  const changeFilter = (setter) => (value) => {
-    setter(value);
-    setPage(1);
-  };
+  // a page that no longer exists (old link, last event gone): go back
+  useEffect(() => {
+    if (list.status === "succeeded" && list.items.length === 0 && page > 1) {
+      setPage(Math.min(page - 1, list.totalPages));
+    }
+  }, [list.status, list.items.length, list.totalPages, page, setPage]);
 
-  const hasFilters = Boolean(debouncedSearch || categoryId || city);
+  const hasFilters = Boolean(search || categoryId || city);
 
   return (
     <>
@@ -81,26 +84,26 @@ const EventsView = () => {
             </p>
           </div>
           <EventFilters
-            search={search}
+            search={searchText}
             categoryId={categoryId}
             city={city}
             categories={categories}
             cities={cities}
-            onSearchChange={changeFilter(setSearch)}
-            onCategoryChange={changeFilter(setCategoryId)}
-            onCityChange={changeFilter(setCity)}
+            onSearchChange={setSearchText}
+            onCategoryChange={(value) => setFilter("categoryId", value)}
+            onCityChange={(value) => setFilter("city", value)}
           />
         </div>
 
         <Alert variant="danger" className="mb-3">
-          {error}
+          {list.error}
         </Alert>
 
         {loading ? (
           <div className="card">
             <Spinner label="Loading events..." />
           </div>
-        ) : events.length === 0 ? (
+        ) : list.items.length === 0 ? (
           <div className="card">
             <EmptyState
               icon="▦"
@@ -115,14 +118,14 @@ const EventsView = () => {
         ) : (
           <>
             <div className="grid grid-3">
-              {events.map((event) => (
+              {list.items.map((event) => (
                 <EventCard key={event.id} event={event} />
               ))}
             </div>
             <Pagination
-              page={data.page}
-              totalPages={data.total_pages}
-              total={data.total}
+              page={list.page}
+              totalPages={list.totalPages}
+              total={list.total}
               onPageChange={setPage}
             />
           </>

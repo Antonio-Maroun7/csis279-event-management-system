@@ -2,6 +2,15 @@ import Button from "../../../shared/components/ui/Button";
 
 /**
  * Top card of the security page: 2FA status and the main action.
+ * @param {Object} props
+ * @param {boolean} props.enabled whether 2FA is on
+ * @param {boolean} props.recommended show the "recommended" hint (organizers and admins)
+ * @param {boolean} props.settingUp whether the QR code step is open
+ * @param {boolean} props.starting whether the setup request is running
+ * @param {() => void} props.onSetup starts the setup
+ * @param {() => void} props.onCancelSetup closes the setup step
+ * @param {() => void} props.onDisable opens the "disable 2FA" dialog
+ * @returns {JSX.Element}
  */
 const TwoFactorStatusCard = ({
   enabled,

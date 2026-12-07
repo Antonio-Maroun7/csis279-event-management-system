@@ -9,11 +9,20 @@ const FEATURES = [
   { title: "Easy management", text: "Organizers publish and manage events." },
 ];
 
+/**
+ * The login page: step 1 (email + password); accounts with 2FA continue on /2fa.
+ * @returns {JSX.Element}
+ */
 const LoginView = () => {
   const { login } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
+  /**
+   * @param {{ email: string, password: string, remember: boolean }} values the form
+   * @returns {Promise<void>} resolves once logged in (or sent to the 2FA page)
+   * @throws {ApiError} when the credentials are refused
+   */
   const handleLogin = async ({ email, password, remember }) => {
     const result = await login(email.trim(), password, remember);
 

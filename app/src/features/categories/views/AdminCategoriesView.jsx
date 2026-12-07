@@ -1,5 +1,6 @@
-import { useState } from "react";
-import useFetch from "../../../shared/hooks/useFetch";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 import Alert from "../../../shared/components/ui/Alert";
 import Button from "../../../shared/components/ui/Button";
 import ConfirmModal from "../../../shared/components/ui/ConfirmModal";
@@ -7,84 +8,167 @@ import EmptyState from "../../../shared/components/ui/EmptyState";
 import PageHeader from "../../../shared/components/ui/PageHeader";
 import Spinner from "../../../shared/components/ui/Spinner";
 import StatCard from "../../../shared/components/ui/StatCard";
+import useDebounce from "../../../shared/hooks/useDebounce";
+import { toastAdded } from "../../../shared/store/toastsSlice";
+import Can from "../../auth/components/Can";
 import CategoriesTable from "../components/CategoriesTable";
 import CategoryFilters from "../components/CategoryFilters";
 import CategoryFormModal from "../components/CategoryFormModal";
 import {
   createCategory,
   deleteCategory,
-  getCategories,
+  fetchCategories,
+  selectCategories,
+  selectCategoriesError,
+  selectCategoriesLoading,
   updateCategory,
-} from "../services/categoryService";
+} from "../store/categoriesSlice";
 
+/**
+ * /admin/categories: the categories table (hidden ones included) with
+ * create, edit, hide / show and delete. The list comes from the shared
+ * categories cache; the search is kept in the URL (?search=).
+ * @returns {JSX.Element}
+ */
 const AdminCategoriesView = () => {
-  // there are only a few categories, so we load them once and search in the browser
-  const { data, loading, error, setError, reload } = useFetch(getCategories);
-  const categories = data?.categories ?? [];
+  const dispatch = useDispatch();
+  const categories = useSelector(selectCategories);
+  const loading = useSelector(selectCategoriesLoading);
+  const loadError = useSelector(selectCategoriesError);
 
-  const [search, setSearch] = useState("");
-  const [success, setSuccess] = useState("");
+  // there are only a few categories, so the whole list is cached and searched in the browser
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [search, setSearch] = useState(searchParams.get("search") ?? "");
+  const debouncedSearch = useDebounce(search);
 
-  // form dialog: closed | add (category = null) | rename (category = {...})
+  // form dialog: closed | add (category = null) | edit (category = {...})
   const [formOpen, setFormOpen] = useState(false);
   const [categoryToEdit, setCategoryToEdit] = useState(null);
 
   const [categoryToDelete, setCategoryToDelete] = useState(null);
-  const [deleting, setDeleting] = useState(false);
+  // the category whose hide / show / delete request is running
+  const [busyId, setBusyId] = useState(null);
+  const [actionError, setActionError] = useState("");
 
-  const term = search.trim().toLowerCase();
+  // refresh in the background every time the page opens (counts may have changed)
+  useEffect(() => {
+    dispatch(fetchCategories());
+  }, [dispatch]);
+
+  // keep the search in the URL so a refresh or "back" keeps it
+  useEffect(() => {
+    const term = debouncedSearch.trim();
+    setSearchParams(
+      (previous) => {
+        if ((previous.get("search") ?? "") === term) {
+          return previous;
+        }
+        const next = new URLSearchParams(previous);
+        if (term) {
+          next.set("search", term);
+        } else {
+          next.delete("search");
+        }
+        return next;
+      },
+      { replace: true },
+    );
+  }, [debouncedSearch, setSearchParams]);
+
+  const term = debouncedSearch.trim().toLowerCase();
   const visibleCategories = categories.filter((category) =>
     category.name.toLowerCase().includes(term),
   );
-  const inUseCount = categories.filter((c) => c.events_count > 0).length;
+  const inUseCount = categories.filter((c) => c.eventCount > 0).length;
+  const hiddenCount = categories.filter((c) => !c.isActive).length;
 
+  /** Opens the dialog empty, to add a category. */
   const openAddForm = () => {
     setCategoryToEdit(null);
     setFormOpen(true);
   };
 
-  const openRenameForm = (category) => {
+  /**
+   * Opens the dialog filled with a category.
+   * @param {Object} category the category to edit
+   */
+  const openEditForm = (category) => {
     setCategoryToEdit(category);
     setFormOpen(true);
   };
 
+  /** Closes the dialog. */
   const closeForm = () => {
     setFormOpen(false);
     setCategoryToEdit(null);
   };
 
-  // errors thrown here are shown inside the dialog by useForm
-  const handleSave = async (name) => {
-    setError("");
-    setSuccess("");
+  /**
+   * Creates or updates the category. An error thrown here (e.g. the name is
+   * taken) is shown inside the dialog by useForm.
+   * @param {{ name: string, description: string|null, isActive: boolean }} values
+   */
+  const handleSave = async (values) => {
+    setActionError("");
 
     if (categoryToEdit) {
-      const updated = await updateCategory(categoryToEdit.id, name);
-      setSuccess(`"${categoryToEdit.name}" was renamed to "${updated.name}".`);
+      const updated = await dispatch(
+        updateCategory({ id: categoryToEdit.id, category: values }),
+      ).unwrap();
+      dispatch(toastAdded(`Category "${updated.name}" was updated.`));
     } else {
-      const created = await createCategory(name);
-      setSuccess(`Category "${created.name}" was added.`);
+      const created = await dispatch(createCategory(values)).unwrap();
+      dispatch(toastAdded(`Category "${created.name}" was added.`));
     }
 
     closeForm();
-    await reload();
   };
 
-  const handleConfirmDelete = async () => {
+  /**
+   * Hides a category from the dropdowns, or shows it again.
+   * @param {Object} category the category to toggle
+   */
+  const handleToggleActive = async (category) => {
+    setActionError("");
+    setBusyId(category.id);
     try {
-      setDeleting(true);
-      setError("");
-      setSuccess("");
-      await deleteCategory(categoryToDelete.id);
-      setSuccess(`Category "${categoryToDelete.name}" was deleted.`);
-      await reload();
+      const updated = await dispatch(
+        updateCategory({
+          id: category.id,
+          category: {
+            name: category.name,
+            description: category.description,
+            isActive: !category.isActive,
+          },
+        }),
+      ).unwrap();
+      dispatch(
+        toastAdded(
+          updated.isActive
+            ? `"${updated.name}" is visible again.`
+            : `"${updated.name}" is hidden from new events.`,
+        ),
+      );
     } catch (err) {
-      // an event may have started using it: show the new counts first,
-      // then the error (reload() clears the error when it succeeds)
-      await reload();
-      setError(err.message);
+      setActionError(err.message);
     } finally {
-      setDeleting(false);
+      setBusyId(null);
+    }
+  };
+
+  /** Deletes the category chosen in the confirmation dialog. */
+  const handleConfirmDelete = async () => {
+    setActionError("");
+    setBusyId(categoryToDelete.id);
+    try {
+      await dispatch(deleteCategory(categoryToDelete.id)).unwrap();
+      dispatch(toastAdded(`Category "${categoryToDelete.name}" was deleted.`));
+    } catch (err) {
+      // an event may have started using it: show the new counts as well as the DB's message
+      dispatch(fetchCategories());
+      setActionError(err.message);
+    } finally {
+      setBusyId(null);
       setCategoryToDelete(null);
     }
   };
@@ -95,7 +179,11 @@ const AdminCategoriesView = () => {
         eyebrow="SYSTEM ADMINISTRATION"
         title="Categories"
         subtitle="Reusable event types that organizers pick when they create an event."
-        actions={<Button onClick={openAddForm}>＋ Add category</Button>}
+        actions={
+          <Can permission="categories:create">
+            <Button onClick={openAddForm}>＋ Add category</Button>
+          </Can>
+        }
       />
 
       <div className="grid grid-3">
@@ -103,7 +191,7 @@ const AdminCategoriesView = () => {
           label="Categories"
           value={categories.length}
           icon="#"
-          hint="Event types"
+          hint={`${hiddenCount} hidden`}
         />
         <StatCard
           label="In use"
@@ -128,23 +216,37 @@ const AdminCategoriesView = () => {
         <div>
           <h2 className="section-title">All categories</h2>
           <p className="subtitle">
-            Rename a category at any time. Only unused categories can be
-            deleted.
+            Hide a category to stop new events from using it. Only unused
+            categories can be deleted.
           </p>
         </div>
         <CategoryFilters search={search} onSearchChange={setSearch} />
       </div>
 
-      <Alert variant="danger" onClose={() => setError("")} className="mb-3">
-        {error}
-      </Alert>
-      <Alert variant="success" onClose={() => setSuccess("")} className="mb-3">
-        {success}
+      <Alert
+        variant="danger"
+        onClose={() => setActionError("")}
+        className="mb-3"
+      >
+        {actionError}
       </Alert>
 
       {loading ? (
         <div className="card">
           <Spinner label="Loading categories..." />
+        </div>
+      ) : loadError && categories.length === 0 ? (
+        <div className="card">
+          <EmptyState
+            icon="!"
+            title="Could not load the categories"
+            text={loadError}
+            action={
+              <Button onClick={() => dispatch(fetchCategories())}>
+                Try again
+              </Button>
+            }
+          />
         </div>
       ) : categories.length === 0 ? (
         <div className="card">
@@ -152,7 +254,11 @@ const AdminCategoriesView = () => {
             icon="#"
             title="No categories yet"
             text="Add the first event type so organizers can use it."
-            action={<Button onClick={openAddForm}>＋ Add category</Button>}
+            action={
+              <Can permission="categories:create">
+                <Button onClick={openAddForm}>＋ Add category</Button>
+              </Can>
+            }
           />
         </div>
       ) : visibleCategories.length === 0 ? (
@@ -160,13 +266,15 @@ const AdminCategoriesView = () => {
           <EmptyState
             icon="⌕"
             title="No categories found"
-            text={`Nothing matches "${search.trim()}".`}
+            text={`Nothing matches "${debouncedSearch.trim()}".`}
           />
         </div>
       ) : (
         <CategoriesTable
           categories={visibleCategories}
-          onRename={openRenameForm}
+          busyId={busyId}
+          onEdit={openEditForm}
+          onToggleActive={handleToggleActive}
           onDelete={setCategoryToDelete}
         />
       )}
@@ -186,7 +294,7 @@ const AdminCategoriesView = () => {
           `"${categoryToDelete.name}" will be removed permanently. Organizers will no longer be able to choose it.`
         }
         confirmLabel="Delete category"
-        loading={deleting}
+        loading={busyId !== null && busyId === categoryToDelete?.id}
         onConfirm={handleConfirmDelete}
         onCancel={() => setCategoryToDelete(null)}
       />

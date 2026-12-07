@@ -1,5 +1,7 @@
 /**
  * Shows the QR code to scan and the key to type by hand.
+ * @param {{ qrCode: string, secret: string }} props the QR image (data URL) and the base32 secret
+ * @returns {JSX.Element}
  */
 const AuthenticatorSetupCard = ({ qrCode, secret }) => {
   // "JBSW Y3DP EHPK 3PXP" is easier to read than one long string

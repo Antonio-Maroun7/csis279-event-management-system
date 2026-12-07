@@ -1,56 +1,87 @@
 import useForm from "../../../shared/hooks/useForm";
 import Alert from "../../../shared/components/ui/Alert";
 import FormField from "../../../shared/components/ui/FormField";
-import { toDateTimeLocal } from "../eventFormat";
+import {
+  EventStatus,
+  toDateTimeLocal,
+  toIsoWithTimezone,
+} from "../eventFormat";
 import { validateEvent } from "../eventValidation";
 import PublishCheckCard from "./PublishCheckCard";
 
 const EMPTY_EVENT = {
   title: "",
-  category_id: "",
+  categoryId: "",
   description: "",
-  venue_id: "",
+  venueId: "",
   capacity: "",
-  start_time: "",
-  end_time: "",
+  startTime: "",
+  endTime: "",
   price: "0",
 };
 
-/** Event from the API -> form values (all strings). */
+/**
+ * Event from the API -> form values (all strings).
+ * @param {Object} event
+ * @returns {Object}
+ */
 const toFormValues = (event) => ({
   title: event.title,
-  category_id: String(event.category.id),
+  categoryId: String(event.categoryId),
   description: event.description || "",
-  venue_id: String(event.venue.id),
+  venueId: String(event.venueId),
   capacity: String(event.capacity),
-  start_time: toDateTimeLocal(event.start_time),
-  end_time: toDateTimeLocal(event.end_time),
+  startTime: toDateTimeLocal(event.startTime),
+  endTime: toDateTimeLocal(event.endTime),
   price: String(event.price),
 });
 
-/** Form values -> request body (numbers and ISO dates, like the API expects). */
-const toRequestBody = (values) => ({
+/**
+ * Form values -> the API's input (numbers, ISO dates with the user's time zone).
+ * @param {Object} values the form values
+ * @returns {Object} the EventInput
+ */
+const toEventInput = (values) => ({
   title: values.title.trim(),
-  description: values.description.trim(),
-  category_id: Number(values.category_id),
-  venue_id: Number(values.venue_id),
+  description: values.description.trim() || null,
+  categoryId: Number(values.categoryId),
+  venueId: Number(values.venueId),
   capacity: Number(values.capacity),
-  start_time: new Date(values.start_time).toISOString(),
-  end_time: new Date(values.end_time).toISOString(),
+  startTime: toIsoWithTimezone(values.startTime),
+  endTime: toIsoWithTimezone(values.endTime),
   price: Number(values.price),
 });
 
-/** true when a datetime-local value is later than now. */
+/**
+ * true when a datetime-local value is later than now.
+ * @param {string} value
+ * @returns {boolean}
+ */
 const isInFuture = (value) => Boolean(value) && new Date(value) > new Date();
 
 /**
- * Create / edit form (design 08). The side card holds the buttons:
- * onSave(body, action) with action = "draft" | "publish" | "save".
- * event = null when creating.
+ * Create / edit form (design 08). The side card holds the buttons.
+ * Errors thrown by `onSave` (the database's messages: double booking, start
+ * in the past, capacity below the confirmed registrations...) are shown at
+ * the top of the form.
+ * @param {Object} props
+ * @param {Object|null} props.event the event being edited; null when creating
+ * @param {Array<{ id: number, name: string }>} props.categories the categories the user can pick
+ * @param {Array<{ id: number, name: string, city: string, maxCapacity: number }>} props.venues
+ * @param {(input: Object, action: "draft"|"publish"|"save") => Promise<void>} props.onSave
+ * @param {() => void} props.onCancelEvent opens the cancel dialog (edit only)
+ * @returns {JSX.Element}
  */
 const EventForm = ({ event, categories, venues, onSave, onCancelEvent }) => {
   const isNew = !event;
   const original = event ? toFormValues(event) : EMPTY_EVENT;
+
+  // a hidden category can't be picked for new events, but the event being
+  // edited may already use one: keep it in the list so the select shows it
+  const categoryOptions =
+    event && !categories.some((category) => category.id === event.categoryId)
+      ? [...categories, event.category]
+      : categories;
 
   // the selected venue is needed by the validation (capacity) and the checklist
   const findVenue = (venueId) =>
@@ -59,52 +90,52 @@ const EventForm = ({ event, categories, venues, onSave, onCancelEvent }) => {
   // a running event keeps its start time: it only has to be in the future if it changes
   const validate = (values) =>
     validateEvent(values, {
-      venue: findVenue(values.venue_id),
-      startMustBeFuture: isNew || values.start_time !== original.start_time,
+      venue: findVenue(values.venueId),
+      startMustBeFuture: isNew || values.startTime !== original.startTime,
     });
 
   const { values, errors, formError, submitting, handleChange, handleSubmit } =
     useForm(original, validate);
 
-  const venue = findVenue(values.venue_id);
-  const start = new Date(values.start_time);
-  const end = new Date(values.end_time);
+  const venue = findVenue(values.venueId);
+  const start = new Date(values.startTime);
+  const end = new Date(values.endTime);
 
   const checks = [
     {
       label: "Required information is filled in",
       done: Boolean(
         values.title.trim() &&
-        values.category_id &&
-        values.venue_id &&
+        values.categoryId &&
+        values.venueId &&
         values.capacity &&
-        values.start_time &&
-        values.end_time &&
+        values.startTime &&
+        values.endTime &&
         String(values.price).trim(),
       ),
     },
     {
       label: venue
-        ? `Capacity fits ${venue.name} (${venue.max_capacity} seats)`
+        ? `Capacity fits ${venue.name} (${venue.maxCapacity} seats)`
         : "Capacity fits the selected venue",
       done: Boolean(
         venue &&
         Number(values.capacity) >= 1 &&
-        Number(values.capacity) <= venue.max_capacity,
+        Number(values.capacity) <= venue.maxCapacity,
       ),
     },
     {
       label: "End time is after the start time",
-      done: Boolean(values.start_time && values.end_time && end > start),
+      done: Boolean(values.startTime && values.endTime && end > start),
     },
     {
       label: "Start time is in the future",
-      done: isInFuture(values.start_time),
+      done: isInFuture(values.startTime),
     },
   ];
 
   const save = (action) =>
-    handleSubmit((formValues) => onSave(toRequestBody(formValues), action));
+    handleSubmit((formValues) => onSave(toEventInput(formValues), action));
 
   return (
     <form
@@ -128,13 +159,13 @@ const EventForm = ({ event, categories, venues, onSave, onCancelEvent }) => {
           <FormField
             as="select"
             label="Category"
-            name="category_id"
-            value={values.category_id}
+            name="categoryId"
+            value={values.categoryId}
             onChange={handleChange}
-            error={errors.category_id}
+            error={errors.categoryId}
           >
             <option value="">Choose a category</option>
-            {categories.map((category) => (
+            {categoryOptions.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.name}
               </option>
@@ -156,15 +187,15 @@ const EventForm = ({ event, categories, venues, onSave, onCancelEvent }) => {
           <FormField
             as="select"
             label="Venue"
-            name="venue_id"
-            value={values.venue_id}
+            name="venueId"
+            value={values.venueId}
             onChange={handleChange}
-            error={errors.venue_id}
+            error={errors.venueId}
           >
             <option value="">Choose a venue</option>
             {venues.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.name} — {item.city} ({item.max_capacity} seats)
+                {item.name} — {item.city} ({item.maxCapacity} seats)
               </option>
             ))}
           </FormField>
@@ -180,7 +211,7 @@ const EventForm = ({ event, categories, venues, onSave, onCancelEvent }) => {
             placeholder="e.g. 100"
             help={
               venue
-                ? `At most ${venue.max_capacity} seats at ${venue.name}.`
+                ? `At most ${venue.maxCapacity} seats at ${venue.name}.`
                 : undefined
             }
           />
@@ -189,19 +220,19 @@ const EventForm = ({ event, categories, venues, onSave, onCancelEvent }) => {
         <div className="form-row">
           <FormField
             label="Start date & time"
-            name="start_time"
+            name="startTime"
             type="datetime-local"
-            value={values.start_time}
+            value={values.startTime}
             onChange={handleChange}
-            error={errors.start_time}
+            error={errors.startTime}
           />
           <FormField
             label="End date & time"
-            name="end_time"
+            name="endTime"
             type="datetime-local"
-            value={values.end_time}
+            value={values.endTime}
             onChange={handleChange}
-            error={errors.end_time}
+            error={errors.endTime}
           />
         </div>
 
@@ -223,7 +254,7 @@ const EventForm = ({ event, categories, venues, onSave, onCancelEvent }) => {
       <PublishCheckCard
         checks={checks}
         isNew={isNew}
-        isDraft={event?.status === "draft"}
+        isDraft={event?.status === EventStatus.DRAFT}
         submitting={submitting}
         onSaveDraft={save("draft")}
         onPublish={save("publish")}

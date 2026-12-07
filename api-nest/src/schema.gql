@@ -460,7 +460,9 @@ input ProfileInput {
 }
 
 type Query {
-  """Categories sorted by name; hidden ones only on request"""
+  """
+  Categories sorted by name; hidden ones only for users who manage categories
+  """
   categories(filter: CategoryFilterInput): [Category!]!
   category(id: Int!): Category!
   event(id: Int!): Event!

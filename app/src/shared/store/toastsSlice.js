@@ -49,6 +49,10 @@ const toastsSlice = createSlice({
 
 export const { toastAdded, toastDismissed } = toastsSlice.actions;
 
+/**
+ * @param {Object} state the Redux state
+ * @returns {Array<{ id: string, message: string, variant: string }>} the toasts on screen
+ */
 export const selectToasts = (state) => state.toasts;
 
 export default toastsSlice.reducer;

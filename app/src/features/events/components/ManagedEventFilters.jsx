@@ -2,6 +2,12 @@ import { EVENT_STATUS } from "../eventFormat";
 
 /**
  * Search box + status filter above the organizer's events table.
+ * @param {Object} props
+ * @param {string} props.search text in the search box (typed, not yet debounced)
+ * @param {string} props.status selected status ("" = all, or "DRAFT", "PUBLISHED"...)
+ * @param {(value: string) => void} props.onSearchChange
+ * @param {(value: string) => void} props.onStatusChange
+ * @returns {JSX.Element}
  */
 const ManagedEventFilters = ({
   search,

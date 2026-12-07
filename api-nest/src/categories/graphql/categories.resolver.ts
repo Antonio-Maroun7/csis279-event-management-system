@@ -1,5 +1,6 @@
-import { Args, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
+import { Args, Context, Int, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { Public } from '../../auth/public.decorator.js';
+import type { AuthenticatedRequest } from '../../common/authenticated-request.js';
 import { ParseIdPipe } from '../../common/parse-id.pipe.js';
 import { RequirePermissions } from '../../permissions/require-permissions.decorator.js';
 import { CategoriesService } from '../categories.service.js';
@@ -18,30 +19,35 @@ export class CategoriesResolver {
   constructor(private readonly categoriesService: CategoriesService) {}
 
   /**
-   * @param filter optional search and includeInactive
+   * @param request the HTTP request (userId is set when a valid token was sent)
+   * @param filter optional search and includeInactive (honoured only for category managers)
    * @returns the categories sorted by name
    */
   @Public()
   @Query(() => [CategoryType], {
-    description: 'Categories sorted by name; hidden ones only on request',
+    description:
+      'Categories sorted by name; hidden ones only for users who manage categories',
   })
   categories(
+    @Context('req') request: AuthenticatedRequest,
     @Args('filter', { type: () => CategoryFilterDto, nullable: true })
     filter?: CategoryFilterDto,
   ): Promise<CategoryRecord[]> {
-    return this.categoriesService.findAll(filter);
+    return this.categoriesService.findAll(filter, request.userId);
   }
 
   /**
    * @param id the category id
-   * @returns the category
+   * @param request the HTTP request (userId is set when a valid token was sent)
+   * @returns the category (a hidden one only for category managers)
    */
   @Public()
   @Query(() => CategoryType)
   category(
     @Args('id', { type: () => Int }, ParseIdPipe) id: number,
+    @Context('req') request: AuthenticatedRequest,
   ): Promise<CategoryRecord> {
-    return this.categoriesService.findOne(id);
+    return this.categoriesService.findOne(id, request.userId);
   }
 
   /**

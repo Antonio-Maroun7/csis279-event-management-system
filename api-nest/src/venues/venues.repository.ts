@@ -164,7 +164,7 @@ export class VenuesRepository {
   /**
    * @param id the venue id
    * @returns true when a row was deleted
-   * @throws ForeignKeyConstraintError when events use it (fk_event_venue is RESTRICT)
+   * @throws DatabaseError 23001 when events use it (fk_event_venue is RESTRICT, see isStillReferenced)
    */
   async remove(id: number): Promise<boolean> {
     return (await this.venueModel.destroy({ where: { id } })) > 0;

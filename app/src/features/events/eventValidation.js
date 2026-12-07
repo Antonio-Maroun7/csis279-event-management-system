@@ -9,16 +9,18 @@ export const MAX_PRICE = 100000;
 
 /**
  * Checks the event form (same rules as the backend).
- * @param {Object} values - form values (strings)
- * @param {{ venue?: { max_capacity: number }, startMustBeFuture: boolean }} options
+ * @param {{ title: string, categoryId: string, venueId: string, description: string,
+ *   capacity: string, startTime: string, endTime: string, price: string }} values
+ *   form values (all strings, dates are datetime-local values)
+ * @param {{ venue?: { maxCapacity: number }, startMustBeFuture: boolean }} options
  *   venue: the selected venue, startMustBeFuture: false when editing a running event
  * @returns {Object<string, string>} field -> message
  */
 export const validateEvent = (values, { venue, startMustBeFuture }) => {
   const capacity = Number(values.capacity);
   const price = String(values.price).trim();
-  const start = new Date(values.start_time);
-  const end = new Date(values.end_time);
+  const start = new Date(values.startTime);
+  const end = new Date(values.endTime);
 
   let capacityError;
   if (!String(values.capacity).trim()) {
@@ -29,21 +31,21 @@ export const validateEvent = (values, { venue, startMustBeFuture }) => {
     capacity > MAX_EVENT_CAPACITY
   ) {
     capacityError = `Capacity must be a whole number between 1 and ${MAX_EVENT_CAPACITY}`;
-  } else if (venue && capacity > venue.max_capacity) {
-    capacityError = `Capacity cannot be more than the venue capacity (${venue.max_capacity} seats)`;
+  } else if (venue && capacity > venue.maxCapacity) {
+    capacityError = `Capacity cannot be more than the venue capacity (${venue.maxCapacity} seats)`;
   }
 
   let startError;
-  if (!values.start_time) {
+  if (!values.startTime) {
     startError = "Start time is required";
   } else if (startMustBeFuture && start <= new Date()) {
     startError = "Start time must be in the future";
   }
 
   let endError;
-  if (!values.end_time) {
+  if (!values.endTime) {
     endError = "End time is required";
-  } else if (values.start_time && end <= start) {
+  } else if (values.startTime && end <= start) {
     endError = "End time must be after the start time";
   }
 
@@ -62,12 +64,12 @@ export const validateEvent = (values, { venue, startMustBeFuture }) => {
     title:
       required(values.title, "Event title") ||
       maxLength(values.title, 120, "Event title"),
-    category_id: values.category_id ? undefined : "Category is required",
-    venue_id: values.venue_id ? undefined : "Venue is required",
+    categoryId: values.categoryId ? undefined : "Category is required",
+    venueId: values.venueId ? undefined : "Venue is required",
     description: maxLength(values.description, 5000, "Description"),
     capacity: capacityError,
-    start_time: startError,
-    end_time: endError,
+    startTime: startError,
+    endTime: endError,
     price: priceError,
   });
 };

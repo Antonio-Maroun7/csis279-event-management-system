@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
+import { useDispatch } from "react-redux";
 import { useLocation } from "react-router-dom";
 import useAuth from "../../auth/context/useAuth";
+import forSession from "../../../shared/api/forSession";
 import Alert from "../../../shared/components/ui/Alert";
 import Button from "../../../shared/components/ui/Button";
 import PageHeader from "../../../shared/components/ui/PageHeader";
 import Spinner from "../../../shared/components/ui/Spinner";
+import { toastAdded } from "../../../shared/store/toastsSlice";
 import TwoFactorStatusCard from "../components/TwoFactorStatusCard";
 import AuthenticatorSetupCard from "../components/AuthenticatorSetupCard";
 import ConfirmSetupCard from "../components/ConfirmSetupCard";
@@ -20,16 +23,21 @@ import {
   startTwoFactorSetup,
 } from "../services/twoFactorService";
 
+/**
+ * The security page (/security): turn 2FA on or off and manage the backup codes.
+ * After a 2FA change the session user is updated, so every page shows the new status.
+ * @returns {JSX.Element}
+ */
 const SecuritySettingsView = () => {
   const { user, updateUser } = useAuth();
+  const dispatch = useDispatch();
   const location = useLocation();
 
-  const [status, setStatus] = useState(null); // { enabled, backup_codes_left }
+  const [status, setStatus] = useState(null); // { enabled, backupCodesLeft }
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
 
-  const [setupData, setSetupData] = useState(null); // { qr_code, secret } while setting up
+  const [setupData, setSetupData] = useState(null); // { qrCode, secret } while setting up
   const [starting, setStarting] = useState(false);
   const [backupCodes, setBackupCodes] = useState(null); // codes shown once in a dialog
   const [codeAction, setCodeAction] = useState(null); // "disable" | "regenerate"
@@ -41,9 +49,13 @@ const SecuritySettingsView = () => {
   useEffect(() => {
     let cancelled = false;
 
+    /**
+     * Loads the 2FA status; the answer is dropped if the page was left or the session changed.
+     * @returns {Promise<void>}
+     */
     const loadStatus = async () => {
       try {
-        const data = await getTwoFactorStatus();
+        const data = await forSession(() => getTwoFactorStatus());
         if (!cancelled) setStatus(data);
       } catch (err) {
         if (!cancelled) setError(err.message);
@@ -59,13 +71,15 @@ const SecuritySettingsView = () => {
     };
   }, []);
 
+  /**
+   * Step 1: asks the API for a secret and its QR code.
+   * @returns {Promise<void>}
+   */
   const handleStartSetup = async () => {
     try {
       setStarting(true);
       setError("");
-      setSuccess("");
-      const data = await startTwoFactorSetup();
-      setSetupData(data);
+      setSetupData(await startTwoFactorSetup());
     } catch (err) {
       setError(err.message);
     } finally {
@@ -73,31 +87,43 @@ const SecuritySettingsView = () => {
     }
   };
 
-  // errors are shown inside ConfirmSetupCard (it catches what we throw)
+  /**
+   * Step 2: confirms the first code, then shows the backup codes once.
+   * Errors are shown inside ConfirmSetupCard (it catches what we throw).
+   * @param {string} code the 6-digit code from the app
+   * @returns {Promise<void>}
+   */
   const handleEnable = async (code) => {
     const result = await enableTwoFactor(code);
     setSetupData(null);
-    setStatus({ enabled: true, backup_codes_left: result.backup_codes.length });
-    updateUser(result.user);
-    setBackupCodes(result.backup_codes);
-    setSuccess("Two-factor authentication is now enabled.");
+    setStatus({ enabled: true, backupCodesLeft: result.backupCodes.length });
+    updateUser({ twoFactorEnabled: true });
+    setBackupCodes(result.backupCodes);
+    dispatch(toastAdded("Two-factor authentication is now enabled.", "success"));
   };
 
-  // errors are shown inside CodeConfirmModal
+  /**
+   * Disables 2FA or creates new backup codes, depending on the open dialog.
+   * Errors are shown inside CodeConfirmModal.
+   * @param {string} code the 6-digit code (or a backup code to disable)
+   * @returns {Promise<void>}
+   */
   const handleCodeAction = async (code) => {
     if (codeAction === "disable") {
-      const result = await disableTwoFactor(code);
-      updateUser(result.user);
-      setStatus({ enabled: false, backup_codes_left: 0 });
-      setSuccess("Two-factor authentication was turned off.");
+      await disableTwoFactor(code);
+      updateUser({ twoFactorEnabled: false });
+      setStatus({ enabled: false, backupCodesLeft: 0 });
+      dispatch(toastAdded("Two-factor authentication was turned off.", "success"));
     } else {
-      const result = await regenerateBackupCodes(code);
-      setStatus({
-        enabled: true,
-        backup_codes_left: result.backup_codes.length,
-      });
-      setBackupCodes(result.backup_codes);
-      setSuccess("New backup codes were created. The old ones no longer work.");
+      const codes = await regenerateBackupCodes(code);
+      setStatus({ enabled: true, backupCodesLeft: codes.length });
+      setBackupCodes(codes);
+      dispatch(
+        toastAdded(
+          "New backup codes were created. The old ones no longer work.",
+          "success",
+        ),
+      );
     }
     setCodeAction(null);
   };
@@ -125,9 +151,6 @@ const SecuritySettingsView = () => {
       <Alert variant="danger" onClose={() => setError("")} className="mb-3">
         {error}
       </Alert>
-      <Alert variant="success" onClose={() => setSuccess("")} className="mb-3">
-        {success}
-      </Alert>
 
       {loading ? (
         <div className="card">
@@ -150,7 +173,7 @@ const SecuritySettingsView = () => {
               {setupData ? (
                 <>
                   <AuthenticatorSetupCard
-                    qrCode={setupData.qr_code}
+                    qrCode={setupData.qrCode}
                     secret={setupData.secret}
                   />
                   <ConfirmSetupCard onConfirm={handleEnable} />
@@ -160,7 +183,7 @@ const SecuritySettingsView = () => {
                   <AuthenticatorInfoCard enabled={status.enabled} />
                   {status.enabled && (
                     <BackupCodesCard
-                      remaining={status.backup_codes_left}
+                      remaining={status.backupCodesLeft}
                       onRegenerate={() => setCodeAction("regenerate")}
                     />
                   )}

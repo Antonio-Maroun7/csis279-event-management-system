@@ -1,6 +1,15 @@
 /**
  * Search box + category and city filters above the events grid.
- * categories: [{ id, name }], cities: ["Beirut", ...]
+ * @param {Object} props
+ * @param {string} props.search text in the search box (typed, not yet debounced)
+ * @param {string} props.categoryId selected category id ("" = all)
+ * @param {string} props.city selected city ("" = all)
+ * @param {Array<{ id: number, name: string }>} props.categories options of the category filter
+ * @param {string[]} props.cities options of the city filter
+ * @param {(value: string) => void} props.onSearchChange
+ * @param {(value: string) => void} props.onCategoryChange
+ * @param {(value: string) => void} props.onCityChange
+ * @returns {JSX.Element}
  */
 const EventFilters = ({
   search,

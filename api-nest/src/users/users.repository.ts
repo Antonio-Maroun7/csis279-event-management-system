@@ -208,7 +208,7 @@ export class UsersRepository {
   /**
    * @param id the user id
    * @returns true when a row was deleted
-   * @throws ForeignKeyConstraintError when the user still has events or registrations
+   * @throws DatabaseError 23001 when the user still has events or registrations (see isStillReferenced)
    * @throws DatabaseError (P0001) when it is the last admin
    */
   async remove(id: number): Promise<boolean> {

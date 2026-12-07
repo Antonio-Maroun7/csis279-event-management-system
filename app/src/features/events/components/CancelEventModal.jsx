@@ -4,6 +4,12 @@ import Modal from "../../../shared/components/ui/Modal";
 /**
  * "Cancel this event?" dialog from the design.
  * Registrations and tickets are kept for history.
+ * @param {Object} props
+ * @param {{ title: string }|null} props.event the event to cancel; null hides the dialog
+ * @param {boolean} props.loading true while the request runs (buttons disabled)
+ * @param {() => void} props.onConfirm called on "Yes, cancel event"
+ * @param {() => void} props.onClose called on "Keep event" or when the dialog is closed
+ * @returns {JSX.Element}
  */
 const CancelEventModal = ({ event, loading, onConfirm, onClose }) => {
   return (

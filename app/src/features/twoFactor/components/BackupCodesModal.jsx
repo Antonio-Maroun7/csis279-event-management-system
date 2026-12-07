@@ -4,12 +4,20 @@ import Modal from "../../../shared/components/ui/Modal";
 
 /**
  * Shows the new backup codes once, with copy and download buttons.
+ * @param {Object} props
+ * @param {string[]|null} props.codes the codes to show; null keeps the dialog closed
+ * @param {() => void} props.onClose called when the user confirms they saved them
+ * @returns {JSX.Element}
  */
 const BackupCodesModal = ({ codes, onClose }) => {
   const [copied, setCopied] = useState(false);
 
   const text = (codes || []).join("\n");
 
+  /**
+   * Copies the codes to the clipboard.
+   * @returns {Promise<void>}
+   */
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(text);
@@ -19,6 +27,9 @@ const BackupCodesModal = ({ codes, onClose }) => {
     }
   };
 
+  /**
+   * Downloads the codes as a text file.
+   */
   const handleDownload = () => {
     const file = new Blob(
       [`EventFlow backup codes\nEach code works only once.\n\n${text}\n`],
@@ -32,6 +43,9 @@ const BackupCodesModal = ({ codes, onClose }) => {
     URL.revokeObjectURL(url);
   };
 
+  /**
+   * Closes the dialog and forgets the "Copied" state.
+   */
   const handleClose = () => {
     setCopied(false);
     onClose();

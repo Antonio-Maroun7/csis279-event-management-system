@@ -20,7 +20,12 @@ export class Registration extends Model {
   @Column({ type: DataType.INTEGER, allowNull: false, field: 'user_id' })
   userId: number;
 
-  @Column({ type: DataType.STRING(20), allowNull: false })
+  /**
+   * No `allowNull: false` here: Sequelize would refuse the INSERT ("cannot be
+   * null") before the database could apply its DEFAULT 'confirmed'. The column
+   * is NOT NULL in the database, which is where the rule lives.
+   */
+  @Column({ type: DataType.STRING(20) })
   status: RegistrationStatus;
 
   @Column({ type: DataType.DATE, field: 'registered_at' })

@@ -1,9 +1,11 @@
 /**
- * Error thrown by graphqlFetch (and the old apiFetch) when a request fails.
+ * Error thrown by graphqlFetch when a request fails.
  * - status: HTTP status code (0 when the server can't be reached)
- * - fieldErrors: { first_name: "First name is required", ... } from validation errors
+ * - fieldErrors: { firstName: "First name is required", ... } when a form
+ *   wants to show messages per field (empty for GraphQL answers)
  * - code: the GraphQL error code: BAD_REQUEST, UNAUTHENTICATED, FORBIDDEN,
- *   NOT_FOUND, CONFLICT, TOO_MANY_REQUESTS (null for the old REST API)
+ *   NOT_FOUND, CONFLICT, TOO_MANY_REQUESTS, SERVICE_UNAVAILABLE
+ *   (null when the server could not be reached)
  */
 class ApiError extends Error {
   /**

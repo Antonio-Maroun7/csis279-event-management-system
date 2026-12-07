@@ -7,13 +7,16 @@ import Avatar from "../ui/Avatar";
 import Badge from "../ui/Badge";
 
 /**
- * Avatar button in the top bar that opens a small menu (profile, log out).
+ * Avatar button in the top bar that opens a small menu (profile, security, log out).
+ * Closes on a click outside and on Escape (the focus goes back to the button).
+ * @returns {JSX.Element}
  */
 const UserMenu = () => {
   const { user, logout } = useAuth(); // Get the current user and logout function from the auth context
   const navigate = useNavigate();
   const [open, setOpen] = useState(false); // State to track if the user menu is open or closed
   const menuRef = useRef(null); // Ref to the user menu element for detecting outside clicks
+  const buttonRef = useRef(null); // the avatar button, focused again after Escape
 
   // close when clicking anywhere outside the menu
   useEffect(() => {
@@ -29,6 +32,18 @@ const UserMenu = () => {
     return () => document.removeEventListener("mousedown", handleClick);
   }, [open]);
 
+  /**
+   * Escape closes the menu and gives the focus back to the avatar button.
+   * @param {React.KeyboardEvent} event
+   */
+  const handleKeyDown = (event) => {
+    if (event.key === "Escape" && open) {
+      setOpen(false);
+      buttonRef.current?.focus();
+    }
+  };
+
+  /** Closes the menu, ends the session and opens the login page. */
   const handleLogout = () => {
     setOpen(false); // Close the menu when logging out
     logout();
@@ -36,9 +51,10 @@ const UserMenu = () => {
   };
 
   return (
-    <div className="user-menu" ref={menuRef}>
+    <div className="user-menu" ref={menuRef} onKeyDown={handleKeyDown}>
       <button
         type="button"
+        ref={buttonRef}
         className="avatar-btn"
         onClick={() => setOpen((value) => !value)}
         aria-haspopup="menu"

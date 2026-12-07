@@ -1,6 +1,7 @@
 /**
- * Dark banner at the top of Events Home.
+ * Banner at the top of Events Home.
  * "Explore events" scrolls down to the list.
+ * @returns {JSX.Element}
  */
 const EventsHero = () => {
   return (

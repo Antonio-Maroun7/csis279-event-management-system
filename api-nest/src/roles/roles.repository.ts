@@ -147,7 +147,7 @@ export class RolesRepository {
   /**
    * @param id the role id
    * @returns true when a row was deleted
-   * @throws ForeignKeyConstraintError when the role is still assigned to users
+   * @throws DatabaseError 23001 when the role is still assigned to users (see isStillReferenced)
    */
   async remove(id: number): Promise<boolean> {
     return (await this.roleModel.destroy({ where: { id } })) > 0;

@@ -52,9 +52,11 @@ const graphqlFetch = async (query, variables = {}) => {
     const code = body.errors[0].extensions?.code ?? null;
 
     // the saved token was refused (expired, password changed, account deleted):
-    // send the user back to the login page
+    // send the user back to the login page. Only when the token is still the one
+    // this request sent: an older request answered late must not end a newer session
     if (
       token &&
+      getToken() === token &&
       body.errors.some((error) => error.extensions?.code === "UNAUTHENTICATED")
     ) {
       setToken(null);

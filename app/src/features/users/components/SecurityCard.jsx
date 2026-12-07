@@ -3,9 +3,13 @@ import Button from "../../../shared/components/ui/Button";
 
 /**
  * Security section of the profile: 2FA status and password change.
+ * @param {Object} props
+ * @param {{ twoFactorEnabled: boolean }} props.user the logged-in user
+ * @param {() => void} props.onChangePassword opens the change-password dialog
+ * @returns {JSX.Element}
  */
 const SecurityCard = ({ user, onChangePassword }) => {
-  const enabled = user.two_factor_enabled;
+  const enabled = user.twoFactorEnabled;
 
   return (
     <section className="card card-pad">

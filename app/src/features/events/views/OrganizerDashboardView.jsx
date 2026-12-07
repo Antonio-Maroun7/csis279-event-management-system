@@ -1,8 +1,7 @@
-import { useCallback, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import useAuth from "../../auth/context/useAuth";
-import useDebounce from "../../../shared/hooks/useDebounce";
-import useFetch from "../../../shared/hooks/useFetch";
+import useUrlFilters from "../../../shared/hooks/useUrlFilters";
 import Alert from "../../../shared/components/ui/Alert";
 import Button from "../../../shared/components/ui/Button";
 import ConfirmModal from "../../../shared/components/ui/ConfirmModal";
@@ -11,6 +10,7 @@ import PageHeader from "../../../shared/components/ui/PageHeader";
 import Pagination from "../../../shared/components/ui/Pagination";
 import Spinner from "../../../shared/components/ui/Spinner";
 import StatCard from "../../../shared/components/ui/StatCard";
+import { toastAdded } from "../../../shared/store/toastsSlice";
 import CancelEventModal from "../components/CancelEventModal";
 import ManagedEventFilters from "../components/ManagedEventFilters";
 import ManagedEventsTable from "../components/ManagedEventsTable";
@@ -18,13 +18,20 @@ import { formatNextEvent } from "../eventFormat";
 import {
   cancelEvent,
   deleteEvent,
-  getManagedEvents,
   publishEvent,
-} from "../services/eventService";
+} from "../store/eventThunks";
+import {
+  fetchManagedEvents,
+  selectManagedEvents,
+  selectManagedEventsLoading,
+} from "../store/managedEventsSlice";
 
 const PAGE_SIZE = 10;
 
-/** "Good morning" / "Good afternoon" / "Good evening" */
+/**
+ * "Good morning" / "Good afternoon" / "Good evening"
+ * @returns {string}
+ */
 const getGreeting = () => {
   const hour = new Date().getHours();
   if (hour < 12) return "Good morning";
@@ -32,117 +39,109 @@ const getGreeting = () => {
   return "Good evening";
 };
 
+/**
+ * Organizer dashboard (/organizer/dashboard, events:create): the counts of
+ * the organizer's events, then a filterable, paginated table with the row
+ * actions (edit, publish, cancel, delete a draft, attendees). The filters
+ * live in the URL (?search=&status=&page=).
+ * @returns {JSX.Element}
+ */
 const OrganizerDashboardView = () => {
+  const dispatch = useDispatch();
   const { user } = useAuth();
-  const location = useLocation();
+  const { params, page, searchText, setSearchText, setFilter, setPage } =
+    useUrlFilters();
+  const search = params.get("search") ?? "";
+  const status = params.get("status") ?? "";
 
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
-  const [page, setPage] = useState(1);
-  const debouncedSearch = useDebounce(search.trim());
+  const list = useSelector(selectManagedEvents);
+  const loading = useSelector(selectManagedEventsLoading);
+  const { counts } = list;
 
-  // message sent by the event form after saving ("Event published...")
-  const [success, setSuccess] = useState(location.state?.message || "");
+  const [error, setError] = useState("");
   const [busyEventId, setBusyEventId] = useState(null);
   const [eventToCancel, setEventToCancel] = useState(null);
   const [cancelling, setCancelling] = useState(false);
   const [eventToDelete, setEventToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
 
-  const fetchEvents = useCallback(
-    () =>
-      getManagedEvents({
-        search: debouncedSearch,
-        status,
-        page,
-        limit: PAGE_SIZE,
-      }),
-    [debouncedSearch, status, page],
-  );
-  const { data, loading, error, setError, reload } = useFetch(fetchEvents);
+  // `list.stale` reloads the table and the counts after any event change
+  useEffect(() => {
+    dispatch(fetchManagedEvents({ search, status, page, limit: PAGE_SIZE }));
+  }, [dispatch, search, status, page, list.stale]);
 
-  const events = data?.events ?? [];
-  const counts = data?.counts ?? {
-    total: 0,
-    draft: 0,
-    published: 0,
-    cancelled: 0,
-  };
-  const stats = data?.stats ?? {
-    registrations: 0,
-    upcoming: 0,
-    next_start_time: null,
-  };
+  // deleting the last row of a page (or an old link): go back one page
+  useEffect(() => {
+    if (list.status === "succeeded" && list.items.length === 0 && page > 1) {
+      setPage(Math.min(page - 1, list.totalPages));
+    }
+  }, [list.status, list.items.length, list.totalPages, page, setPage]);
 
-  const changeFilter = (setter) => (value) => {
-    setter(value);
-    setPage(1);
-  };
-
-  // runs an action, shows its result and loads the table again
-  const runAction = async (action, message) => {
+  /**
+   * Runs an event action, then toasts its result or shows the API's message.
+   * @param {Promise} request the dispatched thunk
+   * @param {string} message the success toast
+   * @returns {Promise<void>}
+   */
+  const runAction = async (request, message) => {
+    setError("");
     try {
-      setError("");
-      setSuccess("");
-      await action();
-      setSuccess(message);
-      await reload();
+      await request.unwrap();
+      dispatch(toastAdded(message, "success"));
     } catch (err) {
-      await reload();
       setError(err.message);
     }
   };
 
+  /**
+   * Publishes a draft from its row.
+   * @param {Object} event the draft
+   * @returns {Promise<void>}
+   */
   const handlePublish = async (event) => {
     setBusyEventId(event.id);
     await runAction(
-      () => publishEvent(event.id),
+      dispatch(publishEvent(event.id)),
       `"${event.title}" is now published and visible to attendees.`,
     );
     setBusyEventId(null);
   };
 
+  /**
+   * Cancels the event chosen in the dialog.
+   * @returns {Promise<void>}
+   */
   const handleConfirmCancel = async () => {
     setCancelling(true);
     await runAction(
-      () => cancelEvent(eventToCancel.id),
+      dispatch(cancelEvent(eventToCancel.id)),
       `"${eventToCancel.title}" was cancelled.`,
     );
     setCancelling(false);
     setEventToCancel(null);
   };
 
+  /**
+   * Deletes the draft chosen in the dialog.
+   * @returns {Promise<void>}
+   */
   const handleConfirmDelete = async () => {
     setDeleting(true);
-    // deleting the last row of a page goes back one page
-    if (events.length === 1 && page > 1) {
-      try {
-        setError("");
-        setSuccess("");
-        await deleteEvent(eventToDelete.id);
-        setPage(page - 1);
-        setSuccess(`Draft "${eventToDelete.title}" was deleted.`);
-      } catch (err) {
-        await reload();
-        setError(err.message);
-      }
-    } else {
-      await runAction(
-        () => deleteEvent(eventToDelete.id),
-        `Draft "${eventToDelete.title}" was deleted.`,
-      );
-    }
+    await runAction(
+      dispatch(deleteEvent(eventToDelete.id)),
+      `Draft "${eventToDelete.title}" was deleted.`,
+    );
     setDeleting(false);
     setEventToDelete(null);
   };
 
-  const hasFilters = Boolean(debouncedSearch || status);
+  const hasFilters = Boolean(search || status);
 
   return (
     <>
       <PageHeader
         eyebrow="OVERVIEW"
-        title={`${getGreeting()}, ${user.first_name}.`}
+        title={`${getGreeting()}, ${user.firstName}.`}
         subtitle="Here is what is happening across your events."
         actions={<Button to="/organizer/events/new">＋ Create event</Button>}
       />
@@ -155,16 +154,16 @@ const OrganizerDashboardView = () => {
           hint={`${counts.published} published · ${counts.draft} drafts`}
         />
         <StatCard
-          label="Registrations"
-          value={stats.registrations}
-          icon="◎"
-          hint="Confirmed seats"
+          label="Upcoming"
+          value={counts.upcoming}
+          icon="◷"
+          hint={formatNextEvent(counts.nextStartTime)}
         />
         <StatCard
-          label="Upcoming"
-          value={stats.upcoming}
-          icon="◷"
-          hint={formatNextEvent(stats.next_start_time)}
+          label="Completed"
+          value={counts.completed}
+          icon="✓"
+          hint="Already ended"
         />
         <StatCard
           label="Cancelled"
@@ -181,29 +180,22 @@ const OrganizerDashboardView = () => {
             <p className="subtitle">Capacity, status and quick actions.</p>
           </div>
           <ManagedEventFilters
-            search={search}
+            search={searchText}
             status={status}
-            onSearchChange={changeFilter(setSearch)}
-            onStatusChange={changeFilter(setStatus)}
+            onSearchChange={setSearchText}
+            onStatusChange={(value) => setFilter("status", value)}
           />
         </div>
 
         <Alert variant="danger" onClose={() => setError("")} className="mb-3">
-          {error}
-        </Alert>
-        <Alert
-          variant="success"
-          onClose={() => setSuccess("")}
-          className="mb-3"
-        >
-          {success}
+          {error || list.error}
         </Alert>
 
         {loading ? (
           <div className="card">
             <Spinner label="Loading your events..." />
           </div>
-        ) : events.length === 0 ? (
+        ) : list.items.length === 0 ? (
           <div className="card">
             <EmptyState
               icon="▦"
@@ -223,16 +215,16 @@ const OrganizerDashboardView = () => {
         ) : (
           <>
             <ManagedEventsTable
-              events={events}
+              events={list.items}
               busyEventId={busyEventId}
               onPublish={handlePublish}
               onCancel={setEventToCancel}
               onDelete={setEventToDelete}
             />
             <Pagination
-              page={data.page}
-              totalPages={data.total_pages}
-              total={data.total}
+              page={list.page}
+              totalPages={list.totalPages}
+              total={list.total}
               onPageChange={setPage}
             />
           </>

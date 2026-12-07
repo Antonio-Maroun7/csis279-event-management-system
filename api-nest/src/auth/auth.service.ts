@@ -1,6 +1,6 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
-import { verifyPassword } from '../common/passwords.js';
+import { DUMMY_HASH, verifyPassword } from '../common/passwords.js';
 import { PermissionsRepository } from '../permissions/permissions.repository.js';
 import { UserRecord, UsersRepository } from '../users/users.repository.js';
 import { UsersService } from '../users/users.service.js';
@@ -57,7 +57,12 @@ export class AuthService {
    */
   async login(email: string, password: string): Promise<AuthPayload> {
     const found = await this.usersRepository.findByEmailWithSecrets(email);
-    if (!found || !(await verifyPassword(password, found.passwordHash))) {
+    // always run one bcrypt comparison, even for an unknown email (see DUMMY_HASH)
+    const passwordOk = await verifyPassword(
+      password,
+      found?.passwordHash ?? DUMMY_HASH,
+    );
+    if (!found || !passwordOk) {
       throw new UnauthorizedException('Invalid email or password');
     }
 

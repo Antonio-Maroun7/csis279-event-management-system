@@ -1,7 +1,14 @@
 const TOKEN_KEY = "token";
 
+/** The key under which the token is saved (also what the "storage" event reports). */
+export { TOKEN_KEY };
+
 // fired when the API rejects the token, so the app can send the user back to login
 export const SESSION_EXPIRED_EVENT = "auth:session-expired";
+
+// fired every time the saved token is replaced or removed (login, logout, new
+// token after a password change), so the WebSocket can reconnect as the right user
+export const TOKEN_CHANGED_EVENT = "auth:token-changed";
 
 /**
  * Storage can be blocked (private mode, disabled cookies), so never let it throw.
@@ -23,7 +30,14 @@ export const getToken = () =>
   readToken(localStorage) || readToken(sessionStorage);
 
 /**
- * Saves the token, or removes it when token is null.
+ * @returns {boolean} true when the token is in localStorage ("remember me"),
+ *   false when it is in sessionStorage or missing
+ */
+export const isTokenRemembered = () => Boolean(readToken(localStorage));
+
+/**
+ * Saves the token, or removes it when token is null. Announces the change with
+ * TOKEN_CHANGED_EVENT.
  * @param {string|null} token the token returned by login / register
  * @param {boolean} remember true -> localStorage (stays after closing the browser),
  *   false -> sessionStorage (removed when the tab is closed)
@@ -39,4 +53,6 @@ export const setToken = (token, remember = true) => {
   } catch {
     // the user just stays logged in for this page only
   }
+
+  window.dispatchEvent(new Event(TOKEN_CHANGED_EVENT));
 };

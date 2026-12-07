@@ -1,37 +1,50 @@
 import { useState } from "react";
+import { useDispatch } from "react-redux";
 import useAuth from "../../auth/context/useAuth";
-import Alert from "../../../shared/components/ui/Alert";
 import PageHeader from "../../../shared/components/ui/PageHeader";
+import { toastAdded } from "../../../shared/store/toastsSlice";
 import ProfileHeader from "../components/ProfileHeader";
 import ProfileDetails from "../components/ProfileDetails";
 import ProfileForm from "../components/ProfileForm";
 import SecurityCard from "../components/SecurityCard";
 import ChangePasswordModal from "../components/ChangePasswordModal";
-import { changeMyPassword, updateMyProfile } from "../services/userService";
+import { updateMyProfile } from "../services/userService";
 
+/**
+ * The profile page (/profile): account information, edit name, change password.
+ * @returns {JSX.Element}
+ */
 const ProfileView = () => {
-  const { user, updateUser } = useAuth(); // Get the current user and update function from auth context
-  const [editing, setEditing] = useState(false); // Track whether the profile is in edit mode
-  const [showPasswordModal, setShowPasswordModal] = useState(false); // Track whether the change password modal is visible
-  const [success, setSuccess] = useState(""); // Track the success message to display after profile or password updates
+  const { user, updateUser, changePassword } = useAuth();
+  const dispatch = useDispatch();
+  const [editing, setEditing] = useState(false);
+  const [showPasswordModal, setShowPasswordModal] = useState(false);
 
-  const handleSaveProfile = async ({ first_name, last_name }) => {
+  /**
+   * Saves the new name; updateUser puts it in the session so the topbar changes too.
+   * @param {{ firstName: string, lastName: string }} values the profile form
+   * @returns {Promise<void>}
+   */
+  const handleSaveProfile = async ({ firstName, lastName }) => {
     const updated = await updateMyProfile({
-      first_name: first_name.trim(),
-      last_name: last_name.trim(),
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
     });
-    updateUser(updated);
+    updateUser({ firstName: updated.firstName, lastName: updated.lastName });
     setEditing(false);
-    setSuccess("Your profile was updated.");
+    dispatch(toastAdded("Your profile was updated.", "success"));
   };
 
-  const handleChangePassword = async (values) => {
-    await changeMyPassword({
-      current_password: values.current_password,
-      new_password: values.new_password,
-    });
+  /**
+   * Changes the password. The session continues with the new token the API
+   * returns (changePassword saves it), so the user stays logged in.
+   * @param {{ currentPassword: string, newPassword: string }} values the form
+   * @returns {Promise<void>}
+   */
+  const handleChangePassword = async ({ currentPassword, newPassword }) => {
+    await changePassword({ currentPassword, newPassword });
     setShowPasswordModal(false);
-    setSuccess("Your password was changed.");
+    dispatch(toastAdded("Your password was changed.", "success"));
   };
 
   return (
@@ -42,17 +55,10 @@ const ProfileView = () => {
         subtitle="Review your account information and security settings."
       />
 
-      <Alert variant="success" onClose={() => setSuccess("")} className="mb-3">
-        {success}
-      </Alert>
-
       <ProfileHeader
         user={user}
         editing={editing}
-        onEdit={() => {
-          setSuccess("");
-          setEditing(true);
-        }}
+        onEdit={() => setEditing(true)}
       />
 
       <div className="grid grid-2 mt-4">
@@ -73,10 +79,7 @@ const ProfileView = () => {
 
         <SecurityCard
           user={user}
-          onChangePassword={() => {
-            setSuccess("");
-            setShowPasswordModal(true);
-          }}
+          onChangePassword={() => setShowPasswordModal(true)}
         />
       </div>
 

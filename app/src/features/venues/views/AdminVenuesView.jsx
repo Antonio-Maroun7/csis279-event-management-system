@@ -1,5 +1,6 @@
-import { useState } from "react";
-import useFetch from "../../../shared/hooks/useFetch";
+import { useEffect, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { useSearchParams } from "react-router-dom";
 import Alert from "../../../shared/components/ui/Alert";
 import Button from "../../../shared/components/ui/Button";
 import ConfirmModal from "../../../shared/components/ui/ConfirmModal";
@@ -7,25 +8,44 @@ import EmptyState from "../../../shared/components/ui/EmptyState";
 import PageHeader from "../../../shared/components/ui/PageHeader";
 import Spinner from "../../../shared/components/ui/Spinner";
 import StatCard from "../../../shared/components/ui/StatCard";
+import useDebounce from "../../../shared/hooks/useDebounce";
+import { toastAdded } from "../../../shared/store/toastsSlice";
 import { formatNumber } from "../../../shared/utils/format";
+import Can from "../../auth/components/Can";
 import VenueFilters from "../components/VenueFilters";
 import VenueFormModal from "../components/VenueFormModal";
 import VenuesTable from "../components/VenuesTable";
 import {
   createVenue,
   deleteVenue,
-  getVenues,
+  fetchVenueCities,
+  fetchVenues,
+  selectVenueCities,
+  selectVenues,
+  selectVenuesError,
+  selectVenuesLoading,
   updateVenue,
-} from "../services/venueService";
+} from "../store/venuesSlice";
 
+/**
+ * /admin/venues: the venues table with create, edit and delete. The search
+ * and the city filter run on the server (venues(filter)) and are kept in the
+ * URL (?search=&city=); the city options come from venueCities.
+ * @returns {JSX.Element}
+ */
 const AdminVenuesView = () => {
-  // there are only a few venues, so we load them once and filter in the browser
-  const { data, loading, error, setError, reload } = useFetch(getVenues);
-  const venues = data?.venues ?? [];
+  const dispatch = useDispatch();
+  const venues = useSelector(selectVenues);
+  const cities = useSelector(selectVenueCities);
+  const citiesStatus = useSelector((state) => state.venues.citiesStatus);
+  const loading = useSelector(selectVenuesLoading);
+  const loadError = useSelector(selectVenuesError);
 
-  const [search, setSearch] = useState("");
-  const [city, setCity] = useState("");
-  const [success, setSuccess] = useState("");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const city = searchParams.get("city") ?? "";
+  const [search, setSearch] = useState(searchParams.get("search") ?? "");
+  const debouncedSearch = useDebounce(search);
+  const term = debouncedSearch.trim();
 
   // form dialog: closed | add (venue = null) | edit (venue = {...})
   const [formOpen, setFormOpen] = useState(false);
@@ -33,69 +53,140 @@ const AdminVenuesView = () => {
 
   const [venueToDelete, setVenueToDelete] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [actionError, setActionError] = useState("");
 
-  // every city once, sorted A-Z (used by the filter and the stats)
-  const cities = [...new Set(venues.map((venue) => venue.city))].sort();
-  const totalSeats = venues.reduce((sum, venue) => sum + venue.max_capacity, 0);
-  const inUseCount = venues.filter((venue) => venue.events_count > 0).length;
+  // the server filters: ask again whenever the search or the city changes
+  useEffect(() => {
+    dispatch(fetchVenues({ search: term, city }));
+  }, [dispatch, term, city]);
 
-  const term = search.trim().toLowerCase();
-  const visibleVenues = venues.filter(
-    (venue) =>
-      (!city || venue.city === city) &&
-      (venue.name.toLowerCase().includes(term) ||
-        venue.address.toLowerCase().includes(term)),
-  );
+  useEffect(() => {
+    dispatch(fetchVenueCities());
+  }, [dispatch]);
 
+  // keep the search in the URL so a refresh or "back" keeps it
+  useEffect(() => {
+    setSearchParams(
+      (previous) => {
+        if ((previous.get("search") ?? "") === term) {
+          return previous;
+        }
+        const next = new URLSearchParams(previous);
+        if (term) {
+          next.set("search", term);
+        } else {
+          next.delete("search");
+        }
+        return next;
+      },
+      { replace: true },
+    );
+  }, [term, setSearchParams]);
+
+  /**
+   * Puts the city in the URL (empty: all cities).
+   * @param {string} value the city, or "" for all
+   */
+  const changeCity = (value) => {
+    setSearchParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        if (value) {
+          next.set("city", value);
+        } else {
+          next.delete("city");
+        }
+        return next;
+      },
+      { replace: true },
+    );
+  };
+
+  // the filtered city may have lost its last venue (edited or deleted): show all again
+  useEffect(() => {
+    if (
+      citiesStatus === "succeeded" &&
+      city &&
+      !cities.some((name) => name.toLowerCase() === city.toLowerCase())
+    ) {
+      setSearchParams(
+        (previous) => {
+          const next = new URLSearchParams(previous);
+          next.delete("city");
+          return next;
+        },
+        { replace: true },
+      );
+    }
+  }, [citiesStatus, cities, city, setSearchParams]);
+
+  const totalSeats = venues.reduce((sum, venue) => sum + venue.maxCapacity, 0);
+  const inUseCount = venues.filter((venue) => venue.eventCount > 0).length;
+  const hasFilter = Boolean(term || city);
+
+  /** Reloads the list and the city options after a change (counts, filter). */
+  const refresh = () => {
+    dispatch(fetchVenues({ search: term, city }));
+    dispatch(fetchVenueCities());
+  };
+
+  /** Opens the dialog empty, to add a venue. */
   const openAddForm = () => {
     setVenueToEdit(null);
     setFormOpen(true);
   };
 
+  /**
+   * Opens the dialog filled with a venue.
+   * @param {Object} venue the venue to edit
+   */
   const openEditForm = (venue) => {
     setVenueToEdit(venue);
     setFormOpen(true);
   };
 
+  /** Closes the dialog. */
   const closeForm = () => {
     setFormOpen(false);
     setVenueToEdit(null);
   };
 
-  // errors thrown here are shown inside the dialog by useForm
-  const handleSave = async (venueData) => {
-    setError("");
-    setSuccess("");
+  /**
+   * Creates or updates the venue. An error thrown here (e.g. a capacity below
+   * an event's capacity) is shown inside the dialog by useForm.
+   * @param {{ name: string, address: string, city: string, maxCapacity: number }} values
+   */
+  const handleSave = async (values) => {
+    setActionError("");
 
     if (venueToEdit) {
-      const updated = await updateVenue(venueToEdit.id, venueData);
-      setSuccess(`Venue "${updated.name}" was updated.`);
+      const updated = await dispatch(
+        updateVenue({ id: venueToEdit.id, venue: values }),
+      ).unwrap();
+      dispatch(toastAdded(`Venue "${updated.name}" was updated.`));
     } else {
-      const created = await createVenue(venueData);
-      setSuccess(`Venue "${created.name}" was added in ${created.city}.`);
+      const created = await dispatch(createVenue(values)).unwrap();
+      dispatch(
+        toastAdded(`Venue "${created.name}" was added in ${created.city}.`),
+      );
     }
 
-    // the edited city may not exist anymore in the filter
-    setCity("");
     closeForm();
-    await reload();
+    refresh();
   };
 
+  /** Deletes the venue chosen in the confirmation dialog. */
   const handleConfirmDelete = async () => {
+    setActionError("");
+    setDeleting(true);
     try {
-      setDeleting(true);
-      setError("");
-      setSuccess("");
-      await deleteVenue(venueToDelete.id);
-      setSuccess(`Venue "${venueToDelete.name}" was deleted.`);
-      setCity("");
-      await reload();
+      await dispatch(deleteVenue(venueToDelete.id)).unwrap();
+      dispatch(toastAdded(`Venue "${venueToDelete.name}" was deleted.`));
     } catch (err) {
-      // an event may have started using it: show the new counts first,
-      // then the error (reload() clears the error when it succeeds)
-      await reload();
-      setError(err.message);
+      // an event may have started using it: the DB's message, and the new counts
+      setActionError(err.message);
     } finally {
+      refresh();
       setDeleting(false);
       setVenueToDelete(null);
     }
@@ -107,7 +198,11 @@ const AdminVenuesView = () => {
         eyebrow="SYSTEM ADMINISTRATION"
         title="Venues"
         subtitle="Capacity and location settings used by organizers when they create an event."
-        actions={<Button onClick={openAddForm}>＋ Add venue</Button>}
+        actions={
+          <Can permission="venues:create">
+            <Button onClick={openAddForm}>＋ Add venue</Button>
+          </Can>
+        }
       />
 
       <div className="grid grid-4">
@@ -115,7 +210,7 @@ const AdminVenuesView = () => {
           label="Venues"
           value={venues.length}
           icon="⌂"
-          hint="Active locations"
+          hint={hasFilter ? "Matching the filter" : "Active locations"}
         />
         <StatCard
           label="Cities"
@@ -127,7 +222,7 @@ const AdminVenuesView = () => {
           label="Total seats"
           value={formatNumber(totalSeats)}
           icon="▦"
-          hint="Across all venues"
+          hint={hasFilter ? "In the listed venues" : "Across all venues"}
         />
         <StatCard
           label="In use"
@@ -154,31 +249,45 @@ const AdminVenuesView = () => {
           city={city}
           cities={cities}
           onSearchChange={setSearch}
-          onCityChange={setCity}
+          onCityChange={changeCity}
         />
       </div>
 
-      <Alert variant="danger" onClose={() => setError("")} className="mb-3">
-        {error}
-      </Alert>
-      <Alert variant="success" onClose={() => setSuccess("")} className="mb-3">
-        {success}
+      <Alert
+        variant="danger"
+        onClose={() => setActionError("")}
+        className="mb-3"
+      >
+        {actionError}
       </Alert>
 
       {loading ? (
         <div className="card">
           <Spinner label="Loading venues..." />
         </div>
-      ) : venues.length === 0 ? (
+      ) : loadError && venues.length === 0 ? (
+        <div className="card">
+          <EmptyState
+            icon="!"
+            title="Could not load the venues"
+            text={loadError}
+            action={<Button onClick={refresh}>Try again</Button>}
+          />
+        </div>
+      ) : venues.length === 0 && !hasFilter ? (
         <div className="card">
           <EmptyState
             icon="⌂"
             title="No venues yet"
             text="Add the first location so organizers can create events."
-            action={<Button onClick={openAddForm}>＋ Add venue</Button>}
+            action={
+              <Can permission="venues:create">
+                <Button onClick={openAddForm}>＋ Add venue</Button>
+              </Can>
+            }
           />
         </div>
-      ) : visibleVenues.length === 0 ? (
+      ) : venues.length === 0 ? (
         <div className="card">
           <EmptyState
             icon="⌕"
@@ -188,7 +297,8 @@ const AdminVenuesView = () => {
         </div>
       ) : (
         <VenuesTable
-          venues={visibleVenues}
+          venues={venues}
+          busyId={deleting ? venueToDelete?.id : null}
           onEdit={openEditForm}
           onDelete={setVenueToDelete}
         />

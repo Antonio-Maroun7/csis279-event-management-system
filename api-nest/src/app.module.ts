@@ -49,11 +49,17 @@ import { NotificationsModule } from './notifications/notifications.module.js';
       // served at /api/graphql (global prefix from setup.ts)
       useGlobalPrefix: true,
       // the GraphiQL page opened in the browser at /api/graphql. Its requests must
-      // also go to /api/graphql: by default it sends them to /graphql (no prefix)
-      graphiql: { url: '/api/graphql' },
+      // also go to /api/graphql: by default it sends them to /graphql (no prefix).
+      // An explicit option overrides Apollo's "off in production", so check it here
+      graphiql:
+        process.env.NODE_ENV === 'production'
+          ? false
+          : { url: '/api/graphql' },
       // subscriptions (live notifications) over WebSocket at the same address:
-      // ws://localhost:<PORT>/api/graphql, protocol graphql-ws
-      subscriptions: { 'graphql-ws': { path: '/api/graphql' } },
+      // ws://localhost:<PORT>/api/graphql, protocol graphql-ws.
+      // The path is written WITHOUT /api: useGlobalPrefix also prefixes the
+      // graphql-ws path, so '/api/graphql' would end up at /api/api/graphql
+      subscriptions: { 'graphql-ws': { path: '/graphql' } },
       // the request and response go into the GraphQL context: the guards read
       // the token from req, the rate limiter also sets headers on res.
       // For a WebSocket, graphqlContext makes a request holding the token

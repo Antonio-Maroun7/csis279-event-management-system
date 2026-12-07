@@ -3,7 +3,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ForeignKeyConstraintError, UniqueConstraintError } from 'sequelize';
+import { UniqueConstraintError } from 'sequelize';
+import { isStillReferenced } from '../common/foreign-key.js';
 import { VenueFilterDto } from './dto/venue-filter.dto.js';
 import { VenueDto } from './dto/venue.dto.js';
 import { VenueRecord, VenuesRepository } from './venues.repository.js';
@@ -97,7 +98,7 @@ export class VenuesService {
     try {
       deleted = await this.venuesRepository.remove(id);
     } catch (error) {
-      if (error instanceof ForeignKeyConstraintError) {
+      if (isStillReferenced(error)) {
         throw new ConflictException(
           'This venue is used by events and cannot be deleted',
         );

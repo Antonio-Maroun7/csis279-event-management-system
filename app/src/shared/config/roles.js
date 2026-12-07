@@ -22,6 +22,7 @@ export const NAV_ITEMS = {
   // navigation items for each role
   attendee: [
     { to: "/events", label: "Events", icon: "⌂" },
+    { to: "/my-tickets", label: "My tickets", icon: "▤" },
     { to: "/profile", label: "Profile", icon: "◉" },
   ], // navigation items for attendee role
   organizer: [
@@ -32,6 +33,7 @@ export const NAV_ITEMS = {
   ], // navigation items for organizer role
   admin: [
     { to: "/admin/users", label: "Users", icon: "◎" },
+    { to: "/admin/roles", label: "Roles", icon: "✦" },
     { to: "/admin/venues", label: "Venues", icon: "⌂" },
     { to: "/admin/categories", label: "Categories", icon: "#" },
     { to: "/profile", label: "Profile", icon: "◉" },
@@ -53,9 +55,17 @@ export const getMainRole = (roles = []) => {
   return ROLE_ORDER.find((role) => names.includes(role)) ?? "attendee";
 };
 
-export const getNavItems = (role) => NAV_ITEMS[role] || []; // returns navigation items for the given role
+/**
+ * @param {"admin"|"organizer"|"attendee"} role the main role (getMainRole)
+ * @returns {Array<{ to: string, label: string, icon: string }>} the links of the menu
+ */
+export const getNavItems = (role) => NAV_ITEMS[role] || [];
 
-// first page a user sees after logging in
+/**
+ * The first page a user sees after logging in.
+ * @param {"admin"|"organizer"|"attendee"} role the main role (getMainRole)
+ * @returns {string} the path of the role's home page
+ */
 export const getHomePath = (role) => {
   if (role === "admin") return "/admin/users";
   if (role === "organizer") return "/organizer/dashboard";

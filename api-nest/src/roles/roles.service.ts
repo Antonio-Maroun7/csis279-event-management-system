@@ -4,7 +4,8 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ForeignKeyConstraintError, UniqueConstraintError } from 'sequelize';
+import { UniqueConstraintError } from 'sequelize';
+import { isStillReferenced } from '../common/foreign-key.js';
 import { PermissionsRepository } from '../permissions/permissions.repository.js';
 import { RoleDto } from './dto/role.dto.js';
 import { RoleRecord, RolesRepository } from './roles.repository.js';
@@ -93,7 +94,7 @@ export class RolesService {
       deleted = await this.rolesRepository.remove(id);
     } catch (error) {
       // user_roles.role_id is ON DELETE RESTRICT
-      if (error instanceof ForeignKeyConstraintError) {
+      if (isStillReferenced(error)) {
         throw new ConflictException(
           'Role is assigned to users and cannot be deleted',
         );

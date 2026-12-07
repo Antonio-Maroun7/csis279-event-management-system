@@ -3,7 +3,9 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { ForeignKeyConstraintError, UniqueConstraintError } from 'sequelize';
+import { UniqueConstraintError } from 'sequelize';
+import { isStillReferenced } from '../common/foreign-key.js';
+import { PermissionsRepository } from '../permissions/permissions.repository.js';
 import {
   CategoriesRepository,
   CategoryRecord,
@@ -21,32 +23,62 @@ const toConflict = (error: unknown, name: string) =>
     ? new ConflictException(`A category named "${name}" already exists`)
     : error;
 
+/** Permissions that allow seeing hidden (inactive) categories. */
+const MANAGE_CODES = [
+  'categories:create',
+  'categories:update',
+  'categories:delete',
+];
+
 /**
  * Business rules for categories.
  */
 @Injectable()
 export class CategoriesService {
-  constructor(private readonly categoriesRepository: CategoriesRepository) {}
+  constructor(
+    private readonly categoriesRepository: CategoriesRepository,
+    private readonly permissionsRepository: PermissionsRepository,
+  ) {}
+
+  /**
+   * Hidden categories (and their eventCount, which includes drafts) are for
+   * the people who manage categories only; the query itself is public.
+   * @param userId the logged-in user, when there is one
+   * @returns true when the user has a categories:* permission
+   */
+  private async canSeeHidden(userId?: number): Promise<boolean> {
+    if (!userId) return false;
+    const codes = await this.permissionsRepository.findCodesByUserId(userId);
+    return codes.some((code) => MANAGE_CODES.includes(code));
+  }
 
   /**
    * @param filter optional search and includeInactive
+   * @param userId the logged-in user, when there is one (includeInactive is ignored for others)
    * @returns the categories sorted by name
    */
-  findAll(filter?: CategoryFilterDto | null): Promise<CategoryRecord[]> {
+  async findAll(
+    filter?: CategoryFilterDto | null,
+    userId?: number,
+  ): Promise<CategoryRecord[]> {
+    const includeInactive =
+      (filter?.includeInactive ?? false) && (await this.canSeeHidden(userId));
     return this.categoriesRepository.findAll({
       search: filter?.search ?? null,
-      includeInactive: filter?.includeInactive ?? false,
+      includeInactive,
     });
   }
 
   /**
    * @param id the category id
+   * @param userId the logged-in user, when there is one
    * @returns the category
-   * @throws NotFoundException when it doesn't exist
+   * @throws NotFoundException when it doesn't exist, or is hidden and the user can't manage categories
    */
-  async findOne(id: number): Promise<CategoryRecord> {
+  async findOne(id: number, userId?: number): Promise<CategoryRecord> {
     const category = await this.categoriesRepository.findById(id);
-    if (!category) throw new NotFoundException('Category not found');
+    if (!category || (!category.isActive && !(await this.canSeeHidden(userId))))
+      throw new NotFoundException('Category not found');
     return category;
   }
 
@@ -89,7 +121,7 @@ export class CategoriesService {
     try {
       deleted = await this.categoriesRepository.remove(id);
     } catch (error) {
-      if (error instanceof ForeignKeyConstraintError) {
+      if (isStillReferenced(error)) {
         throw new ConflictException(
           'This category is used by events and cannot be deleted. Hide it instead (isActive: false)',
         );

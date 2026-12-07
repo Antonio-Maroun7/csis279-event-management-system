@@ -5,11 +5,18 @@ import FormField from "../../../shared/components/ui/FormField";
 import Modal from "../../../shared/components/ui/Modal";
 import { MAX_VENUE_CAPACITY, validateVenue } from "../venueValidation";
 
-const EMPTY_VENUE = { name: "", address: "", city: "", max_capacity: "" };
+const EMPTY_VENUE = { name: "", address: "", city: "", maxCapacity: "" };
 
 /**
  * The form is only mounted while the dialog is open,
  * so it starts with the right values every time.
+ * @param {{
+ *   venue: Object|null,
+ *   onSubmit: (values: { name: string, address: string, city: string, maxCapacity: number }) => Promise<void>,
+ *   onCancel: () => void
+ * }} props an error thrown by onSubmit (the database's message, e.g. a capacity
+ *   below an event's capacity) is shown in the form
+ * @returns {JSX.Element}
  */
 const VenueForm = ({ venue, onSubmit, onCancel }) => {
   const { values, errors, formError, submitting, handleChange, handleSubmit } =
@@ -19,7 +26,7 @@ const VenueForm = ({ venue, onSubmit, onCancel }) => {
             name: venue.name,
             address: venue.address,
             city: venue.city,
-            max_capacity: String(venue.max_capacity),
+            maxCapacity: String(venue.maxCapacity),
           }
         : EMPTY_VENUE,
       validateVenue,
@@ -31,7 +38,7 @@ const VenueForm = ({ venue, onSubmit, onCancel }) => {
       name: formValues.name.trim(),
       address: formValues.address.trim(),
       city: formValues.city.trim(),
-      max_capacity: Number(formValues.max_capacity),
+      maxCapacity: Number(formValues.maxCapacity),
     });
 
   return (
@@ -66,23 +73,23 @@ const VenueForm = ({ venue, onSubmit, onCancel }) => {
         />
         <FormField
           label="Max capacity"
-          name="max_capacity"
+          name="maxCapacity"
           type="number"
           min="1"
           max={MAX_VENUE_CAPACITY}
           step="1"
-          value={values.max_capacity}
+          value={values.maxCapacity}
           onChange={handleChange}
-          error={errors.max_capacity}
+          error={errors.maxCapacity}
           placeholder="e.g. 300"
         />
       </div>
 
-      {venue?.events_count > 0 && (
+      {venue?.eventCount > 0 && (
         <div className="notice notice-info mb-3">
-          This venue already hosts {venue.events_count}{" "}
-          {venue.events_count === 1 ? "event" : "events"}. The capacity cannot
-          go below the seats of an upcoming event held here.
+          This venue already hosts {venue.eventCount}{" "}
+          {venue.eventCount === 1 ? "event" : "events"}. The capacity cannot go
+          below the seats of an event held here.
         </div>
       )}
 
@@ -102,6 +109,8 @@ const VenueForm = ({ venue, onSubmit, onCancel }) => {
  * One dialog for both actions:
  * - venue = null  -> "Add venue"
  * - venue = {...} -> "Edit venue"
+ * @param {{ show: boolean, venue: Object|null, onSubmit: Function, onClose: () => void }} props
+ * @returns {JSX.Element}
  */
 const VenueFormModal = ({ show, venue, onSubmit, onClose }) => {
   return (

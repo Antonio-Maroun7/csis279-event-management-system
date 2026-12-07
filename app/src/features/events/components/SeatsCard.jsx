@@ -1,15 +1,22 @@
 import { useState } from "react";
 import Button from "../../../shared/components/ui/Button";
-import { formatPrice, getSeatsPercent } from "../eventFormat";
+import { EventStatus, formatPrice, getSeatsPercent } from "../eventFormat";
 
 /**
- * Side card of Event Details: seats taken / capacity, progress bar, price.
- * `children` is where the register button goes (added with registrations).
+ * Side card of Event Details: seats taken / capacity, progress bar, price,
+ * the registration box (children) and the manager's shortcuts.
+ * @param {Object} props
+ * @param {Object} props.event an event as sent by the API (camelCase)
+ * @param {boolean} [props.canManage] true for the event's organizer (or an admin):
+ *   shows the Edit and Attendees buttons
+ * @param {React.ReactNode} [props.children] the registration box
+ * @returns {JSX.Element}
  */
-const SeatsCard = ({ event, children }) => {
+const SeatsCard = ({ event, canManage = false, children }) => {
   const [copied, setCopied] = useState(false); // state to track if the share link has been copied
-  const soldOut = event.seats_left === 0;
+  const soldOut = event.seatsLeft === 0;
 
+  /** Copies the page address; ignored when the browser blocks the clipboard. */
   const handleShare = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -27,13 +34,13 @@ const SeatsCard = ({ event, children }) => {
       <div className="seat-count">
         <div>
           <div className="seat-count-value">
-            {event.seats_taken} <span>/ {event.capacity}</span>
+            {event.seatsTaken} <span>/ {event.capacity}</span>
           </div>
           <div className="small">confirmed attendees</div>
         </div>
-        {event.status === "published" && !event.is_past && (
+        {event.status === EventStatus.PUBLISHED && !event.isPast && (
           <span className="live">
-            {soldOut ? "Sold out" : `${event.seats_left} seats left`}
+            {soldOut ? "Sold out" : `${event.seatsLeft} seats left`}
           </span>
         )}
       </div>
@@ -42,17 +49,17 @@ const SeatsCard = ({ event, children }) => {
         <span style={{ width: `${getSeatsPercent(event)}%` }} />
       </div>
 
-      {event.status === "cancelled" && (
+      {event.status === EventStatus.CANCELLED && (
         <div className="notice notice-danger mt-3">
           This event was cancelled by the organizer.
         </div>
       )}
-      {event.status === "draft" && (
+      {event.status === EventStatus.DRAFT && (
         <div className="notice notice-info mt-3">
           This is a draft: only you can see it until it is published.
         </div>
       )}
-      {event.status === "published" && event.is_past && (
+      {event.status === EventStatus.PUBLISHED && event.isPast && (
         <div className="notice notice-info mt-3">This event has ended.</div>
       )}
 
@@ -62,6 +69,34 @@ const SeatsCard = ({ event, children }) => {
       </div>
 
       {children}
+
+      {canManage && (
+        <>
+          {event.status !== EventStatus.DRAFT && (
+            <Button
+              variant="secondary"
+              full
+              className="mt-2"
+              to={`/organizer/events/${event.id}/attendees`}
+            >
+              Attendees &amp; check-in
+            </Button>
+          )}
+          {!event.isPast &&
+            [EventStatus.DRAFT, EventStatus.PUBLISHED].includes(
+              event.status,
+            ) && (
+              <Button
+                variant="ghost"
+                full
+                className="mt-2"
+                to={`/organizer/events/${event.id}/edit`}
+              >
+                Edit event
+              </Button>
+            )}
+        </>
+      )}
 
       <Button variant="ghost" full className="mt-2" onClick={handleShare}>
         {copied ? "Link copied ✓" : "Share event"}

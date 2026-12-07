@@ -130,7 +130,7 @@ export class CategoriesRepository {
   /**
    * @param id the category id
    * @returns true when a row was deleted
-   * @throws ForeignKeyConstraintError when events still use it (fk_event_category is RESTRICT)
+   * @throws DatabaseError 23001 when events still use it (fk_event_category is RESTRICT, see isStillReferenced)
    */
   async remove(id: number): Promise<boolean> {
     return (await this.categoryModel.destroy({ where: { id } })) > 0;

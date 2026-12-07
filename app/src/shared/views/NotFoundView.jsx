@@ -1,5 +1,9 @@
 import Button from "../components/ui/Button";
 
+/**
+ * The 404 page, shown for any address no route matches.
+ * @returns {JSX.Element}
+ */
 const NotFoundView = () => {
   return (
     <div className="not-found">
@@ -9,7 +13,7 @@ const NotFoundView = () => {
         <p className="subtitle">
           The page you are looking for does not exist or was moved.
         </p>
-        <Button to="/" className="mt-3">// Go back to the home page
+        <Button to="/" className="mt-3">
           Back to home
         </Button>
       </div>

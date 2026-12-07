@@ -9,7 +9,7 @@ export const MAX_VENUE_CAPACITY = 100000;
 /**
  * Capacity must be a whole number between 1 and 100000 (same rule as the backend).
  * @param {string|number} value
- * @returns {string|undefined}
+ * @returns {string|undefined} the error message, or undefined when valid
  */
 const capacity = (value) => {
   const text = String(value ?? "").trim();
@@ -22,7 +22,11 @@ const capacity = (value) => {
   return undefined;
 };
 
-// same rules as the backend (venues table: name 120, address 255, city 100)
+/**
+ * Same rules as the backend (venues table: name 120, address 255, city 100).
+ * @param {{ name: string, address: string, city: string, maxCapacity: string|number }} values the form values
+ * @returns {Object<string, string>} one message per invalid field
+ */
 export const validateVenue = (values) =>
   collectErrors({
     name:
@@ -32,5 +36,5 @@ export const validateVenue = (values) =>
       required(values.address, "Address") ||
       maxLength(values.address, 255, "Address"),
     city: required(values.city, "City") || maxLength(values.city, 100, "City"),
-    max_capacity: capacity(values.max_capacity),
+    maxCapacity: capacity(values.maxCapacity),
   });

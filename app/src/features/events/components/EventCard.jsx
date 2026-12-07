@@ -7,9 +7,12 @@ import { formatPrice, getDateParts } from "../eventFormat";
 /**
  * One event in the Events Home grid.
  * The cover color follows the category color, like the badge.
+ * @param {Object} props
+ * @param {Object} props.event an event as sent by the API (camelCase)
+ * @returns {JSX.Element}
  */
 const EventCard = ({ event }) => {
-  const { day, month } = getDateParts(event.start_time);
+  const { day, month } = getDateParts(event.startTime);
   const color = getCategoryColor(event.category.id);
 
   return (
@@ -27,12 +30,14 @@ const EventCard = ({ event }) => {
         </div>
         <div className="event-title">{event.title}</div>
         <div className="meta">
-          <span>◷ {formatTime(event.start_time)}</span>
+          <span>◷ {formatTime(event.startTime)}</span>
           <span>
             ⌖ {event.venue.name}, {event.venue.city}
           </span>
         </div>
-        {event.seats_left === 0 && <div className="small mt-1">Sold out</div>}
+        <div className="small mt-1">
+          {event.seatsLeft === 0 ? "Sold out" : `${event.seatsLeft} seats left`}
+        </div>
 
         <div className="event-footer">
           <span className="price">{formatPrice(event.price)}</span>

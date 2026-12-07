@@ -1,6 +1,153 @@
 # EventFlow – Event Management System
 
-CSIS279 (Advances in Computer Science) midterm implementation, University of Balamand. Author: Antonio Maroun.
+CSIS 279 (Advances in Computer Science) final project, University of Balamand. Author: Antonio Maroun.
+
+EventFlow publishes and manages events for three kinds of users: **attendees** browse events, register and keep their tickets; **organizers** create events, publish them and check attendees in; **administrators** manage users, roles, categories and venues. Everyone gets live notifications.
+
+| Folder      | What it is                                                                                      |
+| ----------- | ----------------------------------------------------------------------------------------------- |
+| `api-nest/` | **The backend**: NestJS 12, GraphQL only, at `/api/graphql` (queries, mutations, subscriptions) |
+| `app/`      | **The frontend**: React 19, Vite, React Router 7, Redux Toolkit                                 |
+| `database/` | The PostgreSQL schema (`event_management_system.sql`) and the migrations `001` → `011`          |
+| `api/`      | The **legacy midterm REST API** (Express), kept on purpose – see below                          |
+
+## Contents
+
+1. [Running everything](#running-everything)
+2. [The `api/` folder (legacy midterm API)](#the-api-folder-legacy-midterm-api)
+3. [Frontend architecture](#frontend-architecture)
+4. [Pages and permissions](#pages-and-permissions)
+5. [Demo accounts](#demo-accounts)
+6. [Appendix – midterm documentation](#appendix--midterm-documentation-rest-api-in-api)
+
+## Running everything
+
+**Prerequisites:** Node.js 24+, npm, PostgreSQL 18 (on Windows the tools are in `C:\Program Files\PostgreSQL\18\bin`: add it to `PATH` or call `psql` with its full path).
+
+1. **Database** – create it, restore the schema, then apply every migration in order:
+
+   ```bash
+   psql -U postgres -c "CREATE DATABASE event_management_system;"
+   psql -U postgres -d event_management_system -f database/event_management_system.sql
+   # 001 to 011, in order (each file explains what it adds)
+   for f in database/migrations/0*.sql; do psql -U postgres -d event_management_system -f "$f"; done
+   ```
+
+   PowerShell: `Get-ChildItem database\migrations\0*.sql | Sort-Object Name | ForEach-Object { psql -U postgres -d event_management_system -f $_.FullName }`
+
+   The business rules live in these migrations (no double booking, seats, registration window, check-in, notifications written by triggers and pushed with `pg_notify`), so every client gets the same behaviour.
+
+2. **Environment files** – copy each `.env.example` to `.env` and fill in your own values (never commit a `.env`):
+   - `api-nest/.env`: `PORT=3000`, `CLIENT_URL=http://localhost:5173`, the `DB_*` settings, `JWT_SECRET`, `TWO_FACTOR_ENCRYPTION_KEY`
+   - `app/.env`: `VITE_API_URL=http://localhost:3000/api` (GraphQL is at `$VITE_API_URL/graphql`, the WebSocket at the same address with `ws://`)
+   - `api/.env`: only needed for the seed (same database settings and the **same** `TWO_FACTOR_ENCRYPTION_KEY`)
+
+3. **Install**:
+
+   ```bash
+   cd api-nest && npm install
+   cd ../app && npm install
+   cd ../api && npm install
+   ```
+
+4. **Demo data** – the seed script of the old API inserts the demo accounts, categories, venues and events (safe to run again):
+
+   ```bash
+   cd api && npm run seed
+   ```
+
+5. **Run** (two terminals):
+
+   | Terminal | Command                                | Address                                                        |
+   | -------- | -------------------------------------- | -------------------------------------------------------------- |
+   | API      | `cd api-nest` then `npm run start:dev` | `http://localhost:3000/api/graphql` (GraphiQL in the browser) |
+   | Frontend | `cd app` then `npm run dev`            | `http://localhost:5173`                                        |
+
+   Do **not** start the old `api/` server at the same time: it uses the same port (3000).
+
+6. **Checks**: `npm run build` and `npm run lint` in `app/` and `api-nest/`, `npm test` in `api-nest/`.
+
+## The `api/` folder (legacy midterm API)
+
+`api/` is the Express REST API delivered for the midterm. It is **kept on purpose and not modified**:
+
+- it is the reference of the midterm submission (its documentation is in the [appendix](#appendix--midterm-documentation-rest-api-in-api));
+- `api/scripts/seed.js` (`npm run seed` inside `api/`) is still how the demo data is created.
+
+The frontend no longer calls it: every request goes to the NestJS GraphQL API in `api-nest/`. The old `apiFetch` / `handleResponse` helpers were removed from `app/`.
+
+## Frontend architecture
+
+```
+app/src/
+├── main.jsx                 # store + router; restores the session; follows logins/logouts of other tabs
+├── App.jsx                  # every route (GuestRoute, ProtectedRoute, PermissionRoute)
+├── store/index.js           # configureStore: one reducer per feature
+├── shared/
+│   ├── api/
+│   │   ├── graphqlFetch.js     # POST /graphql with the token, throws ApiError(message, code)
+│   │   ├── graphqlWsClient.js  # graphql-ws client (subscriptions), recreated when the token changes
+│   │   ├── forSession.js       # drops an answer that arrives after the user changed
+│   │   ├── tokenStorage.js     # token in localStorage ("remember me") or sessionStorage
+│   │   └── ApiError.js
+│   ├── components/          # layout (AppLayout, DashboardLayout, RoleLayout, UserMenu), routing, ui kit
+│   ├── config/roles.js      # main role, navigation and home page per role
+│   ├── hooks/               # useForm, useDebounce, useUrlFilters
+│   └── store/toastsSlice.js # short messages: dispatch(toastAdded(message, variant))
+└── features/<feature>/      # auth, users, twoFactor, roles, categories, venues,
+    │                        # events, registrations, notifications
+    ├── services/<feature>Service.js   one function per GraphQL operation
+    ├── store/<feature>Slice.js        createAsyncThunk + createSlice + selectors
+    ├── components/, views/            UI
+    └── <feature>Validation.js         client-side checks (the API checks again)
+```
+
+- **Services** wrap one GraphQL operation each with `graphqlFetch`; the field lists are shared constants, so a slice can replace an item with the one a mutation returns.
+- **Slices** (Redux Toolkit) hold the server data: `createAsyncThunk` with a `condition` (no second request while one is running; a cached answer is reused while it is fresh and nothing invalidated it), a `requestId` so only the latest request may write the state, `status` (`idle | loading | succeeded | failed`) and `error`, and selectors (`createSelector` for derived data). Every slice resets on `sessionEnded`, so the next user never sees the previous user's data. Local UI state (an open modal, a form) stays in the components.
+- **forSession(request)** rejects an answer when the token changed while waiting (logout, another user logged in).
+- **useAuth()** reads `state.auth` and returns `user`, `can(permission)` and the auth actions (`login`, `verifyTwoFactor`, `logout`, `refreshUser`, `changePassword` – which saves the new token the API returns, so the user stays logged in).
+- **Permissions**: `<PermissionRoute permission="…">` protects routes and `<Can permission="…">` / `can()` hides buttons. This only shapes the UI: the API checks the same permissions on every request, and the ownership of events too.
+- **Errors**: `graphqlFetch` throws an `ApiError` carrying the GraphQL `extensions.code`. Forms show the `BAD_REQUEST` / `CONFLICT` messages (they come from the database rules, e.g. *"Main Auditorium is already booked at that time…"*); `NOT_FOUND` / `FORBIDDEN` pages show an empty state with a link back; an `UNAUTHENTICATED` answer ends the session.
+- **Live notifications**: PostgreSQL triggers insert a notification and call `pg_notify`; the API listens (`LISTEN`) and publishes it to the GraphQL subscription `notificationAdded` (WebSocket, protocol `graphql-ws`, `ws://localhost:3000/api/graphql`, token in the connection params). In the app, `useNotificationSubscription()` (mounted once in `RoleLayout`) subscribes through `graphqlWsClient`, adds the notification to `notificationsSlice` (bell badge and list), shows a toast, and invalidates the data it changes (`refreshAfterNotification`: my tickets, the open event, the organizer dashboard). If the WebSocket is down, the bell still works with normal queries.
+
+## Pages and permissions
+
+| Page                                 | Who / permission                                                                  | What                                                               |
+| ------------------------------------ | --------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| `/login`, `/register`, `/2fa`        | visitors                                                                          | sign in (2FA code or backup code), create an attendee account      |
+| `/events`, `/events/:id`             | logged in                                                                         | public events (filters in the URL), details, registration box      |
+| `/profile`                           | logged in                                                                         | edit name, change password                                         |
+| `/security`                          | logged in                                                                         | 2FA setup (QR code), backup codes, disable                         |
+| `/notifications`                     | logged in                                                                         | all notifications, unread filter, mark read / mark all             |
+| `/my-tickets`                        | `registrations:create`                                                            | tickets by tab (upcoming / past / cancelled), cancel               |
+| `/organizer/dashboard`               | `events:create`                                                                   | my events with counts; publish / cancel / delete a draft           |
+| `/organizer/events/new`, `/:id/edit` | `events:create` (own events, or `events:manage_any`)                              | event form                                                         |
+| `/organizer/events/:id/attendees`    | `events:create` (own events, or `events:manage_any`)                              | attendees, stats, check-in by ticket code                          |
+| `/admin/users`                       | `users:read` (+ `users:create/update/delete/reset_two_factor`; roles: `roles:manage`) | users                                                          |
+| `/admin/roles`                       | `roles:read` (editing: `roles:manage`)                                            | roles and their permissions (system roles are read-only)           |
+| `/admin/categories`                  | `categories:create` (+ `categories:update`, `categories:delete`)                  | categories, hide / show                                            |
+| `/admin/venues`                      | `venues:create` (+ `venues:update`, `venues:delete`)                              | venues, city filter                                                |
+
+The notification bell is in the top bar of both layouts, on every logged-in page.
+
+## Demo accounts
+
+Created by `npm run seed` in `api/`:
+
+| Role      | Email                     | Password       |
+| --------- | ------------------------- | -------------- |
+| Admin     | `admin@eventflow.com`     | `Admin12345`   |
+| Organizer | `organizer@eventflow.com` | `Organizer123` |
+| Attendee  | `attendee@eventflow.com`  | `Attendee123`  |
+
+---
+
+# Appendix – midterm documentation (REST API in `api/`)
+
+The sections below describe the midterm version (Express REST API + the first React frontend). They are kept as delivered; for the current application, the sections above take precedence.
+
+
+Midterm implementation (Express REST API in `api/`), University of Balamand. Author: Antonio Maroun.
 
 ## Table of Contents
 

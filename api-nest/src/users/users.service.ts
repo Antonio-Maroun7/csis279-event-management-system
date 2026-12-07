@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { ForeignKeyConstraintError, UniqueConstraintError } from 'sequelize';
+import { isStillReferenced } from '../common/foreign-key.js';
 import { hashPassword } from '../common/passwords.js';
 import { CreateUserDto } from './dto/create-user.dto.js';
 import { UserFilterDto } from './dto/user-filter.dto.js';
@@ -99,7 +100,7 @@ export class UsersService {
       deleted = await this.usersRepository.remove(id);
     } catch (error) {
       // events, registrations and notifications reference users ON DELETE RESTRICT
-      if (error instanceof ForeignKeyConstraintError) {
+      if (isStillReferenced(error)) {
         throw new ConflictException(
           'This user still has events or registrations and cannot be deleted',
         );

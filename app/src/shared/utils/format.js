@@ -2,12 +2,27 @@
  * Small display helpers shared by all features.
  */
 
+/**
+ * "Sara Haddad" -> "SH"
+ * @param {string} [firstName]
+ * @param {string} [lastName]
+ * @returns {string} the two initials, or "?" when both names are empty
+ */
 export const getInitials = (firstName = "", lastName = "") =>
   `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase() || "?";
 
+/**
+ * @param {{ firstName: string, lastName: string }|null} [user] a user as sent by the API
+ * @returns {string} "Sara Haddad", or "" when there is no user
+ */
 export const getFullName = (user) =>
-  user ? `${user.first_name} ${user.last_name}` : "";
+  user ? `${user.firstName} ${user.lastName}` : "";
 
+/**
+ * "10 Nov 2026" (in the user's own time zone)
+ * @param {string|Date} value
+ * @returns {string} the date, or "—" when empty
+ */
 export const formatDate = (value) => {
   if (!value) return "—";
   return new Intl.DateTimeFormat("en-GB", {
@@ -53,22 +68,3 @@ export const formatDateTime = (value) => {
  */
 export const formatNumber = (value) =>
   new Intl.NumberFormat("en-US").format(Number(value) || 0);
-
-/**
- * Builds "?a=1&b=2" from an object, skipping empty values.
- * @param {Object} params
- * @returns {string}
- */
-
-export const toQueryString = (params = {}) => {
-  const query = new URLSearchParams();
-
-  Object.entries(params).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== "") {
-      query.append(key, value);
-    }
-  });
-
-  const text = query.toString();
-  return text ? `?${text}` : "";
-};

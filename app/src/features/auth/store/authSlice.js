@@ -1,6 +1,11 @@
 import { createSelector, createSlice } from "@reduxjs/toolkit";
-import { getToken, setToken } from "../../../shared/api/tokenStorage";
+import {
+  getToken,
+  isTokenRemembered,
+  setToken,
+} from "../../../shared/api/tokenStorage";
 import { getMainRole } from "../../../shared/config/roles";
+import * as userService from "../../users/services/userService";
 import * as authService from "../services/authServices";
 
 /**
@@ -63,6 +68,10 @@ export const {
 
 // ── Selectors ────────────────────────────────────────────────
 
+/**
+ * @param {Object} state the Redux state
+ * @returns {Object|null} the user as the API sent it (no `role`)
+ */
 const selectSessionUser = (state) => state.auth.user;
 
 /**
@@ -74,7 +83,16 @@ const selectSessionUser = (state) => state.auth.user;
 export const selectUser = createSelector([selectSessionUser], (user) =>
   user ? { ...user, role: getMainRole(user.roles) } : null,
 );
+/**
+ * @param {Object} state the Redux state
+ * @returns {boolean} true while the saved token is checked after a refresh
+ */
 export const selectAuthLoading = (state) => state.auth.loading;
+
+/**
+ * @param {Object} state the Redux state
+ * @returns {{ twoFactorToken: string, remember: boolean }|null} the half-finished 2FA login
+ */
 export const selectPendingTwoFactor = (state) => state.auth.pendingTwoFactor;
 
 // ── Thunks: functions that receive dispatch, so they can do async work first ──
@@ -161,6 +179,21 @@ export const logout = () => (dispatch) => {
  * @returns the action that updates the session user
  */
 export const updateUser = (changes) => userUpdated(changes);
+
+/**
+ * Changes the password. The API invalidates the old token and answers with a
+ * new one: it is saved in the same storage as the old one (so "remember me"
+ * is kept) and the session restarts with the user it returns.
+ * @param {{ currentPassword: string, newPassword: string }} input
+ * @returns {Function} a thunk
+ * @throws {ApiError} e.g. BAD_REQUEST (wrong current password), TOO_MANY_REQUESTS
+ */
+export const changePassword = (input) => async (dispatch) => {
+  const remember = isTokenRemembered();
+  const { token, user } = await userService.changeMyPassword(input);
+  setToken(token, remember);
+  dispatch(sessionStarted(user));
+};
 
 /**
  * Reloads the user's profile, roles and permissions (e.g. after an admin changed them).

@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from "react-router-dom";
 import useAuth from "../../../features/auth/context/useAuth";
 import { getNavItems } from "../../config/roles";
+import NotificationBell from "../../../features/notifications/components/NotificationBell";
 import BrandLogo from "../ui/BrandLogo";
 import MobileBottomNav from "./MobileBottomNav";
 import UserMenu from "./UserMenu";
@@ -24,6 +25,7 @@ const AppLayout = () => {
           ))}
         </nav>
         <div className="actions">
+          <NotificationBell />
           <UserMenu />
         </div>
       </header>

@@ -8,15 +8,21 @@ const FEATURES = [
   { title: "Secure access", text: "Protect your account with optional 2FA." },
 ];
 
+/**
+ * The register page. The API logs the new user in and GuestRoute redirects.
+ * @returns {JSX.Element}
+ */
 const RegisterView = () => {
   const { register } = useAuth();
 
-  // the API logs the new user in; GuestRoute then redirects.
-  // The form uses snake_case names, the GraphQL API camelCase
-  const handleRegister = async ({ first_name, last_name, email, password }) => {
+  /**
+   * @param {{ firstName: string, lastName: string, email: string, password: string }} values the form
+   * @returns {Promise<void>} resolves when the account exists and the user is logged in
+   */
+  const handleRegister = async ({ firstName, lastName, email, password }) => {
     await register({
-      firstName: first_name.trim(),
-      lastName: last_name.trim(),
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
       email: email.trim(),
       password,
     });

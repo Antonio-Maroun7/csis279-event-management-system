@@ -5,13 +5,21 @@ import CodeInput from "../../../shared/components/ui/CodeInput";
 
 /**
  * The user types the first code from the app to prove the setup worked.
- * onConfirm(code) calls the API; if it throws, the message is shown here.
+ * @param {Object} props
+ * @param {(code: string) => Promise<void>} props.onConfirm calls the API; if it
+ *   throws, the message is shown here
+ * @returns {JSX.Element}
  */
 const ConfirmSetupCard = ({ onConfirm }) => {
   const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  /**
+   * Checks the format of the code, then confirms it with the API.
+   * @param {React.FormEvent} event
+   * @returns {Promise<void>}
+   */
   const handleSubmit = async (event) => {
     event.preventDefault();
 

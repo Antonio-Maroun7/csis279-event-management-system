@@ -3,6 +3,7 @@ import {
   ExceptionFilter,
   HttpException,
   HttpStatus,
+  Logger,
 } from '@nestjs/common';
 import {
   BaseError,
@@ -11,6 +12,8 @@ import {
   UniqueConstraintError,
   ValidationError,
 } from 'sequelize';
+
+const logger = new Logger('SequelizeExceptionFilter');
 
 /**
  * PostgreSQL error codes that are the client's fault.
@@ -22,6 +25,8 @@ const clientErrors: Record<string, [number, string]> = {
   '22003': [HttpStatus.BAD_REQUEST, 'Number is out of range'],
   '23514': [HttpStatus.BAD_REQUEST, 'A value breaks a database rule'], // CHECK constraint
   '23P01': [HttpStatus.CONFLICT, 'This conflicts with an existing record'], // EXCLUDE constraint
+  // ON DELETE RESTRICT (every foreign key of the schema): Sequelize does not turn it into a ForeignKeyConstraintError
+  '23001': [HttpStatus.CONFLICT, 'This record is still used by other records'],
 };
 
 /**
@@ -65,7 +70,13 @@ const toStatus = (error: BaseError): [number, string] => {
   if (code && RAISED_WITH_STATUS[code])
     return [RAISED_WITH_STATUS[code], (error as DatabaseError).parent.message];
   if (code && clientErrors[code]) return clientErrors[code];
-  console.error(error);
+  // the full error holds the SQL and its values (password hashes...): log only what helps
+  const parent = (error as DatabaseError).parent as
+    | { code?: string; message?: string }
+    | undefined;
+  logger.error(
+    `${error.name}${parent?.code ? ` [${parent.code}]` : ''}: ${parent?.message ?? error.message}`,
+  );
   return [HttpStatus.INTERNAL_SERVER_ERROR, 'Internal server error'];
 };
 

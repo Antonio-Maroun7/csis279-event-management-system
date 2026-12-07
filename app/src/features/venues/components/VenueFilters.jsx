@@ -1,6 +1,14 @@
 /**
  * Search box + city filter above the venues table.
- * The city list comes from the venues themselves.
+ * The city list comes from the venueCities query.
+ * @param {{
+ *   search: string,
+ *   city: string,
+ *   cities: string[],
+ *   onSearchChange: (value: string) => void,
+ *   onCityChange: (value: string) => void
+ * }} props an empty city means "All cities"
+ * @returns {JSX.Element}
  */
 const VenueFilters = ({
   search,
@@ -15,7 +23,7 @@ const VenueFilters = ({
         <input
           className="input"
           type="search"
-          placeholder="Search by name or address"
+          placeholder="Search by name, address or city"
           value={search}
           onChange={(event) => onSearchChange(event.target.value)}
           aria-label="Search venues"

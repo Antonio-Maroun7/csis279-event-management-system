@@ -3,14 +3,22 @@ import { formatDate } from "../../../shared/utils/format";
 
 /**
  * Read-only list of the account information (label / value rows).
+ * @param {Object} props
+ * @param {Object} props.user the logged-in user (with `roles`)
+ * @returns {JSX.Element}
  */
 const ProfileDetails = ({ user }) => {
+  // a user can have several roles, including ones an admin created
+  const roleNames = user.roles
+    .map((role) => ROLE_LABELS[role.name.toLowerCase()] ?? role.name)
+    .join(", ");
+
   const rows = [
-    ["First name", user.first_name],
-    ["Last name", user.last_name],
+    ["First name", user.firstName],
+    ["Last name", user.lastName],
     ["Email", user.email],
-    ["Role", ROLE_LABELS[user.role]],
-    ["Member since", formatDate(user.created_at)],
+    ["Role", roleNames],
+    ["Member since", formatDate(user.createdAt)],
   ];
 
   return (

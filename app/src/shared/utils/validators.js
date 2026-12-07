@@ -4,14 +4,29 @@
  * Each rule returns an error message, or undefined when the value is valid.
  */
 
+/**
+ * @param {*} value the field value
+ * @param {string} label the field name shown in the message
+ * @returns {string|undefined} "<label> is required" when empty
+ */
 export const required = (value, label) =>
   !String(value ?? "").trim() ? `${label} is required` : undefined;
 
+/**
+ * @param {*} value the field value (trimmed before counting)
+ * @param {number} max the maximum number of characters
+ * @param {string} label the field name shown in the message
+ * @returns {string|undefined} the message when the value is too long
+ */
 export const maxLength = (value, max, label) =>
   String(value ?? "").trim().length > max
     ? `${label} must be at most ${max} characters`
     : undefined;
 
+/**
+ * @param {string} value the email typed by the user
+ * @returns {string|undefined} the message when it is empty or not an email
+ */
 export const email = (value) => {
   if (!String(value ?? "").trim()) return "Email is required";
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
@@ -19,6 +34,11 @@ export const email = (value) => {
     : "Email is not valid";
 };
 
+/**
+ * Same rules as the API: 8-72 characters, at least one letter and one number.
+ * @param {string} value the password typed by the user
+ * @returns {string|undefined} the first rule it breaks
+ */
 export const password = (value) => {
   if (!value) return "Password is required";
   if (value.length < 8 || value.length > 72)

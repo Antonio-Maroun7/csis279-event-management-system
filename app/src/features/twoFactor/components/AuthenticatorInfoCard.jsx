@@ -1,5 +1,7 @@
 /**
  * Explains how 2FA works (when off) or confirms the app is connected (when on).
+ * @param {{ enabled: boolean }} props whether 2FA is on
+ * @returns {JSX.Element}
  */
 const AuthenticatorInfoCard = ({ enabled }) => {
   if (enabled) {

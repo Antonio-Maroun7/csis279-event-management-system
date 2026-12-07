@@ -2,6 +2,10 @@ import Button from "../../../shared/components/ui/Button";
 
 /**
  * How many backup codes are left + a button to create new ones.
+ * @param {Object} props
+ * @param {number} props.remaining backup codes not used yet
+ * @param {() => void} props.onRegenerate opens the "new backup codes" dialog
+ * @returns {JSX.Element}
  */
 const BackupCodesCard = ({ remaining, onRegenerate }) => {
   const low = remaining <= 3;

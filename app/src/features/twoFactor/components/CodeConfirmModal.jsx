@@ -8,6 +8,13 @@ import Modal from "../../../shared/components/ui/Modal";
 /**
  * The form inside the dialog. It is only mounted while the dialog is open,
  * so it starts empty every time.
+ * @param {Object} props
+ * @param {boolean} props.allowBackupCode show the "use a backup code instead" link
+ * @param {string} props.confirmLabel text of the submit button
+ * @param {string} props.variant Button variant of the submit button
+ * @param {(code: string) => Promise<void>} props.onSubmit called with the valid code; may throw
+ * @param {() => void} props.onCancel closes the dialog
+ * @returns {JSX.Element}
  */
 const CodeConfirmForm = ({
   allowBackupCode,
@@ -21,6 +28,11 @@ const CodeConfirmForm = ({
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
+  /**
+   * Checks the format of the code, then sends it; the API's message is shown on failure.
+   * @param {React.FormEvent} event
+   * @returns {Promise<void>}
+   */
   const handleSubmit = async (event) => {
     event.preventDefault();
     const value = code.trim();
@@ -52,7 +64,7 @@ const CodeConfirmForm = ({
       {useBackupCode ? (
         <FormField
           label="Backup code"
-          name="backup_code"
+          name="backupCode"
           value={code}
           onChange={(event) => setCode(event.target.value.toUpperCase())}
           placeholder="ABCD-1234"
@@ -100,6 +112,17 @@ const CodeConfirmForm = ({
 
 /**
  * Asks for a 2FA code before a sensitive action (disable 2FA, new backup codes).
+ * @param {Object} props
+ * @param {boolean} props.show whether the dialog is open
+ * @param {string} props.title heading of the dialog
+ * @param {string} props.message what the action does
+ * @param {string} [props.confirmLabel] text of the submit button
+ * @param {string} [props.variant] Button variant of the submit button
+ * @param {"default"|"danger"} [props.tone] colour of the dialog icon
+ * @param {boolean} [props.allowBackupCode] let the user type a backup code instead
+ * @param {(code: string) => Promise<void>} props.onSubmit runs the action; may throw
+ * @param {() => void} props.onClose closes the dialog
+ * @returns {JSX.Element}
  */
 const CodeConfirmModal = ({
   show,

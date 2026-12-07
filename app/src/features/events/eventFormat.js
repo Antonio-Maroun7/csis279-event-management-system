@@ -1,6 +1,15 @@
 /**
  * Display helpers used by the event components.
+ * The API's enums are UPPERCASE: EventStatus.DRAFT, PUBLISHED, CANCELLED, COMPLETED.
  */
+
+/** The values of the API's EventStatus enum. */
+export const EventStatus = {
+  DRAFT: "DRAFT",
+  PUBLISHED: "PUBLISHED",
+  CANCELLED: "CANCELLED",
+  COMPLETED: "COMPLETED",
+};
 
 /**
  * 0 -> "Free", 10 -> "$10", 12.5 -> "$12.50"
@@ -28,18 +37,18 @@ export const getDateParts = (value) => {
 
 /**
  * Percentage of seats taken, for the progress bar (0-100).
- * @param {{ seats_taken: number, capacity: number }} event
+ * @param {{ seatsTaken: number, capacity: number }} event
  * @returns {number}
  */
-export const getSeatsPercent = ({ seats_taken, capacity }) =>
-  capacity > 0 ? Math.min(100, Math.round((seats_taken / capacity) * 100)) : 0;
+export const getSeatsPercent = ({ seatsTaken, capacity }) =>
+  capacity > 0 ? Math.min(100, Math.round((seatsTaken / capacity) * 100)) : 0;
 
 /** Badge color and label for each event status. */
 export const EVENT_STATUS = {
-  draft: { label: "Draft", color: "slate" },
-  published: { label: "Published", color: "green" },
-  cancelled: { label: "Cancelled", color: "red" },
-  completed: { label: "Completed", color: "blue" },
+  [EventStatus.DRAFT]: { label: "Draft", color: "slate" },
+  [EventStatus.PUBLISHED]: { label: "Published", color: "green" },
+  [EventStatus.CANCELLED]: { label: "Cancelled", color: "red" },
+  [EventStatus.COMPLETED]: { label: "Completed", color: "blue" },
 };
 
 /**
@@ -56,12 +65,39 @@ export const toDateTimeLocal = (iso) => {
 };
 
 /**
+ * Value of an <input type="datetime-local"> -> ISO date WITH the user's time
+ * zone ("2026-12-20T18:00" -> "2026-12-20T18:00:00+02:00"). The input has no
+ * zone, and the API must not guess it: the user typed their own local time.
+ * @param {string} value "YYYY-MM-DDTHH:mm" (local time)
+ * @returns {string} the ISO date with the offset, e.g. "+02:00"
+ */
+export const toIsoWithTimezone = (value) => {
+  const date = new Date(value);
+  // the offset of THAT date (daylight saving), in minutes east of UTC
+  const offset = -date.getTimezoneOffset();
+  const sign = offset >= 0 ? "+" : "-";
+  const pad = (n) => String(Math.floor(Math.abs(n))).padStart(2, "0");
+  return `${value.length === 16 ? `${value}:00` : value}${sign}${pad(offset / 60)}:${pad(offset % 60)}`;
+};
+
+/**
  * true when the organizer can still edit, publish or cancel the event.
- * @param {{ status: string, is_past: boolean }} event
+ * @param {{ status: string, isPast: boolean }} event
  * @returns {boolean}
  */
 export const isEditable = (event) =>
-  ["draft", "published"].includes(event.status) && !event.is_past;
+  [EventStatus.DRAFT, EventStatus.PUBLISHED].includes(event.status) &&
+  !event.isPast;
+
+/**
+ * true while attendees can still take or give back a seat: the event is
+ * published and has not started yet (the database enforces the same rule).
+ * @param {{ status: string, startTime: string }} event
+ * @returns {boolean}
+ */
+export const isOpenForRegistration = (event) =>
+  event.status === EventStatus.PUBLISHED &&
+  new Date(event.startTime) > new Date();
 
 /**
  * Hint under the "Upcoming" stat: "Next event today", "Next in 6 days"...

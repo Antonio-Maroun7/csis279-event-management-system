@@ -2,7 +2,16 @@ import Button from "../../../shared/components/ui/Button";
 
 /**
  * Side card of the event form: a live checklist + the save buttons.
- * The buttons call the form's submit with "draft" or "published".
+ * @param {Object} props
+ * @param {Array<{ label: string, done: boolean }>} props.checks the checklist
+ * @param {boolean} props.isNew true when creating (no event yet)
+ * @param {boolean} props.isDraft true when editing a draft
+ * @param {boolean} props.submitting true while a save runs (buttons disabled)
+ * @param {(e: Event) => void} props.onSaveDraft submits the form as a draft
+ * @param {(e: Event) => void} props.onPublish submits the form and publishes
+ * @param {(e: Event) => void} props.onSaveChanges submits the form without publishing
+ * @param {() => void} props.onCancelEvent opens the cancel dialog
+ * @returns {JSX.Element}
  */
 const PublishCheckCard = ({
   checks,

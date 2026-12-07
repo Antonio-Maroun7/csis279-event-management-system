@@ -3,6 +3,7 @@ import { bindActionCreators } from "@reduxjs/toolkit";
 import { useDispatch, useSelector } from "react-redux";
 import {
   cancelTwoFactor,
+  changePassword,
   login,
   logout,
   refreshUser,
@@ -24,7 +25,7 @@ import {
  *   can("events:create") && <Button>Create event</Button>
  *
  * @returns {{ user, loading, pendingTwoFactor, can, login, verifyTwoFactor,
- *   cancelTwoFactor, register, logout, updateUser, refreshUser }}
+ *   cancelTwoFactor, register, logout, updateUser, refreshUser, changePassword }}
  */
 const useAuth = () => {
   const dispatch = useDispatch();
@@ -40,6 +41,7 @@ const useAuth = () => {
           login,
           verifyTwoFactor,
           cancelTwoFactor,
+          changePassword,
           register,
           logout,
           updateUser,

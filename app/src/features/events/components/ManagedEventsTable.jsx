@@ -1,15 +1,22 @@
 import { Link } from "react-router-dom";
 import Button from "../../../shared/components/ui/Button";
 import { formatDate, formatTime } from "../../../shared/utils/format";
-import { getSeatsPercent, isEditable } from "../eventFormat";
+import { EventStatus, getSeatsPercent, isEditable } from "../eventFormat";
 import EventStatusBadge from "./EventStatusBadge";
 
 /**
  * Organizer dashboard table: date, seats, status and the actions allowed
  * for each status:
  * - draft: Edit, Publish, Delete
- * - published (not ended): Edit, Cancel
- * - cancelled / ended: View only
+ * - published (not ended): Edit, Attendees, Cancel
+ * - cancelled / ended: View, Attendees
+ * @param {Object} props
+ * @param {Object[]} props.events the page of events (camelCase, as sent by the API)
+ * @param {number|null} props.busyEventId the event whose action is running (its buttons are disabled)
+ * @param {(event: Object) => void} props.onPublish
+ * @param {(event: Object) => void} props.onCancel opens the cancel dialog
+ * @param {(event: Object) => void} props.onDelete opens the delete dialog
+ * @returns {JSX.Element}
  */
 const ManagedEventsTable = ({
   events,
@@ -49,12 +56,12 @@ const ManagedEventsTable = ({
                   </div>
                 </td>
                 <td>
-                  {formatDate(event.start_time)}
-                  <div className="small">{formatTime(event.start_time)}</div>
+                  {formatDate(event.startTime)}
+                  <div className="small">{formatTime(event.startTime)}</div>
                 </td>
                 <td>
                   <b>
-                    {event.seats_taken} / {event.capacity}
+                    {event.seatsTaken} / {event.capacity}
                   </b>
                   <div className="progress table-progress">
                     <span style={{ width: `${getSeatsPercent(event)}%` }} />
@@ -82,31 +89,41 @@ const ManagedEventsTable = ({
                         View
                       </Button>
                     )}
-                    {event.status === "draft" && editable && (
+                    {event.status !== EventStatus.DRAFT && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        to={`/organizer/events/${event.id}/attendees`}
+                      >
+                        Attendees
+                      </Button>
+                    )}
+                    {event.status === EventStatus.DRAFT && editable && (
                       <Button
                         variant="success"
                         size="sm"
                         loading={busy}
+                        disabled={busyEventId !== null}
                         onClick={() => onPublish(event)}
                       >
                         Publish
                       </Button>
                     )}
-                    {event.status === "draft" && (
+                    {event.status === EventStatus.DRAFT && (
                       <Button
                         variant="danger"
                         size="sm"
-                        disabled={busy}
+                        disabled={busyEventId !== null}
                         onClick={() => onDelete(event)}
                       >
                         Delete
                       </Button>
                     )}
-                    {event.status === "published" && editable && (
+                    {event.status === EventStatus.PUBLISHED && editable && (
                       <Button
                         variant="danger"
                         size="sm"
-                        disabled={busy}
+                        disabled={busyEventId !== null}
                         onClick={() => onCancel(event)}
                       >
                         Cancel

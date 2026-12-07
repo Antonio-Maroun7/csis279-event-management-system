@@ -6,6 +6,11 @@ import { getFullName } from "../../../shared/utils/format";
 
 /**
  * Top card of the profile page: avatar, name, email, role and the edit button.
+ * @param {Object} props
+ * @param {Object} props.user the logged-in user (with `role`, the main role)
+ * @param {boolean} props.editing whether the edit form is open (hides the button)
+ * @param {() => void} props.onEdit opens the edit form
+ * @returns {JSX.Element}
  */
 const ProfileHeader = ({ user, editing, onEdit }) => {
   return (

@@ -6,11 +6,11 @@ import FormField from "../../../shared/components/ui/FormField";
 import { validateRegister } from "../authValidation";
 
 const INITIAL_VALUES = {
-  first_name: "",
-  last_name: "",
+  firstName: "",
+  lastName: "",
   email: "",
   password: "",
-  confirm_password: "",
+  confirmPassword: "",
 };
 
 /**
@@ -40,10 +40,10 @@ const RegisterForm = ({ onSubmit }) => {
       <div className="form-row">
         <FormField
           label="First name"
-          name="first_name"
-          value={values.first_name}
+          name="firstName"
+          value={values.firstName}
           onChange={handleChange}
-          error={errors.first_name}
+          error={errors.firstName}
           autoComplete="given-name"
           placeholder="Antonio"
           maxLength={60}
@@ -51,10 +51,10 @@ const RegisterForm = ({ onSubmit }) => {
         />
         <FormField
           label="Last name"
-          name="last_name"
-          value={values.last_name}
+          name="lastName"
+          value={values.lastName}
           onChange={handleChange}
-          error={errors.last_name}
+          error={errors.lastName}
           autoComplete="family-name"
           placeholder="Maroun"
           maxLength={60}
@@ -83,11 +83,11 @@ const RegisterForm = ({ onSubmit }) => {
       />
       <FormField
         label="Confirm password"
-        name="confirm_password"
+        name="confirmPassword"
         type="password"
-        value={values.confirm_password}
+        value={values.confirmPassword}
         onChange={handleChange}
-        error={errors.confirm_password}
+        error={errors.confirmPassword}
         autoComplete="new-password"
         placeholder="Repeat password"
       />

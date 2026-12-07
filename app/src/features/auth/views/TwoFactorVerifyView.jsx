@@ -9,6 +9,10 @@ const FEATURES = [
   { title: "Protected roles", text: "Recommended for organizers and admins." },
 ];
 
+/**
+ * The 2FA login page: step 2 (6-digit or backup code).
+ * @returns {JSX.Element}
+ */
 const TwoFactorVerifyView = () => {
   const { pendingTwoFactor, verifyTwoFactor, cancelTwoFactor } = useAuth();
   const navigate = useNavigate();
@@ -18,16 +22,21 @@ const TwoFactorVerifyView = () => {
     return <Navigate to="/login" replace />;
   }
 
+  /**
+   * @param {string} code the 6-digit or backup code
+   * @returns {Promise<void>} resolves once logged in
+   * @throws {ApiError} when the code is wrong
+   */
   const handleVerify = async (code) => {
     const result = await verifyTwoFactor(code);
 
     // a backup code was used: send the user to the security page to fix their setup
-    if (result.result.usedBackupCode) {
+    if (result.usedBackupCode) {
       navigate("/security", {
         replace: true,
         state: {
           usedBackupCode: true,
-          backupCodesLeft: result.result.backupCodesLeft,
+          backupCodesLeft: result.backupCodesLeft,
         },
       });
     }

@@ -9,6 +9,9 @@ import EventStatusBadge from "./EventStatusBadge";
 
 /**
  * Main part of Event Details: cover, badges, title, date / venue / organizer, description.
+ * @param {Object} props
+ * @param {Object} props.event an event as sent by the API (camelCase)
+ * @returns {JSX.Element}
  */
 const EventInfo = ({ event }) => {
   return (
@@ -29,7 +32,7 @@ const EventInfo = ({ event }) => {
           <div>
             <div className="small">Date & time</div>
             <b>
-              {formatDateTime(event.start_time)} – {formatTime(event.end_time)}
+              {formatDateTime(event.startTime)} – {formatTime(event.endTime)}
             </b>
           </div>
           <div>

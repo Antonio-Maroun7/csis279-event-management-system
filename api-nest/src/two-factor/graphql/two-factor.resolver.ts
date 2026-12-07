@@ -66,10 +66,13 @@ export class TwoFactorResolver {
   }
 
   /**
+   * Rate limited (5 per minute): a stolen token must not be able to guess the 6-digit code.
    * @param input the 6-digit code from the app
    * @param request the HTTP request (AuthGuard set userId)
    * @returns the updated user and the backup codes (shown only once)
    */
+  @UseGuards(GqlThrottlerGuard)
+  @Throttle(LOGIN_THROTTLE)
   @Mutation(() => TwoFactorEnabledType, {
     description: 'Step 2: confirm a code to turn 2FA on',
   })
@@ -81,10 +84,13 @@ export class TwoFactorResolver {
   }
 
   /**
+   * Rate limited (5 per minute), like enableTwoFactor.
    * @param input a 6-digit code or a backup code
    * @param request the HTTP request (AuthGuard set userId)
    * @returns the updated user
    */
+  @UseGuards(GqlThrottlerGuard)
+  @Throttle(LOGIN_THROTTLE)
   @Mutation(() => UserType, { description: 'Turn 2FA off (needs a code)' })
   disableTwoFactor(
     @Args('input') input: TwoFactorCodeOrBackupDto,
@@ -94,10 +100,13 @@ export class TwoFactorResolver {
   }
 
   /**
+   * Rate limited (5 per minute), like enableTwoFactor.
    * @param input the 6-digit code from the app
    * @param request the HTTP request (AuthGuard set userId)
    * @returns 10 new backup codes; the old ones stop working
    */
+  @UseGuards(GqlThrottlerGuard)
+  @Throttle(LOGIN_THROTTLE)
   @Mutation(() => [String], { description: 'Replace all backup codes' })
   regenerateBackupCodes(
     @Args('input') input: TwoFactorCodeDto,
