@@ -41,7 +41,7 @@ Every line of the final project requirements (CSIS 279, *CSIS279_Final_Project*)
 
 | Criterion | Points | Evidence |
 |---|---|---|
-| Modular backend (NestJS modularity, GraphQL, structure; well-structured DB, all services) | 25 | the module list above; 100 % GraphQL; 15 migrations; e2e tests of every service |
+| Modular backend (NestJS modularity, GraphQL, structure; well-structured DB, all services) | 25 | the module list above; 100 % GraphQL; 16 migrations (001 → 016); e2e tests of every service |
 | High-level feature | 10 | face-recognition check-in end to end (+ live subscriptions, QR) |
 | React UI (modular, components, Redux, reusable components, organization) | 25 | features + shared UI kit; 13 Redux slices; 71 frontend tests |
 | Error handling | 10 | the error pipeline above; ErrorBoundary; fallbacks |
@@ -55,6 +55,6 @@ Every line of the final project requirements (CSIS 279, *CSIS279_Final_Project*)
 | Creativity and innovation 8/10 | face-recognition check-in (deep-learning embeddings + pgvector), live seats and notifications from the database, QR tickets and door scanning, admin analytics in SQL |
 | Functionality 28/30 | every page on GraphQL; registrations, tickets, check-in (code / QR / face), notifications, dashboard; visitors can browse without logging in (midterm limitation removed) |
 | Coverage 18/20 | the midterm promises delivered: admin dashboard, live seat counts, QR tickets, CSV export, public browsing; demo-data seed in the API |
-| Code quality 8/10 | consistent module / slice patterns, rules in the DB, lint clean, 188 tests (80 + 37 + 71) in CI, hardening (helmet, query limits, ErrorBoundary) |
+| Code quality 8/10 | consistent module / slice patterns, rules in the DB, lint clean, unit + e2e + frontend tests in CI (numbers: run `npm test` / `npm run test:e2e`), hardening (helmet, query limits, ErrorBoundary) |
 | Documentation / presentation 8/10 – *"improving a few areas of documentation and refinement would help you achieve a higher grade"* | rewritten README, Swagger-like GraphQL reference, API usage guide, Postman collection, database and architecture docs, TypeDoc / pdoc technical docs, demo script, this matrix |
 | Demo add/feature 20/20 | demo.md with the script, fallbacks and answers |

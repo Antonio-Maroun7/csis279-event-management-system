@@ -59,7 +59,7 @@ mutation LoginWithFace($input: FaceLoginInput!) {
              "frontImage": "data:image/jpeg;base64,...", "turnedImage": "data:image/jpeg;base64,..." } }
 ```
 
-The answer is exactly the one of `login` (a session, or the 2FA step). The challenge is valid 2 minutes and works once. Every account-related failure (unknown email, face sign-in off, another face, the head not turned the right way, a used or expired challenge) answers `UNAUTHENTICATED` *"Face sign-in failed. Try again or use your password."*; a photo problem is `BAD_REQUEST` (*"No face found in the photo"*); a locked email `TOO_MANY_REQUESTS`.
+The answer is exactly the one of `login` (a session, or the 2FA step). The challenge is valid 2 minutes and works once. Every account-related failure (unknown email, face sign-in off, another face) answers `UNAUTHENTICATED` *"Face sign-in failed. Try again or use your password."*. Two failures that never depend on the account have their own `UNAUTHENTICATED` message, the same for every email: the head turn was not seen (*"We could not see your head turn. Look straight at the camera for photo 1, then turn your head clearly to the side shown for photo 2."*) and a used or expired challenge (*"The face sign-in took too long. Please start again."*). A photo problem is `BAD_REQUEST` (*"No face found in the photo"*); a locked email `TOO_MANY_REQUESTS`.
 
 Turn it on (logged in; the current password is required) or off (no password):
 
@@ -110,7 +110,7 @@ GraphQL answers HTTP 200 with an `errors` array. Each error has a message writte
 | `extensions.code` | When | Examples |
 |---|---|---|
 | `BAD_REQUEST` | invalid input (one message per field, also in `extensions.errors`), a database rule refused it, an invalid or too large query | "Email is not valid", "Start time must be in the future", "This query is too deep (10 levels, at most 8)", "No face found in the photo" |
-| `UNAUTHENTICATED` | no token, invalid / expired token, a token older than the last password change, a 2FA-only token; a failed face sign-in | "Please log in to continue", "Your password was changed. Please log in again", "Face sign-in failed. Try again or use your password." |
+| `UNAUTHENTICATED` | no token, invalid / expired token, a token older than the last password change, a 2FA-only token; a failed face sign-in | "Please log in to continue", "Your password was changed. Please log in again", "Face sign-in failed. Try again or use your password.", "We could not see your head turn…", "The face sign-in took too long. Please start again." |
 | `FORBIDDEN` | the permission is missing, or the event belongs to another organizer | "You don't have permission to do this" |
 | `NOT_FOUND` | the object does not exist (someone else's draft counts as not existing) | "Event not found", "No ticket with this code for this event" |
 | `CONFLICT` | the state does not allow it | "This event is sold out", "You are already registered for this event", "Sara Haddad was already checked in", "Main Auditorium is already booked at that time", "This venue is used by events and cannot be deleted" |

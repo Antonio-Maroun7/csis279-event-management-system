@@ -83,7 +83,7 @@ export class FaceLoginResolver {
   @Throttle(LOGIN_THROTTLE)
   @Mutation(() => AuthPayloadType, {
     description:
-      'Sign in with face (must be turned on in Security). Same answer as login; every failure says "Face sign-in failed. Try again or use your password."',
+      'Sign in with face (must be turned on in Security). Same answer as login; every account-related failure says "Face sign-in failed. Try again or use your password."; a head turn that was not seen or an expired challenge has its own message (never account-related)',
   })
   loginWithFace(@Args('input') input: FaceLoginDto): Promise<AuthPayload> {
     return this.faceLoginService.login(input);
